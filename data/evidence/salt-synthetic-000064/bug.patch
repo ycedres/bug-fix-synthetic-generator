@@ -1,0 +1,11 @@
+--- a/salt/utils/dateutils.py
++++ b/salt/utils/dateutils.py
+@@ -23,7 +23,7 @@
+       any datetime, time string representation...
+     """
+     if date is None:
+-        return datetime.datetime.now()
++        return None
+     elif isinstance(date, datetime.datetime):
+         return date
+ 

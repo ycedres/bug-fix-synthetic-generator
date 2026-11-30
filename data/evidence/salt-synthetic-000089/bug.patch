@@ -1,0 +1,11 @@
+--- a/salt/utils/state.py
++++ b/salt/utils/state.py
+@@ -48,7 +48,7 @@
+     Return the per-master queue base directory.
+     """
+     return os.path.join(
+-        opts["cachedir"], "queues", _sanitize_master_id(opts.get("master"))
++        opts["cachedir"], "queues", opts.get("master")
+     )
+ 
+ 

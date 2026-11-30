@@ -1,0 +1,19 @@
+{
+  "salt_tag": "v3006.30",
+  "salt_head": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+  "salt_status_short": "",
+  "host_os": "openSUSE Tumbleweed",
+  "kernel": "7.3.5-2-default",
+  "generator_python": "3.13.18",
+  "nox_version": "2026.10.20",
+  "nox_session": "test-3(coverage=False)",
+  "nox_venv": "salt/.nox/test-parametrized-3-crypto-none-transport-zeromq-coverage-false",
+  "nox_venv_python": "Python 3.13.18",
+  "pytest_version": "pytest 9.0.2",
+  "bwrap_version": "bubblewrap 0.13.1",
+  "git_version": "git version 2.56.1",
+  "generation_agent": "claude-code 2.1.330",
+  "generation_model": "claude-opus-5-5",
+  "ollama": "binary present (client 0.33.1) but server not running; not used",
+  "problems": []
+}

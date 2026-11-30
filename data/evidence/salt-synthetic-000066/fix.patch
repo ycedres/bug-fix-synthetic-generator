@@ -1,0 +1,11 @@
+--- a/salt/utils/dateutils.py
++++ b/salt/utils/dateutils.py
+@@ -77,7 +77,7 @@
+     >>> strftime(src)
+     '2002-12-25'
+     """
+-    return date_cast(date).strftime("%Y-%m-%d")
++    return date_cast(date).strftime(format)
+ 
+ 
+ def total_seconds(td):

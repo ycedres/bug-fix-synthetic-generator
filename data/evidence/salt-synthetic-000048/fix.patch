@@ -1,0 +1,11 @@
+--- a/salt/utils/itertools.py
++++ b/salt/utils/itertools.py
+@@ -29,7 +29,7 @@
+                     # us from yielding an extra blank value at the end.
+                     yield val
+             break
+-        if pos < match.start() or sep is None:
++        if pos < match.start() or sep is not None:
+             yield orig[pos : match.start()]
+         pos = match.end()
+ 

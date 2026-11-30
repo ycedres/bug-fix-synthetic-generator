@@ -1,0 +1,7 @@
+$ git apply --check --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000071/fix.patch  (cwd=<workspace>)
+Checking patch salt/utils/gzip_util.py...
+[exit 0]
+$ git apply --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000071/fix.patch  (cwd=<workspace>)
+Checking patch salt/utils/gzip_util.py...
+Applied patch salt/utils/gzip_util.py cleanly.
+[exit 0]

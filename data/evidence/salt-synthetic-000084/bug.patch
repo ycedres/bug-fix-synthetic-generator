@@ -1,0 +1,11 @@
+--- a/salt/utils/dictdiffer.py
++++ b/salt/utils/dictdiffer.py
+@@ -96,7 +96,7 @@
+         not contain the missing keys.
+         Default is True.
+     """
+-    return RecursiveDictDiffer(past_dict, current_dict, ignore_missing_keys)
++    return RecursiveDictDiffer(past_dict, current_dict, not ignore_missing_keys)
+ 
+ 
+ class RecursiveDictDiffer(DictDiffer):

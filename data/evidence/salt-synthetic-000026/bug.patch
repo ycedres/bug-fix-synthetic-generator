@@ -1,0 +1,11 @@
+--- a/salt/utils/xmlutil.py
++++ b/salt/utils/xmlutil.py
+@@ -389,7 +389,7 @@
+     """
+ 
+     if node.tail is not None:
+-        node.tail = node.tail.strip(" \t\n")
++        node.tail = node.tail.strip(" \t")
+     if node.text is not None:
+         node.text = node.text.strip(" \t\n")
+     try:

@@ -1,0 +1,11 @@
+--- a/salt/utils/jinja.py
++++ b/salt/utils/jinja.py
+@@ -655,7 +655,7 @@
+         2.5
+     """
+     if not isinstance(lst, Hashable):
+-        return float(sum(lst) // len(lst))
++        return float(sum(lst) / len(lst))
+     return float(lst)
+ 
+ 

@@ -1,0 +1,11 @@
+--- a/salt/utils/dictdiffer.py
++++ b/salt/utils/dictdiffer.py
+@@ -64,7 +64,7 @@
+             if not reentrant:
+                 if key in tmp_old and key in ignore:
+                     del tmp_old[key]
+-                if key in tmp_new and key in ignore:
++                if key in tmp_new and key not in ignore:
+                     del tmp_new[key]
+                 if isinstance(tmp_old.get(key), Mapping) and isinstance(
+                     tmp_new.get(key), Mapping

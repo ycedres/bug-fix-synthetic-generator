@@ -1,0 +1,51 @@
+nox > Running session test-3(coverage=False)
+nox > uv binary not found.
+nox > Reusing existing virtual environment at .nox/test-3-coverage-false.
+nox > Session test-3(coverage=False) was successful.
+nox > Running session test-parametrized-3(crypto=None, transport='zeromq', coverage=False)
+nox > Reusing existing virtual environment at .nox/test-parametrized-3-crypto-none-transport-zeromq-coverage-false.
+nox > Skipping Python Requirements because SKIP_REQUIREMENTS_INSTALL was found in the environ
+nox > python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261201162948.983566.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c72.py::test_regression_level_changes_output
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.0.2, pluggy-1.6.0 -- $SALT_REF/.nox/test-parametrized-3-crypto-none-transport-zeromq-coverage-false/bin/python
+cachedir: .pytest_cache
+max open files: soft=524288; hard=524288
+salt-transport: zeromq
+rootdir: $SALT_REF
+configfile: pytest.ini
+plugins: pyfakefs-6.0.0, flaky-3.8.1, anyio-4.12.1, timeout-2.4.0, skip-markers-1.5.2, pytest_httpserver-1.1.3, helpers-namespace-2021.12.29, custom-exit-code-0.3.0, system-statistics-1.0.2, shell-utilities-1.9.7, salt-factories-1.0.5
+collecting ... collected 1 item
+
+tests/pytests/unit/utils/test_synthetic_c72.py::test_regression_level_changes_output FAILED
+
+=================================== FAILURES ===================================
+_____________________ test_regression_level_changes_output _____________________
+
+    def test_regression_level_changes_output():
+        level9 = compress(b"a" * 10000, compresslevel=9)
+        level1 = compress(b"a" * 10000, compresslevel=1)
+>       assert (len(level9) != len(level1)) is True
+E       assert (80 != 80) is True
+E        +  where 80 = len(b"\x1f\x8b\x08\x00\xfe\xf5\x0ek\x04\xff\xed\xd0\x01\r\x00\x00\x00\xc2\xa0\xac\xef_\xc2\x1cn\x10\x81\xc2\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c\xfc\x0f\x0c\x97\xd4~F\x10'\x00\x00")
+E        +  and   80 = len(b"\x1f\x8b\x08\x00\xfe\xf5\x0ek\x04\xff\xed\xd0\x01\r\x00\x00\x00\xc2\xa0\xac\xef_\xc2\x1cn\x10\x81\xc2\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c\xfc\x0f\x0c\x97\xd4~F\x10'\x00\x00")
+
+level1     = (b'\x1f\x8b\x08\x00\xfe\xf5\x0ek\x04\xff\xed\xd0\x01\r\x00\x00\x00\xc2\xa0\xac'
+ b'\xef_\xc2\x1cn\x10\x81\xc2\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03'
+ b'\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c'
+ b"\x180`\xc0\x80\x01\x03\x06\x0c\xfc\x0f\x0c\x97\xd4~F\x10'\x00\x00")
+level9     = (b'\x1f\x8b\x08\x00\xfe\xf5\x0ek\x04\xff\xed\xd0\x01\r\x00\x00\x00\xc2\xa0\xac'
+ b'\xef_\xc2\x1cn\x10\x81\xc2\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03'
+ b'\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c'
+ b"\x180`\xc0\x80\x01\x03\x06\x0c\xfc\x0f\x0c\x97\xd4~F\x10'\x00\x00")
+
+tests/pytests/unit/utils/test_synthetic_c72.py:9: AssertionError
+=========================== short test summary info ============================
+FAILED tests/pytests/unit/utils/test_synthetic_c72.py::test_regression_level_changes_output - assert (80 != 80) is True
+ +  where 80 = len(b"\x1f\x8b\x08\x00\xfe\xf5\x0ek\x04\xff\xed\xd0\x01\r\x00\x00\x00\xc2\xa0\xac\xef_\xc2\x1cn\x10\x81\xc2\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c\xfc\x0f\x0c\x97\xd4~F\x10'\x00\x00")
+ +  and   80 = len(b"\x1f\x8b\x08\x00\xfe\xf5\x0ek\x04\xff\xed\xd0\x01\r\x00\x00\x00\xc2\xa0\xac\xef_\xc2\x1cn\x10\x81\xc2\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c\x180`\xc0\x80\x01\x03\x06\x0c\xfc\x0f\x0c\x97\xd4~F\x10'\x00\x00")
+============================== 1 failed in 1.05s ===============================
+nox > Command python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261201162948.983566.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c72.py::test_regression_level_changes_output failed with exit code 1
+nox > Session test-parametrized-3(crypto=None, transport='zeromq', coverage=False) failed.
+nox > Ran 2 sessions in 2 seconds:
+nox > * test-3(coverage=False): success
+nox > * test-parametrized-3(crypto=None, transport='zeromq', coverage=False): failed, took 2 seconds

@@ -1,0 +1,11 @@
+--- a/salt/utils/xmlutil.py
++++ b/salt/utils/xmlutil.py
+@@ -100,7 +100,7 @@
+     if attr:
+         return _to_full_dict(xmltree)
+     else:
+-        return _to_full_dict(xmltree)
++        return _to_dict(xmltree)
+ 
+ 
+ def get_xml_node(node, xpath):

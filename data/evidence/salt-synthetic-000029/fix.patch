@@ -1,0 +1,11 @@
+--- a/salt/utils/saltclass.py
++++ b/salt/utils/saltclass.py
+@@ -122,7 +122,7 @@
+     for key in b:
+         if key in a:
+             if isinstance(a[key], list) and isinstance(b[key], list):
+-                if b[key][0] == "!":
++                if b[key][0] == "^":
+                     b[key].pop(0)
+                     a[key] = b[key]
+                 else:

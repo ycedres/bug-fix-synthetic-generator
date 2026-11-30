@@ -1,0 +1,11 @@
+--- a/salt/utils/path.py
++++ b/salt/utils/path.py
+@@ -286,7 +286,7 @@
+     else:
+         stripped = [p.lstrip(os.sep) for p in parts]
+         ret = pathlib.join(root, *salt.utils.data.decode(stripped))
+-    return ret
++    return pathlib.normpath(ret)
+ 
+ 
+ def check_or_die(command):

@@ -1,0 +1,11 @@
+--- a/salt/utils/args.py
++++ b/salt/utils/args.py
+@@ -353,7 +353,7 @@
+     if isinstance(val, list):
+         return list(map(mapper, val))
+     try:
+-        return list(map(mapper, [x.strip() for x in val.split(",")]))
++        return list(map(mapper, [x for x in val.split(",")]))
+     except AttributeError:
+         return list(map(mapper, [x.strip() for x in str(val).split(",")]))
+ 

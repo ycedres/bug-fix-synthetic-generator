@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000043",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/dictupdate.py",
+    "symbol": "merge",
+    "source_symbol": "salt/utils/dictupdate.py::merge",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261165,
+    "template_family": "salt.utils.dictupdate::merge",
+    "candidate_id": "C43",
+    "mutation_type": "wrong_return",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "merge() applies the list strategy to the default smart strategy",
+    "description": "`merge({'a': 1}, {'a': 2})` with the default strategy should return `{'a': 2}`. On this build it returns `{'a': [1, 2]}`. Explicit 'list', 'recurse' and 'overwrite' strategies are unaffected.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.dictupdate import merge",
+      ">>> merge({'a': 1}, {'a': 2})"
+    ],
+    "expected_behavior": "The result is {'a': 2}.",
+    "actual_behavior": "The result is {'a': [1, 2]}."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/dictupdate.py",
+        "content": "\n\ndef merge(obj_a, obj_b, strategy=\"smart\", renderer=\"yaml\", merge_lists=False):\n    if strategy == \"smart\":\n        if renderer.split(\"|\")[-1] == \"yamlex\" or renderer.startswith(\"yamlex_\"):\n            strategy = \"aggregate\"\n        else:\n            strategy = \"list\"\n\n    if strategy == \"list\":\n        merged = merge_list(obj_a, obj_b)\n    elif strategy == \"recurse\":\n        merged = merge_recurse(obj_a, obj_b, merge_lists)\n    elif strategy == \"aggregate\":\n        #: level = 1 merge at least root data\n        merged = merge_aggregate(obj_a, obj_b)\n    elif strategy == \"overwrite\":\n        merged = merge_overwrite(obj_a, obj_b, merge_lists)\n    elif strategy == \"none\":\n        # If we do not want to merge, there is only one pillar passed, so we can safely use the default recurse,\n        # we just do not want to log an error\n        merged = merge_recurse(obj_a, obj_b)\n    else:\n        log.warning(\"Unknown merging strategy '%s', fallback to recurse\", strategy)\n        merged = merge_recurse(obj_a, obj_b)\n\n    return merged\n\n\n",
+        "excerpt": true,
+        "start_line": 93,
+        "end_line": 121,
+        "total_lines": 312,
+        "full_file_sha256": "c4f3bf765f724608eb324ef58abeb46db7fdd3bbf498f37e62140dec86fe15c6"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Resolve the smart strategy to recurse in merge()",
+    "description": "Keep the default resolution to the recursive merge.",
+    "diff": "--- a/salt/utils/dictupdate.py\n+++ b/salt/utils/dictupdate.py\n@@ -97,7 +97,7 @@\n         if renderer.split(\"|\")[-1] == \"yamlex\" or renderer.startswith(\"yamlex_\"):\n             strategy = \"aggregate\"\n         else:\n-            strategy = \"list\"\n+            strategy = \"recurse\"\n \n     if strategy == \"list\":\n         merged = merge_list(obj_a, obj_b)\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c43.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c43.py::test_regression_default_strategy_overwrites"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c43.py::test_preservation_explicit_strategies"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\[1, 2\\] == 2$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c43.py::test_regression_default_strategy_overwrites"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.43,
+        "log": "data/evidence/salt-synthetic-000043/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c43.py::test_preservation_explicit_strategies"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.46,
+        "log": "data/evidence/salt-synthetic-000043/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c43.py::test_regression_default_strategy_overwrites"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.43,
+        "log": "data/evidence/salt-synthetic-000043/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c43.py::test_preservation_explicit_strategies"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.4,
+        "log": "data/evidence/salt-synthetic-000043/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c43.py::test_regression_default_strategy_overwrites"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.42,
+        "log": "data/evidence/salt-synthetic-000043/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c43.py::test_preservation_explicit_strategies"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.42,
+        "log": "data/evidence/salt-synthetic-000043/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000043/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000043/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000043/original_regression.log",
+      "data/evidence/salt-synthetic-000043/original_preservation.log",
+      "data/evidence/salt-synthetic-000043/buggy_regression.log",
+      "data/evidence/salt-synthetic-000043/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000043/patch_apply.log",
+      "data/evidence/salt-synthetic-000043/patched_regression.log",
+      "data/evidence/salt-synthetic-000043/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000043/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000043/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000043/test_synthetic_c43.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-01",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. No upstream node was available."
+    }
+  }
+}

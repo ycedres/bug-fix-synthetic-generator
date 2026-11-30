@@ -1,0 +1,11 @@
+--- a/salt/utils/data.py
++++ b/salt/utils/data.py
+@@ -720,7 +720,7 @@
+     False, nor 0).
+     """
+     i = iter(iterable)
+-    return all(any(i) for j in range(amount - 1)) and not any(i)
++    return all(any(i) for j in range(amount)) and not any(i)
+ 
+ 
+ @jinja_filter("exactly_one_true")

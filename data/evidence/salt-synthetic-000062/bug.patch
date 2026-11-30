@@ -1,0 +1,11 @@
+--- a/salt/utils/msgpack.py
++++ b/salt/utils/msgpack.py
+@@ -97,7 +97,7 @@
+     msgpack_pure, if the msgpack is not available.
+     """
+     # Writes to a stream, there is no return
+-    msgpack.pack(o, stream, **_sanitize_msgpack_kwargs(kwargs))
++    msgpack.pack(o, stream, **kwargs)
+ 
+ 
+ def packb(o, **kwargs):

@@ -1,0 +1,250 @@
+{
+  "id": "salt-synthetic-000001",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/data.py",
+    "symbol": "is_true",
+    "source_symbol": "salt/utils/data.py::is_true",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.1.0",
+    "seed": 20261123,
+    "template_family": "salt.utils.data::is_true",
+    "candidate_id": "C01",
+    "mutation_type": "boundary_condition",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v1",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "salt.utils.data.is_true() reports zero as a true value",
+    "description": "`salt.utils.data.is_true()` documents that integer/float values are only true when they are greater than 0. On my build a literal zero (as an int, a float, or the string \"0\" coming from CLI/pillar input) is reported as true, so options set to 0 to disable a feature end up enabling it.",
+    "steps_to_reproduce": [
+      "Start a Python shell in the Salt source tree.",
+      ">>> import salt.utils.data",
+      ">>> salt.utils.data.is_true(0), salt.utils.data.is_true('0')"
+    ],
+    "expected_behavior": "Zero (0, 0.0, '0', '0.0') is not considered true; the call shows (False, False).",
+    "actual_behavior": "The call shows (True, True). Positive numbers and the string 'true' still behave correctly."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/data.py",
+        "content": "\n\ndef is_true(value=None):\n    \"\"\"\n    Returns a boolean value representing the \"truth\" of the value passed. The\n    rules for what is a \"True\" value are:\n\n        1. Integer/float values greater than 0\n        2. The string values \"True\" and \"true\"\n        3. Any object for which bool(obj) returns True\n    \"\"\"\n    # First, try int/float conversion\n    try:\n        value = int(value)\n    except (ValueError, TypeError):\n        pass\n    try:\n        value = float(value)\n    except (ValueError, TypeError):\n        pass\n\n    # Now check for truthiness\n    if isinstance(value, ((int,), float)):\n        return value >= 0\n    if isinstance(value, str):\n        return str(value).lower() == \"true\"\n    return bool(value)\n\n\n",
+        "excerpt": true,
+        "start_line": 1165,
+        "end_line": 1193,
+        "total_lines": 1708,
+        "full_file_sha256": "05178c38d45b5e37c76d9f72d51a923af0926b42a98cc1dc6fc36a553bdafebf"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Fix is_true() treating zero as true",
+    "description": "`is_true()` must only consider numeric values strictly greater than zero to be true. Restore the strict comparison so 0/'0'/0.0 are false.",
+    "diff": "--- a/salt/utils/data.py\n+++ b/salt/utils/data.py\n@@ -1185,7 +1185,7 @@\n \n     # Now check for truthiness\n     if isinstance(value, ((int,), float)):\n-        return value >= 0\n+        return value > 0\n     if isinstance(value, str):\n         return str(value).lower() == \"true\"\n     return bool(value)\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c01.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c01.py::test_regression_zero_values_are_not_true"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c01.py::test_preservation_positive_numbers_are_true",
+      "tests/pytests/unit/utils/test_synthetic_c01.py::test_preservation_negative_numbers_are_not_true",
+      "tests/pytests/unit/utils/test_synthetic_c01.py::test_preservation_strings_and_objects"
+    ],
+    "expected_failure_regex": "where True = <function is_true at 0x[0-9a-f]+>\\(0\\)",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c01.py::test_regression_zero_values_are_not_true"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000001/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c01.py::test_preservation_positive_numbers_are_true",
+          "tests/pytests/unit/utils/test_synthetic_c01.py::test_preservation_negative_numbers_are_not_true",
+          "tests/pytests/unit/utils/test_synthetic_c01.py::test_preservation_strings_and_objects"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 3
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000001/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c01.py::test_regression_zero_values_are_not_true"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000001/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c01.py::test_preservation_positive_numbers_are_true",
+          "tests/pytests/unit/utils/test_synthetic_c01.py::test_preservation_negative_numbers_are_not_true",
+          "tests/pytests/unit/utils/test_synthetic_c01.py::test_preservation_strings_and_objects"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 3
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000001/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c01.py::test_regression_zero_values_are_not_true"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000001/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c01.py::test_preservation_positive_numbers_are_true",
+          "tests/pytests/unit/utils/test_synthetic_c01.py::test_preservation_negative_numbers_are_not_true",
+          "tests/pytests/unit/utils/test_synthetic_c01.py::test_preservation_strings_and_objects"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 3
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000001/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "<workspace>/data/evidence/salt-synthetic-000001/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "<workspace>/data/evidence/salt-synthetic-000001/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000001/original_regression.log",
+      "data/evidence/salt-synthetic-000001/original_preservation.log",
+      "data/evidence/salt-synthetic-000001/buggy_regression.log",
+      "data/evidence/salt-synthetic-000001/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000001/patch_apply.log",
+      "data/evidence/salt-synthetic-000001/patched_regression.log",
+      "data/evidence/salt-synthetic-000001/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000001/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000001/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000001/test_synthetic_c01.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "review": {
+      "decision": "approved",
+      "date": "2026-11-30",
+      "reviewer": "project owner (approved in session; checklist executed by agent)",
+      "agent_performed_checks": true,
+      "notes": "Issue reproduces from the excerpt and the fix is not stated. Soft hint: the 'greater than 0' contract is restated in the issue and is visible in the adjacent docstring. Accepted for train; not ideal as a hard evaluation item."
+    }
+  }
+}

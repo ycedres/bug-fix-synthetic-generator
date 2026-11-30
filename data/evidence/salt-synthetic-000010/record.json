@@ -1,0 +1,258 @@
+{
+  "id": "salt-synthetic-000010",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/stringutils.py",
+    "symbol": "to_num",
+    "source_symbol": "salt/utils/stringutils.py::to_num",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261132,
+    "template_family": "salt.utils.stringutils::to_num",
+    "candidate_id": "C10",
+    "mutation_type": "exception_handling",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "to_num() raises ValueError for floats and non-numeric strings",
+    "description": "`salt.utils.stringutils.to_num()` is documented to return an int for integer strings, a float for real numbers, and the original string otherwise. Only integer strings work now; non-integer strings such as '1.5' and 'abc' raise instead of falling back.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.stringutils import to_num",
+      ">>> to_num('12')    # fine",
+      ">>> to_num('1.5')",
+      ">>> to_num('abc')"
+    ],
+    "expected_behavior": "to_num('1.5') gives 1.5 and to_num('abc') gives 'abc'.",
+    "actual_behavior": "Both raise ValueError: invalid literal for int() with base 10."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/stringutils.py",
+        "content": "\n\n@jinja_filter(\"str_to_num\")\n@jinja_filter(\"to_num\")\ndef to_num(text):\n    \"\"\"\n    Convert a string to a number.\n    Returns an integer if the string represents an integer, a floating\n    point number if the string is a real number, or the string unchanged\n    otherwise.\n    \"\"\"\n    try:\n        return int(text)\n    except TypeError:\n        try:\n            return float(text)\n        except ValueError:\n            return text\n\n\n",
+        "excerpt": true,
+        "start_line": 115,
+        "end_line": 134,
+        "total_lines": 565,
+        "full_file_sha256": "3ca85a93b617aca2bfcb89f0394fc291d8814c43496d9c84de8e187ce48d74a7"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Restore float/string fallback in to_num()",
+    "description": "A failed int() conversion of a string raises ValueError, which must be caught so the float and plain-string fallbacks are reached.",
+    "diff": "--- a/salt/utils/stringutils.py\n+++ b/salt/utils/stringutils.py\n@@ -125,7 +125,7 @@\n     \"\"\"\n     try:\n         return int(text)\n-    except TypeError:\n+    except ValueError:\n         try:\n             return float(text)\n         except ValueError:\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c10.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c10.py::test_regression_floats_and_text"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c10.py::test_preservation_integers"
+    ],
+    "expected_failure_regex": "^E\\s+ValueError: invalid literal for int\\(\\) with base 10: '1\\.5'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c10.py::test_regression_floats_and_text"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.38,
+        "log": "data/evidence/salt-synthetic-000010/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c10.py::test_preservation_integers"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.33,
+        "log": "data/evidence/salt-synthetic-000010/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c10.py::test_regression_floats_and_text"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.32,
+        "log": "data/evidence/salt-synthetic-000010/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c10.py::test_preservation_integers"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.32,
+        "log": "data/evidence/salt-synthetic-000010/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c10.py::test_regression_floats_and_text"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.34,
+        "log": "data/evidence/salt-synthetic-000010/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c10.py::test_preservation_integers"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.33,
+        "log": "data/evidence/salt-synthetic-000010/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000010/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000010/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000010/original_regression.log",
+      "data/evidence/salt-synthetic-000010/original_preservation.log",
+      "data/evidence/salt-synthetic-000010/buggy_regression.log",
+      "data/evidence/salt-synthetic-000010/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000010/patch_apply.log",
+      "data/evidence/salt-synthetic-000010/patched_regression.log",
+      "data/evidence/salt-synthetic-000010/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000010/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000010/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000010/test_synthetic_c10.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": [
+        {
+          "severity": "warning",
+          "rule": "doc_claim_weak",
+          "detail": "mentions documentation ('documented to'); confirm the excerpt supports it"
+        },
+        {
+          "severity": "warning",
+          "rule": "generic_fixed_line",
+          "detail": "fixed line also appears elsewhere in the excerpt: 'except ValueError:'"
+        }
+      ]
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-01",
+      "reviewer": "project owner (approved in session; checklist executed by agent)",
+      "agent_performed_checks": true,
+      "notes": "Wording tightened to non-integer strings; re-verified under issue-template-v2 on 2026-12-01. Warnings: 'documented to return' is supported by the docstring; the restored 'except ValueError:' line also appears in the nested try, so the fixed-line warning is a context duplicate."
+    }
+  }
+}

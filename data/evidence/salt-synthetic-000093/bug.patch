@@ -1,0 +1,11 @@
+--- a/salt/utils/data.py
++++ b/salt/utils/data.py
+@@ -1610,7 +1610,7 @@
+     ret = []
+ 
+     for element in data:
+-        if not preserve_nulls and element in (None, "None", "null"):
++        if not preserve_nulls and element is None:
+             # ignore null items
+             continue
+         elif is_iter(element):

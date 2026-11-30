@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000093",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/data.py",
+    "symbol": "flatten",
+    "source_symbol": "salt/utils/data.py::flatten",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261215,
+    "template_family": "salt.utils.data::flatten",
+    "candidate_id": "C93",
+    "mutation_type": "missing_condition",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "flatten() keeps the strings 'None' and 'null'",
+    "description": "`flatten()` should drop `None`, `'None'` and `'null'` items by default. On this build the strings are kept: `flatten([1, 'None', 'null', 2])` returns four items. A real `None` and nested-list flattening are unaffected.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.data import flatten",
+      ">>> flatten([1, 'None', 'null', 2])"
+    ],
+    "expected_behavior": "The result has two items.",
+    "actual_behavior": "The result has four items."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/data.py",
+        "content": "\n\n@jinja_filter(\"flatten\")\ndef flatten(data, levels=None, preserve_nulls=False, _ids=None):\n    \"\"\"\n    .. versionadded:: 3005\n\n    Flatten a list.\n\n    :param data: A list to flatten\n\n    :param levels: The number of levels in sub-lists to descend\n\n    :param preserve_nulls: Preserve nulls in a list, by default flatten removes\n                           them\n\n    :param _ids: Parameter used internally within the function to detect\n                 reference cycles.\n\n    :returns: A flat(ter) list of values\n\n    .. code-block:: jinja\n\n        {{ [3, [4, 2] ] | flatten }}\n        # => [3, 4, 2]\n\n    Flatten only the first level of a list:\n\n    .. code-block:: jinja\n\n        {{ [3, [4, [2]] ] | flatten(levels=1) }}\n        # => [3, 4, [2]]\n\n    Preserve nulls in a list, by default flatten removes them.\n\n    .. code-block:: jinja\n\n        {{ [3, None, [4, [2]] ] | flatten(levels=1, preserve_nulls=True) }}\n        # => [3, None, 4, [2]]\n    \"\"\"\n    if _ids is None:\n        _ids = set()\n    if id(data) in _ids:\n        raise RecursionError(\"Reference cycle detected. Check input list.\")\n    _ids.add(id(data))\n\n    ret = []\n\n    for element in data:\n        if not preserve_nulls and element is None:\n            # ignore null items\n            continue\n        elif is_iter(element):\n            if levels is None:\n                ret.extend(flatten(element, preserve_nulls=preserve_nulls, _ids=_ids))\n            elif levels >= 1:\n                # decrement as we go down the stack\n                ret.extend(\n                    flatten(\n                        element,\n                        levels=(int(levels) - 1),\n                        preserve_nulls=preserve_nulls,\n                        _ids=_ids,\n                    )\n                )\n            else:\n                ret.append(element)\n        else:\n            ret.append(element)\n\n    return ret\n\n\n",
+        "excerpt": true,
+        "start_line": 1564,
+        "end_line": 1636,
+        "total_lines": 1708,
+        "full_file_sha256": "17cbcc166721a08af1246cebbb9c0e8afe12df3befeae08315a78dbf1b00278f"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Restore the null-string drop set in flatten()",
+    "description": "Treat None, 'None' and 'null' as nulls.",
+    "diff": "--- a/salt/utils/data.py\n+++ b/salt/utils/data.py\n@@ -1610,7 +1610,7 @@\n     ret = []\n \n     for element in data:\n-        if not preserve_nulls and element is None:\n+        if not preserve_nulls and element in (None, \"None\", \"null\"):\n             # ignore null items\n             continue\n         elif is_iter(element):\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c93.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c93.py::test_regression_null_strings_removed"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c93.py::test_preservation_none_and_nested"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 4 == 2$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c93.py::test_regression_null_strings_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.47,
+        "log": "data/evidence/salt-synthetic-000093/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c93.py::test_preservation_none_and_nested"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.43,
+        "log": "data/evidence/salt-synthetic-000093/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c93.py::test_regression_null_strings_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.42,
+        "log": "data/evidence/salt-synthetic-000093/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c93.py::test_preservation_none_and_nested"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.42,
+        "log": "data/evidence/salt-synthetic-000093/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c93.py::test_regression_null_strings_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.41,
+        "log": "data/evidence/salt-synthetic-000093/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c93.py::test_preservation_none_and_nested"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.44,
+        "log": "data/evidence/salt-synthetic-000093/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000093/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000093/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000093/original_regression.log",
+      "data/evidence/salt-synthetic-000093/original_preservation.log",
+      "data/evidence/salt-synthetic-000093/buggy_regression.log",
+      "data/evidence/salt-synthetic-000093/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000093/patch_apply.log",
+      "data/evidence/salt-synthetic-000093/patched_regression.log",
+      "data/evidence/salt-synthetic-000093/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000093/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000093/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000093/test_synthetic_c93.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-01",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Null-string handling in flatten(); the docstring says nulls are removed by default."
+    }
+  }
+}

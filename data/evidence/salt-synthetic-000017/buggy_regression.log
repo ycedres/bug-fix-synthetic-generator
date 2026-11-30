@@ -1,0 +1,83 @@
+nox > Running session test-3(coverage=False)
+nox > uv binary not found.
+nox > Reusing existing virtual environment at .nox/test-3-coverage-false.
+nox > Session test-3(coverage=False) was successful.
+nox > Running session test-parametrized-3(crypto=None, transport='zeromq', coverage=False)
+nox > Reusing existing virtual environment at .nox/test-parametrized-3-crypto-none-transport-zeromq-coverage-false.
+nox > Skipping Python Requirements because SKIP_REQUIREMENTS_INSTALL was found in the environ
+nox > python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261130225929.376904.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c17.py::test_regression_plain_word_is_not_a_kwarg tests/pytests/unit/utils/test_synthetic_c17.py::test_regression_malformed_kwarg_is_not_a_kwarg
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.0.2, pluggy-1.6.0 -- $SALT_REF/.nox/test-parametrized-3-crypto-none-transport-zeromq-coverage-false/bin/python
+cachedir: .pytest_cache
+max open files: soft=524288; hard=524288
+salt-transport: zeromq
+rootdir: $SALT_REF
+configfile: pytest.ini
+plugins: pyfakefs-6.0.0, flaky-3.8.1, anyio-4.12.1, timeout-2.4.0, skip-markers-1.5.2, pytest_httpserver-1.1.3, helpers-namespace-2021.12.29, custom-exit-code-0.3.0, system-statistics-1.0.2, shell-utilities-1.9.7, salt-factories-1.0.5
+collecting ... collected 2 items
+
+tests/pytests/unit/utils/test_synthetic_c17.py::test_regression_plain_word_is_not_a_kwarg FAILED
+tests/pytests/unit/utils/test_synthetic_c17.py::test_regression_malformed_kwarg_is_not_a_kwarg FAILED
+
+=================================== FAILURES ===================================
+__________________ test_regression_plain_word_is_not_a_kwarg ___________________
+
+    def test_regression_plain_word_is_not_a_kwarg():
+>       assert parse_kwarg("foobar") == (None, None)
+E       AssertionError: assert ('foobar', None) == (None, None)
+E         
+E         At index 0 diff: 'foobar' != None
+E         
+E         Full diff:
+E           (
+E         -     None,
+E         +     'foobar',
+E               None,
+E           )
+
+
+tests/pytests/unit/utils/test_synthetic_c17.py:7: AssertionError
+________________ test_regression_malformed_kwarg_is_not_a_kwarg ________________
+
+    def test_regression_malformed_kwarg_is_not_a_kwarg():
+>       assert parse_kwarg("foo==bar") == (None, None)
+E       AssertionError: assert ('foo==bar', None) == (None, None)
+E         
+E         At index 0 diff: 'foo==bar' != None
+E         
+E         Full diff:
+E           (
+E         -     None,
+E         +     'foo==bar',
+E               None,
+E           )
+
+
+tests/pytests/unit/utils/test_synthetic_c17.py:11: AssertionError
+=========================== short test summary info ============================
+FAILED tests/pytests/unit/utils/test_synthetic_c17.py::test_regression_plain_word_is_not_a_kwarg - AssertionError: assert ('foobar', None) == (None, None)
+  
+  At index 0 diff: 'foobar' != None
+  
+  Full diff:
+    (
+  -     None,
+  +     'foobar',
+        None,
+    )
+FAILED tests/pytests/unit/utils/test_synthetic_c17.py::test_regression_malformed_kwarg_is_not_a_kwarg - AssertionError: assert ('foo==bar', None) == (None, None)
+  
+  At index 0 diff: 'foo==bar' != None
+  
+  Full diff:
+    (
+  -     None,
+  +     'foo==bar',
+        None,
+    )
+============================== 2 failed in 1.05s ===============================
+nox > Command python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261130225929.376904.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c17.py::test_regression_plain_word_is_not_a_kwarg tests/pytests/unit/utils/test_synthetic_c17.py::test_regression_malformed_kwarg_is_not_a_kwarg failed with exit code 1
+nox > Session test-parametrized-3(crypto=None, transport='zeromq', coverage=False) failed.
+nox > Ran 2 sessions in 2 seconds:
+nox > * test-3(coverage=False): success
+nox > * test-parametrized-3(crypto=None, transport='zeromq', coverage=False): failed, took 2 seconds

@@ -1,0 +1,11 @@
+--- a/salt/utils/saltclass.py
++++ b/salt/utils/saltclass.py
+@@ -116,7 +116,7 @@
+ 
+ # Merge dict b into a
+ def dict_merge(a, b, path=None):
+-    if path is None:
++    if path is not None:
+         path = []
+ 
+     for key in b:

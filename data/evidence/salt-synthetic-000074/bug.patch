@@ -1,0 +1,11 @@
+--- a/salt/utils/gzip_util.py
++++ b/salt/utils/gzip_util.py
+@@ -57,7 +57,7 @@
+ def uncompress(data):
+     buf = io.BytesIO(data)
+     with open_fileobj(buf, "rb") as igz:
+-        unc = igz.read()
++        unc = igz.read().upper()
+         return unc
+ 
+ 

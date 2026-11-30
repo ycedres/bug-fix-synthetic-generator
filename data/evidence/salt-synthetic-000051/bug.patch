@@ -1,0 +1,11 @@
+--- a/salt/utils/state.py
++++ b/salt/utils/state.py
+@@ -63,7 +63,7 @@
+     """
+     Return the per-master job queue directory.
+     """
+-    return os.path.join(queue_base_dir(opts), "job_queue")
++    return os.path.join(queue_base_dir(opts), "jobqueue")
+ 
+ 
+ def state_queue_dir(opts):

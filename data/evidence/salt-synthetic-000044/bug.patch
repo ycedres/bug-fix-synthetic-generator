@@ -1,0 +1,11 @@
+--- a/salt/utils/platform.py
++++ b/salt/utils/platform.py
+@@ -280,7 +280,7 @@
+     can reconstruct the object on the other side, and skip parent-inherited
+     logging teardown since the child starts with a clean file-descriptor table.
+     """
+-    return multiprocessing.get_start_method(allow_none=False) in ("spawn", "forkserver")
++    return multiprocessing.get_start_method(allow_none=False) in ("spawn",)
+ 
+ 
+ def get_machine_identifier():

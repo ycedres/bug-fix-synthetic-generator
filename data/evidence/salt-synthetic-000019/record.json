@@ -1,0 +1,241 @@
+{
+  "id": "salt-synthetic-000019",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/dictdiffer.py",
+    "symbol": "recursive_diff",
+    "source_symbol": "salt/utils/dictdiffer.py::recursive_diff",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.1.0",
+    "seed": 20261141,
+    "template_family": "salt.utils.dictdiffer::recursive_diff",
+    "candidate_id": "C19",
+    "mutation_type": "swapped_operands",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v1",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "recursive_diff() reports old and new values in the wrong order",
+    "description": "`salt.utils.dictdiffer.recursive_diff(past, current)` should report `old` from the first argument and `new` from the second. For `recursive_diff({'a': 1}, {'a': 2})` the resulting diff has `old` equal to 2 and `new` equal to 1, reversing the direction of the change.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.dictdiffer import recursive_diff",
+      ">>> recursive_diff({'a': 1}, {'a': 2}).diffs"
+    ],
+    "expected_behavior": "The diff reports old 1 and new 2.",
+    "actual_behavior": "The diff reports old 2 and new 1."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/dictdiffer.py",
+        "content": "\n\ndef recursive_diff(past_dict, current_dict, ignore_missing_keys=True):\n    \"\"\"\n    Returns a RecursiveDictDiffer object that computes the recursive diffs\n    between two dictionaries\n\n    past_dict\n            Past dictionary\n\n    current_dict\n        Current dictionary\n\n    ignore_missing_keys\n        Flag specifying whether to ignore keys that no longer exist in the\n        current_dict, but exist in the past_dict. If true, the diff will\n        not contain the missing keys.\n        Default is True.\n    \"\"\"\n    return RecursiveDictDiffer(current_dict, past_dict, ignore_missing_keys)\n\n\n",
+        "excerpt": true,
+        "start_line": 80,
+        "end_line": 101,
+        "total_lines": 488,
+        "full_file_sha256": "404a899a4bd28223daddff77f7950465541347d8de45b655c0dc1a3a4fba5353"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Preserve past/current order in recursive_diff()",
+    "description": "Pass the arguments to the differ in the documented order.",
+    "diff": "--- a/salt/utils/dictdiffer.py\n+++ b/salt/utils/dictdiffer.py\n@@ -96,7 +96,7 @@\n         not contain the missing keys.\n         Default is True.\n     \"\"\"\n-    return RecursiveDictDiffer(current_dict, past_dict, ignore_missing_keys)\n+    return RecursiveDictDiffer(past_dict, current_dict, ignore_missing_keys)\n \n \n class RecursiveDictDiffer(DictDiffer):\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c19.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c19.py::test_regression_old_new_direction"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c19.py::test_preservation_identical_dicts"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 2 == 1$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c19.py::test_regression_old_new_direction"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.39,
+        "log": "data/evidence/salt-synthetic-000019/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c19.py::test_preservation_identical_dicts"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.38,
+        "log": "data/evidence/salt-synthetic-000019/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c19.py::test_regression_old_new_direction"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.37,
+        "log": "data/evidence/salt-synthetic-000019/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c19.py::test_preservation_identical_dicts"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.34,
+        "log": "data/evidence/salt-synthetic-000019/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c19.py::test_regression_old_new_direction"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.35,
+        "log": "data/evidence/salt-synthetic-000019/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c19.py::test_preservation_identical_dicts"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.35,
+        "log": "data/evidence/salt-synthetic-000019/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000019/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000019/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000019/original_regression.log",
+      "data/evidence/salt-synthetic-000019/original_preservation.log",
+      "data/evidence/salt-synthetic-000019/buggy_regression.log",
+      "data/evidence/salt-synthetic-000019/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000019/patch_apply.log",
+      "data/evidence/salt-synthetic-000019/patched_regression.log",
+      "data/evidence/salt-synthetic-000019/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000019/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000019/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000019/test_synthetic_c19.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-01",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. No upstream node was available."
+    }
+  }
+}

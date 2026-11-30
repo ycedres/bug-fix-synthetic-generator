@@ -1,0 +1,250 @@
+{
+  "id": "salt-synthetic-000004",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/stringutils.py",
+    "symbol": "is_quoted",
+    "source_symbol": "salt/utils/stringutils.py::is_quoted",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261126,
+    "template_family": "salt.utils.stringutils::is_quoted",
+    "candidate_id": "C04",
+    "mutation_type": "missing_condition",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "dequote() strips characters from strings that only start with a quote",
+    "description": "`salt.utils.stringutils.is_quoted()` reports a quote character for a string that merely begins with a quote, so `dequote()` chops off the first and last characters of values like '\"unterminated'. This corrupts user-supplied values that legitimately start with a quote. Properly quoted values still work.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.stringutils import is_quoted, dequote",
+      ">>> is_quoted('\"foo')",
+      ">>> dequote('\"unterminated')"
+    ],
+    "expected_behavior": "is_quoted('\"foo') gives '' and dequote('\"unterminated') leaves the string unchanged.",
+    "actual_behavior": "is_quoted('\"foo') gives '\"' and dequote('\"unterminated') gives 'unterminate'."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/stringutils.py",
+        "content": "\n\ndef is_quoted(value):\n    \"\"\"\n    Return a single or double quote, if a string is wrapped in extra quotes.\n    Otherwise return an empty string.\n    \"\"\"\n    ret = \"\"\n    if (\n        isinstance(value, str)\n        and value.startswith((\"'\", '\"'))\n    ):\n        ret = value[0]\n    return ret\n\n\ndef dequote(value):\n    \"\"\"\n    Remove extra quotes around a string.\n    \"\"\"\n    if is_quoted(value):\n        return value[1:-1]\n    return value\n\n\n",
+        "excerpt": true,
+        "start_line": 142,
+        "end_line": 166,
+        "total_lines": 564,
+        "full_file_sha256": "e2437eb98a8544eba26544ac1f11f350e7e449a58f026686b6ed662cc3dd18a4"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Require matching opening and closing quotes in is_quoted()",
+    "description": "is_quoted() must check that the first and last characters are identical in addition to the first one being a quote, otherwise dequote() mangles values.",
+    "diff": "--- a/salt/utils/stringutils.py\n+++ b/salt/utils/stringutils.py\n@@ -149,6 +149,7 @@\n     ret = \"\"\n     if (\n         isinstance(value, str)\n+        and value[0] == value[-1]\n         and value.startswith((\"'\", '\"'))\n     ):\n         ret = value[0]\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c04.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c04.py::test_regression_mismatched_quotes_are_not_quoted"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c04.py::test_preservation_matching_quotes",
+      "tests/pytests/unit/utils/test_synthetic_c04.py::test_preservation_unquoted_values"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert '\\\"' == ''$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c04.py::test_regression_mismatched_quotes_are_not_quoted"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.47,
+        "log": "data/evidence/salt-synthetic-000004/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c04.py::test_preservation_matching_quotes",
+          "tests/pytests/unit/utils/test_synthetic_c04.py::test_preservation_unquoted_values"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.44,
+        "log": "data/evidence/salt-synthetic-000004/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c04.py::test_regression_mismatched_quotes_are_not_quoted"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.45,
+        "log": "data/evidence/salt-synthetic-000004/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c04.py::test_preservation_matching_quotes",
+          "tests/pytests/unit/utils/test_synthetic_c04.py::test_preservation_unquoted_values"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.44,
+        "log": "data/evidence/salt-synthetic-000004/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c04.py::test_regression_mismatched_quotes_are_not_quoted"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.36,
+        "log": "data/evidence/salt-synthetic-000004/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c04.py::test_preservation_matching_quotes",
+          "tests/pytests/unit/utils/test_synthetic_c04.py::test_preservation_unquoted_values"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.38,
+        "log": "data/evidence/salt-synthetic-000004/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000004/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000004/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000004/original_regression.log",
+      "data/evidence/salt-synthetic-000004/original_preservation.log",
+      "data/evidence/salt-synthetic-000004/buggy_regression.log",
+      "data/evidence/salt-synthetic-000004/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000004/patch_apply.log",
+      "data/evidence/salt-synthetic-000004/patched_regression.log",
+      "data/evidence/salt-synthetic-000004/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000004/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000004/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000004/test_synthetic_c04.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-01",
+      "reviewer": "project owner (approved in session; checklist executed by agent)",
+      "agent_performed_checks": true,
+      "notes": "Reworded to remove the fix condition ('same quote at both ends'); symptom-only. Re-verified under issue-template-v2 on 2026-12-01. Residual docstring hint noted."
+    }
+  }
+}

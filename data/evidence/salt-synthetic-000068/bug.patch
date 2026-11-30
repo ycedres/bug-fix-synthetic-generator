@@ -1,0 +1,11 @@
+--- a/salt/utils/dictdiffer.py
++++ b/salt/utils/dictdiffer.py
+@@ -72,7 +72,7 @@
+                     tmps.append((tmp_old[key], tmp_new[key], False))
+         if tmps:
+             stack.extend([(tmp_old, tmp_new, True)] + tmps)
+-    if old:
++    if new:
+         res["old"] = old
+     if new:
+         res["new"] = new

@@ -1,0 +1,11 @@
+--- a/salt/utils/state.py
++++ b/salt/utils/state.py
+@@ -70,7 +70,7 @@
+     """
+     Return the per-master state queue directory.
+     """
+-    return os.path.join(queue_base_dir(opts), "statequeue")
++    return os.path.join(queue_base_dir(opts), "state_queue")
+ 
+ 
+ def acquire_queue_lock(opts):

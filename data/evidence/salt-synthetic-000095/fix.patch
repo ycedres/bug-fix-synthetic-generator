@@ -1,0 +1,11 @@
+--- a/salt/utils/jinja.py
++++ b/salt/utils/jinja.py
+@@ -656,7 +656,7 @@
+     """
+     if not isinstance(lst, Hashable):
+         return float(sum(lst) / len(lst))
+-    return lst
++    return float(lst)
+ 
+ 
+ @jinja_filter("union")

@@ -1,0 +1,11 @@
+--- a/salt/utils/data.py
++++ b/salt/utils/data.py
+@@ -1185,7 +1185,7 @@
+ 
+     # Now check for truthiness
+     if isinstance(value, ((int,), float)):
+-        return value > 0
++        return value >= 0
+     if isinstance(value, str):
+         return str(value).lower() == "true"
+     return bool(value)

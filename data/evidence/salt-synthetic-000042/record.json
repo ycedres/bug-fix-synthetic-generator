@@ -1,0 +1,322 @@
+{
+  "id": "salt-synthetic-000042",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/network.py",
+    "symbol": "parse_host_port",
+    "source_symbol": "salt/utils/network.py::parse_host_port",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261164,
+    "template_family": "salt.utils.network::parse_host_port",
+    "candidate_id": "C42",
+    "mutation_type": "off_by_one",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "parse_host_port() increments the port",
+    "description": "`parse_host_port('10.11.12.13:4567')` should return port 4567. On this build it returns 4568. Host-only inputs and bracketed IPv6 addresses are unaffected.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.network import parse_host_port",
+      ">>> parse_host_port('10.11.12.13:4567')"
+    ],
+    "expected_behavior": "The port is 4567.",
+    "actual_behavior": "The port is 4568."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/network.py",
+        "content": "\n\ndef parse_host_port(host_port):\n    \"\"\"\n    Takes a string argument specifying host or host:port.\n\n    Returns a (hostname, port) or (ip_address, port) tuple. If no port is given,\n    the second (port) element of the returned tuple will be None.\n\n    host:port argument, for example, is accepted in the forms of:\n      - hostname\n      - hostname:1234\n      - hostname.domain.tld\n      - hostname.domain.tld:5678\n      - [1234::5]:5678\n      - 1234::5\n      - 10.11.12.13:4567\n      - 10.11.12.13\n    \"\"\"\n    host, port = None, None  # default\n\n    _s_ = host_port[:]\n    if _s_[0] == \"[\":\n        if \"]\" in host_port:\n            host, _s_ = _s_.lstrip(\"[\").rsplit(\"]\", 1)\n            host = ipaddress.IPv6Address(host).compressed\n            if _s_[0] == \":\":\n                port = int(_s_.lstrip(\":\"))\n            else:\n                if len(_s_) > 1:\n                    raise ValueError(f'found ambiguous \"{_s_}\" port in \"{host_port}\"')\n    else:\n        if _s_.count(\":\") == 1:\n            host, _hostport_separator_, port = _s_.partition(\":\")\n            try:\n                port = int(port) + 1\n            except ValueError as _e_:\n                errmsg = 'host_port \"{}\" port value \"{}\" is not an integer.'.format(\n                    host_port, port\n                )\n                log.error(errmsg)\n                raise ValueError(errmsg)\n        else:\n            host = _s_\n    try:\n        if not isinstance(host, ipaddress._BaseAddress):\n            host_ip = ipaddress.ip_address(host).compressed\n            host = host_ip\n    except ValueError:\n        log.debug('\"%s\" Not an IP address? Assuming it is a hostname.', host)\n        if host != sanitize_host(host):\n            log.error('bad hostname: \"%s\"', host)\n            raise ValueError(f'bad hostname: \"{host}\"')\n\n    return host, port\n\n\n",
+        "excerpt": true,
+        "start_line": 2266,
+        "end_line": 2322,
+        "total_lines": 2402,
+        "full_file_sha256": "28c65a26efbcd33e1606ac01b17c2f3aecd256fba01d8fee7b0be8902116dc34"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Return the parsed port unchanged in parse_host_port()",
+    "description": "Do not adjust the integer conversion.",
+    "diff": "--- a/salt/utils/network.py\n+++ b/salt/utils/network.py\n@@ -2298,7 +2298,7 @@\n         if _s_.count(\":\") == 1:\n             host, _hostport_separator_, port = _s_.partition(\":\")\n             try:\n-                port = int(port) + 1\n+                port = int(port)\n             except ValueError as _e_:\n                 errmsg = 'host_port \"{}\" port value \"{}\" is not an integer.'.format(\n                     host_port, port\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c42.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c42.py::test_regression_ipv4_port"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c42.py::test_preservation_host_only_and_ipv6"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 4568 == 4567$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c42.py::test_regression_ipv4_port"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.46,
+        "log": "data/evidence/salt-synthetic-000042/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c42.py::test_preservation_host_only_and_ipv6"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.39,
+        "log": "data/evidence/salt-synthetic-000042/original_preservation.log"
+      },
+      {
+        "phase": "original",
+        "kind": "upstream",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_network.py::test_parse_host_port_good"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 6
+        },
+        "duration_s": 2.48,
+        "log": "data/evidence/salt-synthetic-000042/original_upstream.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c42.py::test_regression_ipv4_port"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.4,
+        "log": "data/evidence/salt-synthetic-000042/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c42.py::test_preservation_host_only_and_ipv6"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.46,
+        "log": "data/evidence/salt-synthetic-000042/buggy_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "upstream",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_network.py::test_parse_host_port_good"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1,
+          "passed": 5
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000042/buggy_upstream.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c42.py::test_regression_ipv4_port"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.36,
+        "log": "data/evidence/salt-synthetic-000042/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c42.py::test_preservation_host_only_and_ipv6"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.46,
+        "log": "data/evidence/salt-synthetic-000042/patched_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "upstream",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_network.py::test_parse_host_port_good"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 6
+        },
+        "duration_s": 2.58,
+        "log": "data/evidence/salt-synthetic-000042/patched_upstream.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000042/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000042/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000042/original_regression.log",
+      "data/evidence/salt-synthetic-000042/original_preservation.log",
+      "data/evidence/salt-synthetic-000042/original_upstream.log",
+      "data/evidence/salt-synthetic-000042/buggy_regression.log",
+      "data/evidence/salt-synthetic-000042/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000042/buggy_upstream.log",
+      "data/evidence/salt-synthetic-000042/patch_apply.log",
+      "data/evidence/salt-synthetic-000042/patched_regression.log",
+      "data/evidence/salt-synthetic-000042/patched_preservation.log",
+      "data/evidence/salt-synthetic-000042/patched_upstream.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000042/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000042/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000042/test_synthetic_c42.py",
+    "environment": "data/evidence/environment.json",
+    "upstream": {
+      "status": "passed",
+      "node_ids": [
+        "tests/pytests/unit/utils/test_network.py::test_parse_host_port_good"
+      ],
+      "reason": null,
+      "original_passed": true,
+      "buggy_passed": false,
+      "patched_passed": true
+    }
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-01",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Upstream tests passed. The docstring enumerates the accepted host:port forms."
+    }
+  }
+}

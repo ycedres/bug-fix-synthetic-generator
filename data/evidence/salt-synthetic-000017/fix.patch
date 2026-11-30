@@ -1,0 +1,11 @@
+--- a/salt/utils/args.py
++++ b/salt/utils/args.py
+@@ -129,7 +129,7 @@
+     try:
+         return KWARG_REGEX.match(string_).groups()
+     except AttributeError:
+-        return string_, None
++        return None, None
+ 
+ 
+ def yamlify_arg(arg):

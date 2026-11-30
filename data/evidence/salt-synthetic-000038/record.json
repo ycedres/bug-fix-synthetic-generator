@@ -1,0 +1,246 @@
+{
+  "id": "salt-synthetic-000038",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/url.py",
+    "symbol": "parse",
+    "source_symbol": "salt/utils/url.py::parse",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261160,
+    "template_family": "salt.utils.url::parse",
+    "candidate_id": "C38",
+    "mutation_type": "wrong_return",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "parse() drops the saltenv query",
+    "description": "`parse('salt://a?saltenv=prod')` returns the path `'a'` and the environment `'prod'`. On this build the environment is `None`. URLs without a saltenv and non-salt URLs are unaffected.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.url import parse",
+      ">>> parse('salt://a?saltenv=prod')"
+    ],
+    "expected_behavior": "The result is ('a', 'prod').",
+    "actual_behavior": "The result is ('a', None)."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/url.py",
+        "content": "\n\ndef parse(url):\n    \"\"\"\n    Parse a salt:// URL; return the path and a possible saltenv query.\n    \"\"\"\n    if not url.startswith(\"salt://\"):\n        return url, None\n\n    # urlparse will split on valid filename chars such as '?' and '&'\n    resource = url.split(\"salt://\", 1)[-1]\n\n    if \"?env=\" in resource:\n        # \"env\" is not supported; Use \"saltenv\".\n        path, saltenv = resource.split(\"?env=\", 1)[0], None\n    elif \"?saltenv=\" in resource:\n        path, saltenv = resource.split(\"?saltenv=\", 1)[0], None\n    else:\n        path, saltenv = resource, None\n\n    if salt.utils.platform.is_windows():\n        path = salt.utils.path.sanitize_win_path(path)\n\n    return path, saltenv\n\n\n",
+        "excerpt": true,
+        "start_line": 13,
+        "end_line": 38,
+        "total_lines": 191,
+        "full_file_sha256": "03c9fba3f4f7eb52ca3b864ba8d7964633c116074bfb1c2d91b200fb80702052"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Return the saltenv from parse()",
+    "description": "Keep both halves of the split.",
+    "diff": "--- a/salt/utils/url.py\n+++ b/salt/utils/url.py\n@@ -26,7 +26,7 @@\n         # \"env\" is not supported; Use \"saltenv\".\n         path, saltenv = resource.split(\"?env=\", 1)[0], None\n     elif \"?saltenv=\" in resource:\n-        path, saltenv = resource.split(\"?saltenv=\", 1)[0], None\n+        path, saltenv = resource.split(\"?saltenv=\", 1)\n     else:\n         path, saltenv = resource, None\n \n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c38.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c38.py::test_regression_saltenv_returned"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c38.py::test_preservation_no_saltenv_and_env_ignored"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert None == 'prod'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c38.py::test_regression_saltenv_returned"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.47,
+        "log": "data/evidence/salt-synthetic-000038/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c38.py::test_preservation_no_saltenv_and_env_ignored"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.42,
+        "log": "data/evidence/salt-synthetic-000038/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c38.py::test_regression_saltenv_returned"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.43,
+        "log": "data/evidence/salt-synthetic-000038/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c38.py::test_preservation_no_saltenv_and_env_ignored"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.43,
+        "log": "data/evidence/salt-synthetic-000038/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c38.py::test_regression_saltenv_returned"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.4,
+        "log": "data/evidence/salt-synthetic-000038/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c38.py::test_preservation_no_saltenv_and_env_ignored"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.38,
+        "log": "data/evidence/salt-synthetic-000038/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000038/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000038/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000038/original_regression.log",
+      "data/evidence/salt-synthetic-000038/original_preservation.log",
+      "data/evidence/salt-synthetic-000038/buggy_regression.log",
+      "data/evidence/salt-synthetic-000038/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000038/patch_apply.log",
+      "data/evidence/salt-synthetic-000038/patched_regression.log",
+      "data/evidence/salt-synthetic-000038/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000038/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000038/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000038/test_synthetic_c38.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-01",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. No upstream node was available. The docstring names the path and saltenv return values.",
+      "split_suitability": "not_for_hard_eval"
+    }
+  }
+}

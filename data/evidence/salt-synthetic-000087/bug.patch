@@ -1,0 +1,11 @@
+--- a/salt/utils/url.py
++++ b/salt/utils/url.py
+@@ -46,7 +46,7 @@
+     path = salt.utils.data.decode(path)
+ 
+     query = f"saltenv={saltenv}" if saltenv else ""
+-    return f'salt://{salt.utils.data.decode(urlunsplit(("", "", path, query, "")))}'
++    return salt.utils.data.decode(urlunsplit(("", "", path, query, "")))
+ 
+ 
+ def is_escaped(url):

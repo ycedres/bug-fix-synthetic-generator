@@ -1,0 +1,11 @@
+--- a/salt/utils/itertools.py
++++ b/salt/utils/itertools.py
+@@ -15,7 +15,7 @@
+ 
+     See http://stackoverflow.com/a/3865367
+     """
+-    exp = re.compile(r"\s+" if sep is None else re.escape(sep))
++    exp = re.compile(r" +" if sep is None else re.escape(sep))
+     pos = 0
+     length = len(orig)
+     while True:

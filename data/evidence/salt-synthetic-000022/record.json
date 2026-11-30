@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000022",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/files.py",
+    "symbol": "human_size_to_bytes",
+    "source_symbol": "salt/utils/files.py::human_size_to_bytes",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261144,
+    "template_family": "salt.utils.files::human_size_to_bytes",
+    "candidate_id": "C22",
+    "mutation_type": "off_by_one",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "human_size_to_bytes() treats K as no unit",
+    "description": "`salt.utils.files.human_size_to_bytes()` converts a size such as '1M' to bytes. On this build '1K' returns 1 byte instead of 1024; M, G, T, P and plain byte counts are unaffected.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.files import human_size_to_bytes",
+      ">>> human_size_to_bytes('1K')"
+    ],
+    "expected_behavior": "One kilobyte is 1024 bytes.",
+    "actual_behavior": "The call returns 1."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/files.py",
+        "content": "\n\ndef human_size_to_bytes(human_size):\n    \"\"\"\n    Convert human-readable units to bytes\n    \"\"\"\n    size_exp_map = {\"K\": 0, \"M\": 2, \"G\": 3, \"T\": 4, \"P\": 5}\n    human_size_str = str(human_size)\n    match = re.match(r\"^(\\d+)([KMGTP])?$\", human_size_str)\n    if not match:\n        raise ValueError(\n            \"Size must be all digits, with an optional unit type (K, M, G, T, or P)\"\n        )\n    size_num = int(match.group(1))\n    unit_multiplier = 1024 ** size_exp_map.get(match.group(2), 0)\n    return size_num * unit_multiplier\n\n\n",
+        "excerpt": true,
+        "start_line": 939,
+        "end_line": 956,
+        "total_lines": 1090,
+        "full_file_sha256": "ebe41ee09f5beae0d65db14998b09dd3626bd60691b21295b38bea22702e8935"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Use the correct multiplier for kilobytes",
+    "description": "Map K to the 1024 exponent.",
+    "diff": "--- a/salt/utils/files.py\n+++ b/salt/utils/files.py\n@@ -942,7 +942,7 @@\n     \"\"\"\n     Convert human-readable units to bytes\n     \"\"\"\n-    size_exp_map = {\"K\": 0, \"M\": 2, \"G\": 3, \"T\": 4, \"P\": 5}\n+    size_exp_map = {\"K\": 1, \"M\": 2, \"G\": 3, \"T\": 4, \"P\": 5}\n     human_size_str = str(human_size)\n     match = re.match(r\"^(\\d+)([KMGTP])?$\", human_size_str)\n     if not match:\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c22.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c22.py::test_regression_kilobytes"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c22.py::test_preservation_units_and_plain"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 1 == 1024$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c22.py::test_regression_kilobytes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000022/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c22.py::test_preservation_units_and_plain"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.4,
+        "log": "data/evidence/salt-synthetic-000022/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c22.py::test_regression_kilobytes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.4,
+        "log": "data/evidence/salt-synthetic-000022/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c22.py::test_preservation_units_and_plain"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.4,
+        "log": "data/evidence/salt-synthetic-000022/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c22.py::test_regression_kilobytes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.42,
+        "log": "data/evidence/salt-synthetic-000022/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c22.py::test_preservation_units_and_plain"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.39,
+        "log": "data/evidence/salt-synthetic-000022/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000022/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000022/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000022/original_regression.log",
+      "data/evidence/salt-synthetic-000022/original_preservation.log",
+      "data/evidence/salt-synthetic-000022/buggy_regression.log",
+      "data/evidence/salt-synthetic-000022/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000022/patch_apply.log",
+      "data/evidence/salt-synthetic-000022/patched_regression.log",
+      "data/evidence/salt-synthetic-000022/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000022/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000022/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000022/test_synthetic_c22.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-01",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. No upstream node was available."
+    }
+  }
+}

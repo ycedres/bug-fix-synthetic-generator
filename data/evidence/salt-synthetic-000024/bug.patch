@@ -1,0 +1,11 @@
+--- a/salt/utils/xmlutil.py
++++ b/salt/utils/xmlutil.py
+@@ -97,7 +97,7 @@
+         attr: If true, attributes will be parsed. If false, they will be ignored.
+ 
+     """
+-    if attr:
++    if not attr:
+         return _to_full_dict(xmltree)
+     else:
+         return _to_dict(xmltree)

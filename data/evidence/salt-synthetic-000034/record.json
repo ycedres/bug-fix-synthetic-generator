@@ -1,0 +1,321 @@
+{
+  "id": "salt-synthetic-000034",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/jinja.py",
+    "symbol": "lst_avg",
+    "source_symbol": "salt/utils/jinja.py::lst_avg",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261156,
+    "template_family": "salt.utils.jinja::lst_avg",
+    "candidate_id": "C34",
+    "mutation_type": "wrong_return",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "lst_avg() truncates fractional averages",
+    "description": "`lst_avg([1, 2])` should return 1.5. On this build it returns 1.0 because the division truncates; averages that are already whole numbers and scalar inputs are unaffected.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.jinja import lst_avg",
+      ">>> lst_avg([1, 2])"
+    ],
+    "expected_behavior": "The call returns 1.5.",
+    "actual_behavior": "The call returns 1.0."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/jinja.py",
+        "content": "\n\n@jinja_filter(\"avg\")\ndef lst_avg(lst):\n    \"\"\"\n    Returns the average value of a list.\n\n    .. code-block:: jinja\n\n        {% my_list = [1,2,3,4] -%}\n        {{ set my_list | avg }}\n\n    will be rendered as:\n\n    .. code-block:: yaml\n\n        2.5\n    \"\"\"\n    if not isinstance(lst, Hashable):\n        return float(sum(lst) // len(lst))\n    return float(lst)\n\n\n",
+        "excerpt": true,
+        "start_line": 639,
+        "end_line": 661,
+        "total_lines": 1422,
+        "full_file_sha256": "29d94e775a24b463d8fd91f8a93e2af7bbbded38ceb259a97539ed66f9326128"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Use true division in lst_avg()",
+    "description": "Keep the fractional part of the average.",
+    "diff": "--- a/salt/utils/jinja.py\n+++ b/salt/utils/jinja.py\n@@ -655,7 +655,7 @@\n         2.5\n     \"\"\"\n     if not isinstance(lst, Hashable):\n-        return float(sum(lst) // len(lst))\n+        return float(sum(lst) / len(lst))\n     return float(lst)\n \n \n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c34.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c34.py::test_regression_fractional_average"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c34.py::test_preservation_whole_and_scalar"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 1\\.0 == 1\\.5$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c34.py::test_regression_fractional_average"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.47,
+        "log": "data/evidence/salt-synthetic-000034/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c34.py::test_preservation_whole_and_scalar"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.39,
+        "log": "data/evidence/salt-synthetic-000034/original_preservation.log"
+      },
+      {
+        "phase": "original",
+        "kind": "upstream",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/jinja/test_jinja_custom_filters.py::test_lst_avg_list"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.45,
+        "log": "data/evidence/salt-synthetic-000034/original_upstream.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c34.py::test_regression_fractional_average"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.39,
+        "log": "data/evidence/salt-synthetic-000034/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c34.py::test_preservation_whole_and_scalar"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.38,
+        "log": "data/evidence/salt-synthetic-000034/buggy_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "upstream",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/jinja/test_jinja_custom_filters.py::test_lst_avg_list"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.46,
+        "log": "data/evidence/salt-synthetic-000034/buggy_upstream.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c34.py::test_regression_fractional_average"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.39,
+        "log": "data/evidence/salt-synthetic-000034/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c34.py::test_preservation_whole_and_scalar"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.38,
+        "log": "data/evidence/salt-synthetic-000034/patched_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "upstream",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/jinja/test_jinja_custom_filters.py::test_lst_avg_list"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.46,
+        "log": "data/evidence/salt-synthetic-000034/patched_upstream.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000034/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000034/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000034/original_regression.log",
+      "data/evidence/salt-synthetic-000034/original_preservation.log",
+      "data/evidence/salt-synthetic-000034/original_upstream.log",
+      "data/evidence/salt-synthetic-000034/buggy_regression.log",
+      "data/evidence/salt-synthetic-000034/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000034/buggy_upstream.log",
+      "data/evidence/salt-synthetic-000034/patch_apply.log",
+      "data/evidence/salt-synthetic-000034/patched_regression.log",
+      "data/evidence/salt-synthetic-000034/patched_preservation.log",
+      "data/evidence/salt-synthetic-000034/patched_upstream.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000034/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000034/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000034/test_synthetic_c34.py",
+    "environment": "data/evidence/environment.json",
+    "upstream": {
+      "status": "passed",
+      "node_ids": [
+        "tests/pytests/unit/utils/jinja/test_jinja_custom_filters.py::test_lst_avg_list"
+      ],
+      "reason": null,
+      "original_passed": true,
+      "buggy_passed": false,
+      "patched_passed": true
+    }
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-01",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Upstream tests passed. The docstring example shows a fractional average of 2.5."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+--- a/salt/utils/network.py
++++ b/salt/utils/network.py
+@@ -683,7 +683,7 @@
+             netmask += "."
+         if cidr_bits >= 8:
+             netmask += "255"
+-            cidr_bits -= 8
++            cidr_bits -= 7
+         else:
+             netmask += f"{256 - (2 ** (8 - cidr_bits)):d}"
+             cidr_bits = 0

@@ -1,0 +1,11 @@
+--- a/salt/utils/compat.py
++++ b/salt/utils/compat.py
+@@ -60,7 +60,7 @@
+     """
+     if isinstance(x, dict) and isinstance(y, dict):
+         return 0 if x == y else -1
+-    return (x >= y) - (x < y)
++    return (x > y) - (x < y)
+ 
+ 
+ def reload(mod):

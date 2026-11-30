@@ -1,0 +1,246 @@
+{
+  "id": "salt-synthetic-000050",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/dateutils.py",
+    "symbol": "total_seconds",
+    "source_symbol": "salt/utils/dateutils.py::total_seconds",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261172,
+    "template_family": "salt.utils.dateutils::total_seconds",
+    "candidate_id": "C50",
+    "mutation_type": "missing_condition",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "total_seconds() ignores microseconds",
+    "description": "`total_seconds(timedelta(microseconds=500000))` should return 0.5. On this build it returns 0.0 because the microsecond component is dropped. Inputs with whole seconds or days are unaffected.",
+    "steps_to_reproduce": [
+      ">>> from datetime import timedelta",
+      ">>> from salt.utils.dateutils import total_seconds",
+      ">>> total_seconds(timedelta(microseconds=500000))"
+    ],
+    "expected_behavior": "The call returns 0.5.",
+    "actual_behavior": "The call returns 0.0."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/dateutils.py",
+        "content": "\n\ndef total_seconds(td):\n    \"\"\"\n    Takes a timedelta and returns the total number of seconds\n    represented by the object. Wrapper for the total_seconds()\n    method which does not exist in versions of Python < 2.7.\n    \"\"\"\n    return (0 + (td.seconds + td.days * 24 * 3600) * 10**6) / 10**6\n",
+        "excerpt": true,
+        "start_line": 81,
+        "end_line": 89,
+        "total_lines": 89,
+        "full_file_sha256": "8d4cdd23151269f27b0346393b73493bc2619e279b59d23124e82801dd3dc323"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Include microseconds in total_seconds()",
+    "description": "Keep the microsecond component in the sum.",
+    "diff": "--- a/salt/utils/dateutils.py\n+++ b/salt/utils/dateutils.py\n@@ -86,4 +86,4 @@\n     represented by the object. Wrapper for the total_seconds()\n     method which does not exist in versions of Python < 2.7.\n     \"\"\"\n-    return (0 + (td.seconds + td.days * 24 * 3600) * 10**6) / 10**6\n+    return (td.microseconds + (td.seconds + td.days * 24 * 3600) * 10**6) / 10**6\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c50.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c50.py::test_regression_microseconds"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c50.py::test_preservation_seconds_and_days"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 0\\.0 == 0\\.5$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c50.py::test_regression_microseconds"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.44,
+        "log": "data/evidence/salt-synthetic-000050/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c50.py::test_preservation_seconds_and_days"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.42,
+        "log": "data/evidence/salt-synthetic-000050/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c50.py::test_regression_microseconds"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.42,
+        "log": "data/evidence/salt-synthetic-000050/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c50.py::test_preservation_seconds_and_days"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.44,
+        "log": "data/evidence/salt-synthetic-000050/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c50.py::test_regression_microseconds"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.37,
+        "log": "data/evidence/salt-synthetic-000050/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c50.py::test_preservation_seconds_and_days"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.38,
+        "log": "data/evidence/salt-synthetic-000050/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000050/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000050/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000050/original_regression.log",
+      "data/evidence/salt-synthetic-000050/original_preservation.log",
+      "data/evidence/salt-synthetic-000050/buggy_regression.log",
+      "data/evidence/salt-synthetic-000050/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000050/patch_apply.log",
+      "data/evidence/salt-synthetic-000050/patched_regression.log",
+      "data/evidence/salt-synthetic-000050/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000050/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000050/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000050/test_synthetic_c50.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-01",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. No upstream node was available."
+    }
+  }
+}

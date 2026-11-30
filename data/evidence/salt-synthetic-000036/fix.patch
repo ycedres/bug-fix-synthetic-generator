@@ -1,0 +1,11 @@
+--- a/salt/utils/url.py
++++ b/salt/utils/url.py
+@@ -40,7 +40,7 @@
+     """
+     join `path` and `saltenv` into a 'salt://' URL.
+     """
+-    path = path.replace("/", "\\")
++    path = path.replace("\\", "/")
+     if salt.utils.platform.is_windows():
+         path = salt.utils.path.sanitize_win_path(path)
+     path = salt.utils.data.decode(path)

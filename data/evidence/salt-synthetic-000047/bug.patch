@@ -1,0 +1,11 @@
+--- a/salt/utils/json.py
++++ b/salt/utils/json.py
+@@ -37,7 +37,7 @@
+     # We look for the beginning of JSON objects / arrays and let raw_decode() handle
+     # extraneous data at the end.
+     for idx, char in enumerate(s):
+-        if char == "{" or char == "[":
++        if char == "{":
+             # JSONDecodeErrors are expected on stray '{'/'[' in the non-JSON part
+             with contextlib.suppress(json.JSONDecodeError):
+                 data, _ = decoder.raw_decode(s[idx:])

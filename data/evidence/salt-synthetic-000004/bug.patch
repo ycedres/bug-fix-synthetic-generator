@@ -1,0 +1,10 @@
+--- a/salt/utils/stringutils.py
++++ b/salt/utils/stringutils.py
+@@ -149,7 +149,6 @@
+     ret = ""
+     if (
+         isinstance(value, str)
+-        and value[0] == value[-1]
+         and value.startswith(("'", '"'))
+     ):
+         ret = value[0]

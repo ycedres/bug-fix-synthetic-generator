@@ -1,0 +1,10 @@
+--- a/salt/utils/yamldumper.py
++++ b/salt/utils/yamldumper.py
+@@ -128,6 +128,6 @@
+     explicitly told not to.
+     """
+     if "allow_unicode" not in kwargs:
+-        kwargs["allow_unicode"] = False
++        kwargs["allow_unicode"] = True
+     kwargs.setdefault("default_flow_style", None)
+     return yaml.dump(data, stream, Dumper=SafeOrderedDumper, **kwargs)

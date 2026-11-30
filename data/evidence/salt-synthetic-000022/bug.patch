@@ -1,0 +1,11 @@
+--- a/salt/utils/files.py
++++ b/salt/utils/files.py
+@@ -942,7 +942,7 @@
+     """
+     Convert human-readable units to bytes
+     """
+-    size_exp_map = {"K": 1, "M": 2, "G": 3, "T": 4, "P": 5}
++    size_exp_map = {"K": 0, "M": 2, "G": 3, "T": 4, "P": 5}
+     human_size_str = str(human_size)
+     match = re.match(r"^(\d+)([KMGTP])?$", human_size_str)
+     if not match:

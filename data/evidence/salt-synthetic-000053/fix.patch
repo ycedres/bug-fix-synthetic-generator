@@ -1,0 +1,11 @@
+--- a/salt/utils/dictupdate.py
++++ b/salt/utils/dictupdate.py
+@@ -76,7 +76,7 @@
+ 
+ def merge_recurse(obj_a, obj_b, merge_lists=False):
+     copied = copy.deepcopy(obj_a)
+-    return update(copied, obj_b, merge_lists=False)
++    return update(copied, obj_b, merge_lists=merge_lists)
+ 
+ 
+ def merge_aggregate(obj_a, obj_b):

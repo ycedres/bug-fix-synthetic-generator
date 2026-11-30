@@ -1,0 +1,11 @@
+--- a/salt/utils/url.py
++++ b/salt/utils/url.py
+@@ -142,7 +142,7 @@
+     Return a copy of the string with the protocol designation stripped, if one
+     was present.
+     """
+-    return re.sub("^[^:/]+://", "", url)
++    return re.sub("^[^:/]+:/", "", url)
+ 
+ 
+ def add_http_basic_auth(url, user=None, password=None, https_only=False):

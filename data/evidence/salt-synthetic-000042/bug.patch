@@ -1,0 +1,11 @@
+--- a/salt/utils/network.py
++++ b/salt/utils/network.py
+@@ -2298,7 +2298,7 @@
+         if _s_.count(":") == 1:
+             host, _hostport_separator_, port = _s_.partition(":")
+             try:
+-                port = int(port)
++                port = int(port) + 1
+             except ValueError as _e_:
+                 errmsg = 'host_port "{}" port value "{}" is not an integer.'.format(
+                     host_port, port

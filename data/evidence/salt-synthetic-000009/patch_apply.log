@@ -1,0 +1,7 @@
+$ git apply --check --verbose <workspace>/data/evidence/salt-synthetic-000009/fix.patch  (cwd=<workspace>)
+Checking patch salt/utils/dictupdate.py...
+[exit 0]
+$ git apply --verbose <workspace>/data/evidence/salt-synthetic-000009/fix.patch  (cwd=<workspace>)
+Checking patch salt/utils/dictupdate.py...
+Applied patch salt/utils/dictupdate.py cleanly.
+[exit 0]

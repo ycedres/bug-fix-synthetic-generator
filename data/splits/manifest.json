@@ -1,0 +1,126 @@
+{
+  "corrections": [
+    {
+      "date": "2026-12-01",
+      "families": [
+        "salt.utils.state::queue_base_dir",
+        "salt.utils.state::queue_lock_path",
+        "salt.utils.state::job_queue_dir",
+        "salt.utils.state::state_queue_dir"
+      ],
+      "reason": "Near-duplicate audit found the state queue path helpers split across train and test; the whole related group is kept in train, and the job_queue_dir test reservation is withdrawn.",
+      "split": "train"
+    },
+    {
+      "date": "2026-12-02",
+      "families": [
+        "salt.utils.msgpack::kwargs_sanitizing_wrappers"
+      ],
+      "previous_splits": {
+        "salt.utils.msgpack::pack": "test",
+        "salt.utils.msgpack::packb": "train",
+        "salt.utils.msgpack::unpack": "test",
+        "salt.utils.msgpack::unpackb": "test"
+      },
+      "reason": "Post-checkpoint analysis: pack/packb/unpack/unpackb are thin wrappers that must route kwargs through the module's sanitizer helpers; test records 055/062/063 needed the same fix shape (and helper names) taught by train records 035/100. Grouped as one family and kept in train with packb, following the state-queue precedent; the pack/unpack/unpackb test reservations are withdrawn.",
+      "replaces": [
+        "salt.utils.msgpack::pack",
+        "salt.utils.msgpack::packb",
+        "salt.utils.msgpack::unpack",
+        "salt.utils.msgpack::unpackb"
+      ],
+      "split": "train"
+    },
+    {
+      "date": "2026-12-02",
+      "families": [
+        "salt.utils.yamldumper+json::dump_wrappers"
+      ],
+      "previous_splits": {
+        "salt.utils.json::dumps": "test",
+        "salt.utils.yamldumper::dump": "test",
+        "salt.utils.yamldumper::safe_dump": "test"
+      },
+      "reason": "Post-checkpoint analysis: yamldumper.dump/safe_dump and json.dumps share one contract (Salt wrappers that set serializer defaults before delegating); 027 and 075 have an identical fix line. Grouped as one family so the family count reflects distinct contracts; the group was already entirely in test, so no record moves.",
+      "replaces": [
+        "salt.utils.json::dumps",
+        "salt.utils.yamldumper::dump",
+        "salt.utils.yamldumper::safe_dump"
+      ],
+      "split": "test"
+    }
+  ],
+  "families": {
+    "salt.utils.args::parse_input": "train",
+    "salt.utils.args::parse_kwarg": "train",
+    "salt.utils.args::split_input": "train",
+    "salt.utils.compat::cmp": "validation",
+    "salt.utils.data::exactly_n": "train",
+    "salt.utils.data::flatten": "train",
+    "salt.utils.data::is_dictlist": "validation",
+    "salt.utils.data::is_true": "train",
+    "salt.utils.dateutils::date_cast": "test",
+    "salt.utils.dateutils::strftime": "train",
+    "salt.utils.dateutils::total_seconds": "test",
+    "salt.utils.dictdiffer::deep_diff": "validation",
+    "salt.utils.dictdiffer::recursive_diff": "validation",
+    "salt.utils.dictupdate::merge": "train",
+    "salt.utils.dictupdate::merge_list": "train",
+    "salt.utils.dictupdate::merge_recurse": "train",
+    "salt.utils.dictupdate::update": "test",
+    "salt.utils.files::guess_archive_type": "test",
+    "salt.utils.files::human_size_to_bytes": "train",
+    "salt.utils.gzip_util::compress": "test",
+    "salt.utils.gzip_util::uncompress": "test",
+    "salt.utils.itertools::fnmatch_multiple": "test",
+    "salt.utils.itertools::split": "train",
+    "salt.utils.jinja::lst_avg": "train",
+    "salt.utils.jinja::to_bool": "validation",
+    "salt.utils.jinja::unique": "validation",
+    "salt.utils.json::find_json": "train",
+    "salt.utils.json::loads": "test",
+    "salt.utils.listdiffer::list_diff": "test",
+    "salt.utils.msgpack::kwargs_sanitizing_wrappers": "train",
+    "salt.utils.network::cidr_to_ipv4_netmask": "train",
+    "salt.utils.network::is_ip": "train",
+    "salt.utils.network::parse_host_port": "train",
+    "salt.utils.path::join": "train",
+    "salt.utils.path::sanitize_win_path": "test",
+    "salt.utils.platform::is_linux": "train",
+    "salt.utils.platform::spawning_platform": "test",
+    "salt.utils.saltclass::dict_merge": "validation",
+    "salt.utils.state::job_queue_dir": "train",
+    "salt.utils.state::queue_base_dir": "train",
+    "salt.utils.state::queue_lock_path": "train",
+    "salt.utils.state::state_queue_dir": "train",
+    "salt.utils.stringutils::camel_to_snake_case": "train",
+    "salt.utils.stringutils::human_to_bytes": "train",
+    "salt.utils.stringutils::is_quoted": "validation",
+    "salt.utils.stringutils::to_num": "train",
+    "salt.utils.url::create": "train",
+    "salt.utils.url::parse": "test",
+    "salt.utils.url::strip_proto": "train",
+    "salt.utils.versions::compare": "test",
+    "salt.utils.versions::version_cmp": "test",
+    "salt.utils.xmlutil::get_xml_node": "validation",
+    "salt.utils.xmlutil::strip_spaces": "train",
+    "salt.utils.xmlutil::to_dict": "train",
+    "salt.utils.yamldumper+json::dump_wrappers": "test",
+    "salt.utils.yamldumper::get_dumper": "test"
+  },
+  "reserved_test_families": [
+    "salt.utils.dateutils::date_cast",
+    "salt.utils.dateutils::total_seconds",
+    "salt.utils.dictupdate::update",
+    "salt.utils.gzip_util::compress",
+    "salt.utils.gzip_util::uncompress",
+    "salt.utils.itertools::fnmatch_multiple",
+    "salt.utils.json::loads",
+    "salt.utils.listdiffer::list_diff",
+    "salt.utils.path::sanitize_win_path",
+    "salt.utils.platform::spawning_platform",
+    "salt.utils.yamldumper+json::dump_wrappers",
+    "salt.utils.yamldumper::get_dumper"
+  ],
+  "seed": 20261122
+}

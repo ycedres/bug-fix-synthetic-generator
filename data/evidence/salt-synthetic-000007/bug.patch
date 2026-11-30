@@ -1,0 +1,11 @@
+--- a/salt/utils/data.py
++++ b/salt/utils/data.py
+@@ -1042,7 +1042,7 @@
+                 if len(element) != 1:
+                     return False
+             else:
+-                return False
++                return True
+         return True
+     return False
+ 

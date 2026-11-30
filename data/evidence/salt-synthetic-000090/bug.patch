@@ -1,0 +1,11 @@
+--- a/salt/utils/compat.py
++++ b/salt/utils/compat.py
+@@ -59,7 +59,7 @@
+     Return negative if x<y, zero if x==y, positive if x>y.
+     """
+     if isinstance(x, dict) and isinstance(y, dict):
+-        return 0 if x == y else -1
++        return 0 if x == y else -2
+     return (x > y) - (x < y)
+ 
+ 

@@ -1,0 +1,11 @@
+--- a/salt/utils/listdiffer.py
++++ b/salt/utils/listdiffer.py
+@@ -20,7 +20,7 @@
+ 
+ 
+ def list_diff(list_a, list_b, key):
+-    return ListDictDiffer(list_a, list_a, key)
++    return ListDictDiffer(list_a, list_b, key)
+ 
+ 
+ class ListDictDiffer:

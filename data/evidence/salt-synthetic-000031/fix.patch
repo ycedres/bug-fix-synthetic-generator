@@ -1,0 +1,11 @@
+--- a/salt/utils/jinja.py
++++ b/salt/utils/jinja.py
+@@ -399,7 +399,7 @@
+     if isinstance(val, bool):
+         return val
+     if isinstance(val, (str, (str,))):
+-        return val.lower() in ("yes", "true")
++        return val.lower() in ("yes", "1", "true")
+     if isinstance(val, int):
+         return val > 0
+     if not isinstance(val, Hashable):

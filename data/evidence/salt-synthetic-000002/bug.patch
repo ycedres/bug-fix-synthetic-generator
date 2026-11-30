@@ -1,0 +1,11 @@
+--- a/salt/utils/stringutils.py
++++ b/salt/utils/stringutils.py
+@@ -246,7 +246,7 @@
+     # flag for base ten
+     dec = False
+     if re.match(r"[kmgtpezy]b$", unit):
+-        dec = True if handle_metric else False
++        dec = False if handle_metric else True
+     elif not re.match(r"(b|[kmgtpezy](ib)?)$", unit):
+         return 0
+     p = "bkmgtpezy".index(unit[0])

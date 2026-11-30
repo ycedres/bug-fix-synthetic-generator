@@ -1,0 +1,246 @@
+{
+  "id": "salt-synthetic-000007",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/data.py",
+    "symbol": "is_dictlist",
+    "source_symbol": "salt/utils/data.py::is_dictlist",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.1.0",
+    "seed": 20261129,
+    "template_family": "salt.utils.data::is_dictlist",
+    "candidate_id": "C07",
+    "mutation_type": "wrong_return",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v1",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "is_dictlist() accepts lists containing non-dict items",
+    "description": "`salt.utils.data.is_dictlist()` is supposed to report True only for a list of one-element dicts (the SLS 'dictlist' shape). Lists that contain plain strings or numbers are reported as dictlists, which then makes `repack_dictlist()`-style consumers choke on the non-dict entries.",
+    "steps_to_reproduce": [
+      ">>> import salt.utils.data",
+      ">>> salt.utils.data.is_dictlist(['a', 'b'])",
+      ">>> salt.utils.data.is_dictlist([1, {'a': 1}])"
+    ],
+    "expected_behavior": "Both calls give False because not every element is a single-key dict.",
+    "actual_behavior": "Both calls give True. Multi-key dicts are still (correctly) rejected."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/data.py",
+        "content": "\n\ndef is_dictlist(data):\n    \"\"\"\n    Returns True if data is a list of one-element dicts (as found in many SLS\n    schemas), otherwise returns False\n    \"\"\"\n    if isinstance(data, list):\n        for element in data:\n            if isinstance(element, dict):\n                if len(element) != 1:\n                    return False\n            else:\n                return True\n        return True\n    return False\n\n\n",
+        "excerpt": true,
+        "start_line": 1032,
+        "end_line": 1049,
+        "total_lines": 1708,
+        "full_file_sha256": "e9c97f016116ce28a6e9e36a32cc565e1f119484ba878f0a9dc0a6a3f9b0ee77"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Reject non-dict elements in is_dictlist()",
+    "description": "Any element that is not a dict means the input is not a dictlist; the function must report False in that case.",
+    "diff": "--- a/salt/utils/data.py\n+++ b/salt/utils/data.py\n@@ -1042,7 +1042,7 @@\n                 if len(element) != 1:\n                     return False\n             else:\n-                return True\n+                return False\n         return True\n     return False\n \n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c07.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c07.py::test_regression_non_dict_items_rejected"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c07.py::test_preservation_valid_dictlists",
+      "tests/pytests/unit/utils/test_synthetic_c07.py::test_preservation_invalid_shapes"
+    ],
+    "expected_failure_regex": "where True = <function is_dictlist at 0x[0-9a-f]+>\\(\\[1, \\{'a': 1\\}\\]\\)",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c07.py::test_regression_non_dict_items_rejected"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000007/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c07.py::test_preservation_valid_dictlists",
+          "tests/pytests/unit/utils/test_synthetic_c07.py::test_preservation_invalid_shapes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000007/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c07.py::test_regression_non_dict_items_rejected"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000007/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c07.py::test_preservation_valid_dictlists",
+          "tests/pytests/unit/utils/test_synthetic_c07.py::test_preservation_invalid_shapes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000007/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c07.py::test_regression_non_dict_items_rejected"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000007/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c07.py::test_preservation_valid_dictlists",
+          "tests/pytests/unit/utils/test_synthetic_c07.py::test_preservation_invalid_shapes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000007/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "<workspace>/data/evidence/salt-synthetic-000007/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "<workspace>/data/evidence/salt-synthetic-000007/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000007/original_regression.log",
+      "data/evidence/salt-synthetic-000007/original_preservation.log",
+      "data/evidence/salt-synthetic-000007/buggy_regression.log",
+      "data/evidence/salt-synthetic-000007/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000007/patch_apply.log",
+      "data/evidence/salt-synthetic-000007/patched_regression.log",
+      "data/evidence/salt-synthetic-000007/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000007/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000007/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000007/test_synthetic_c07.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "review": {
+      "decision": "approved",
+      "date": "2026-11-30",
+      "reviewer": "project owner (approved in session; checklist executed by agent)",
+      "agent_performed_checks": true,
+      "notes": "Issue accurate; no fix text. Soft hint: the 'one-element dicts' docstring sits directly above the buggy else-branch. Accepted for train, same policy as 000001."
+    }
+  }
+}

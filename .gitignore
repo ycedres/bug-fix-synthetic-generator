@@ -1,0 +1,5 @@
+salt/
+__pycache__/
+*.pyc
+work/
+working-docs/

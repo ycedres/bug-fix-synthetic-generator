@@ -1,0 +1,247 @@
+{
+  "id": "salt-synthetic-000078",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/xmlutil.py",
+    "symbol": "get_xml_node",
+    "source_symbol": "salt/utils/xmlutil.py::get_xml_node",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261200,
+    "template_family": "salt.utils.xmlutil::get_xml_node",
+    "candidate_id": "C78",
+    "mutation_type": "missing_condition",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "get_xml_node() drops attributes from the xpath filter",
+    "description": "`get_xml_node(root, \"child[@id='1']\")` should create a child with `id='1'`. On this build the child is created without the attribute, so `node.get('id')` is None. Plain paths are unaffected.",
+    "steps_to_reproduce": [
+      ">>> import xml.etree.ElementTree as ET",
+      ">>> from salt.utils.xmlutil import get_xml_node",
+      ">>> root = ET.fromstring('<root/>')",
+      ">>> get_xml_node(root, \"child[@id='1']\").get('id')"
+    ],
+    "expected_behavior": "The attribute value is '1'.",
+    "actual_behavior": "The attribute is missing."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/xmlutil.py",
+        "content": "\n\ndef get_xml_node(node, xpath):\n    \"\"\"\n    Get an XML node using a path (super simple xpath showing complete node ancestry).\n    This also creates the missing nodes.\n\n    The supported XPath can contain elements filtering using [@attr='value'].\n\n    Args:\n        node: an Element object\n        xpath: simple XPath to look for.\n    \"\"\"\n    if not xpath.startswith(\"./\"):\n        xpath = f\"./{xpath}\"\n    res = node.find(xpath)\n    if res is None:\n        parent_xpath = xpath[: xpath.rfind(\"/\")]\n        parent = node.find(parent_xpath)\n        if parent is None:\n            parent = get_xml_node(node, parent_xpath)\n        segment = xpath[xpath.rfind(\"/\") + 1 :]\n        # We may have [] filter in the segment\n        matcher = re.match(\n            r\"\"\"(?P<tag>[^[]+)(?:\\[@(?P<attr>\\w+)=[\"'](?P<value>[^\"']+)[\"']])?\"\"\",\n            segment,\n        )\n        attrib = (\n            {matcher.group(\"attr\"): matcher.group(\"value\")}\n            if matcher.group(\"attr\") and matcher.group(\"value\")\n            else {}\n        )\n        res = ElementTree.SubElement(parent, matcher.group(\"tag\"))\n    return res\n\n\n",
+        "excerpt": true,
+        "start_line": 104,
+        "end_line": 139,
+        "total_lines": 408,
+        "full_file_sha256": "0249a579da920d58d937fe8a2af2e73ea302d1f55752acb6a1515382c15f0aa0"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Keep xpath attributes when creating XML nodes",
+    "description": "Pass the parsed attributes to SubElement.",
+    "diff": "--- a/salt/utils/xmlutil.py\n+++ b/salt/utils/xmlutil.py\n@@ -133,7 +133,7 @@\n             if matcher.group(\"attr\") and matcher.group(\"value\")\n             else {}\n         )\n-        res = ElementTree.SubElement(parent, matcher.group(\"tag\"))\n+        res = ElementTree.SubElement(parent, matcher.group(\"tag\"), attrib)\n     return res\n \n \n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c78.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c78.py::test_regression_attribute_filter"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c78.py::test_preservation_plain_path"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert None == '1'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c78.py::test_regression_attribute_filter"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.4,
+        "log": "data/evidence/salt-synthetic-000078/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c78.py::test_preservation_plain_path"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.36,
+        "log": "data/evidence/salt-synthetic-000078/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c78.py::test_regression_attribute_filter"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.36,
+        "log": "data/evidence/salt-synthetic-000078/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c78.py::test_preservation_plain_path"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.32,
+        "log": "data/evidence/salt-synthetic-000078/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c78.py::test_regression_attribute_filter"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.32,
+        "log": "data/evidence/salt-synthetic-000078/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c78.py::test_preservation_plain_path"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.4,
+        "log": "data/evidence/salt-synthetic-000078/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000078/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000078/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000078/original_regression.log",
+      "data/evidence/salt-synthetic-000078/original_preservation.log",
+      "data/evidence/salt-synthetic-000078/buggy_regression.log",
+      "data/evidence/salt-synthetic-000078/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000078/patch_apply.log",
+      "data/evidence/salt-synthetic-000078/patched_regression.log",
+      "data/evidence/salt-synthetic-000078/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000078/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000078/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000078/test_synthetic_c78.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-01",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. The docstring explains the xpath attribute filters."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+--- a/salt/utils/stringutils.py
++++ b/salt/utils/stringutils.py
+@@ -125,7 +125,7 @@
+     """
+     try:
+         return int(text)
+-    except TypeError:
++    except ValueError:
+         try:
+             return float(text)
+         except ValueError:

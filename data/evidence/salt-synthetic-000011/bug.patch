@@ -1,0 +1,11 @@
+--- a/salt/utils/versions.py
++++ b/salt/utils/versions.py
+@@ -362,7 +362,7 @@
+ 
+     try:
+         # pylint: disable=no-member
+-        if LooseVersion(pkg1) < LooseVersion(pkg2):
++        if LooseVersion(pkg1) <= LooseVersion(pkg2):
+             return -1
+         elif LooseVersion(pkg1) == LooseVersion(pkg2):
+             return 0

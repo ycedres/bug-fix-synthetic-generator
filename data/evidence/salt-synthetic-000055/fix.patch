@@ -1,0 +1,11 @@
+--- a/salt/utils/msgpack.py
++++ b/salt/utils/msgpack.py
+@@ -134,7 +134,7 @@
+     By default, this function uses the msgpack module and falls back to
+     msgpack_pure.
+     """
+-    return msgpack.unpackb(packed, **kwargs)
++    return msgpack.unpackb(packed, **_sanitize_msgpack_unpack_kwargs(kwargs))
+ 
+ 
+ # alias for compatibility to simplejson/marshal/pickle.

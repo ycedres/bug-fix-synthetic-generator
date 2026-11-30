@@ -1,0 +1,241 @@
+{
+  "id": "salt-synthetic-000009",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/dictupdate.py",
+    "symbol": "merge_list",
+    "source_symbol": "salt/utils/dictupdate.py::merge_list",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.1.0",
+    "seed": 20261131,
+    "template_family": "salt.utils.dictupdate::merge_list",
+    "candidate_id": "C09",
+    "mutation_type": "swapped_operands",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v1",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "'list' merge strategy puts the overriding value first",
+    "description": "With the `list` merging strategy (`salt.utils.dictupdate.merge(..., strategy='list')`; the pillar code passes `pillar_source_merging_strategy` straight through to this function, although `list` is not among the documented values for that option), a key present in both dicts is merged into a two-item list. The value from the second (newer) source ends up first and the original value second, which reverses precedence for anything consuming the list in order.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.dictupdate import merge",
+      ">>> merge({'pkg': 'vim'}, {'pkg': 'git'}, strategy='list')"
+    ],
+    "expected_behavior": "{'pkg': ['vim', 'git']} \u2014 the first source's value followed by the second's.",
+    "actual_behavior": "{'pkg': ['git', 'vim']}"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/dictupdate.py",
+        "content": "\n\ndef merge_list(obj_a, obj_b):\n    ret = {}\n    for key, val in obj_a.items():\n        if key in obj_b:\n            ret[key] = [obj_b[key], val]\n        else:\n            ret[key] = val\n    return ret\n\n\n",
+        "excerpt": true,
+        "start_line": 65,
+        "end_line": 76,
+        "total_lines": 312,
+        "full_file_sha256": "734c278c82781a22ff6501ec49f32ed60494b9df25bfccdd23e0a9ff3964775a"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Preserve source order when merging shared keys with the list strategy",
+    "description": "merge_list() must place the value from obj_a before the value from obj_b.",
+    "diff": "--- a/salt/utils/dictupdate.py\n+++ b/salt/utils/dictupdate.py\n@@ -68,7 +68,7 @@\n     ret = {}\n     for key, val in obj_a.items():\n         if key in obj_b:\n-            ret[key] = [obj_b[key], val]\n+            ret[key] = [val, obj_b[key]]\n         else:\n             ret[key] = val\n     return ret\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c09.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c09.py::test_regression_shared_keys_keep_source_order"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c09.py::test_preservation_unshared_keys"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\{'a': \\[3, 1\\]\\} == \\{'a': \\[1, 3\\]\\}$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c09.py::test_regression_shared_keys_keep_source_order"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000009/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c09.py::test_preservation_unshared_keys"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.48,
+        "log": "data/evidence/salt-synthetic-000009/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c09.py::test_regression_shared_keys_keep_source_order"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000009/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c09.py::test_preservation_unshared_keys"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000009/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c09.py::test_regression_shared_keys_keep_source_order"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000009/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c09.py::test_preservation_unshared_keys"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000009/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "<workspace>/data/evidence/salt-synthetic-000009/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "<workspace>/data/evidence/salt-synthetic-000009/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000009/original_regression.log",
+      "data/evidence/salt-synthetic-000009/original_preservation.log",
+      "data/evidence/salt-synthetic-000009/buggy_regression.log",
+      "data/evidence/salt-synthetic-000009/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000009/patch_apply.log",
+      "data/evidence/salt-synthetic-000009/patched_regression.log",
+      "data/evidence/salt-synthetic-000009/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000009/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000009/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000009/test_synthetic_c09.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "review": {
+      "decision": "approved",
+      "date": "2026-11-30",
+      "reviewer": "project owner (approved in session; checklist executed by agent)",
+      "agent_performed_checks": true,
+      "notes": "Issue accurate; no fix text. The parenthetical was checked against doc/ref/configuration/master.rst (pillar_source_merging_strategy documents none/recurse/aggregate/overwrite/smart, not list), so it is factually true. Accepted unchanged."
+    }
+  }
+}

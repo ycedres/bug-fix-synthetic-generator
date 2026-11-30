@@ -1,0 +1,322 @@
+{
+  "id": "salt-synthetic-000041",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/network.py",
+    "symbol": "cidr_to_ipv4_netmask",
+    "source_symbol": "salt/utils/network.py::cidr_to_ipv4_netmask",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261163,
+    "template_family": "salt.utils.network::cidr_to_ipv4_netmask",
+    "candidate_id": "C41",
+    "mutation_type": "off_by_one",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "cidr_to_ipv4_netmask() produces the wrong netmask for 24-bit prefixes",
+    "description": "For a 24-bit prefix the netmask should be '255.255.255.0'. On this build it is '255.255.255.224'. Boundary prefixes such as 1 and 32 and invalid inputs are unaffected.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.network import cidr_to_ipv4_netmask",
+      ">>> cidr_to_ipv4_netmask(24)"
+    ],
+    "expected_behavior": "The call returns 255.255.255.0.",
+    "actual_behavior": "The call returns 255.255.255.224."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/network.py",
+        "content": "\n\ndef cidr_to_ipv4_netmask(cidr_bits):\n    \"\"\"\n    Returns an IPv4 netmask\n    \"\"\"\n    try:\n        cidr_bits = int(cidr_bits)\n        if not 1 <= cidr_bits <= 32:\n            return \"\"\n    except ValueError:\n        return \"\"\n\n    netmask = \"\"\n    for idx in range(4):\n        if idx:\n            netmask += \".\"\n        if cidr_bits >= 8:\n            netmask += \"255\"\n            cidr_bits -= 7\n        else:\n            netmask += f\"{256 - (2 ** (8 - cidr_bits)):d}\"\n            cidr_bits = 0\n\n    return netmask\n\n\n",
+        "excerpt": true,
+        "start_line": 667,
+        "end_line": 693,
+        "total_lines": 2402,
+        "full_file_sha256": "96dd0c83190144f948f990f3b380a4298a1629570eb7c43a557ebf8294f7d458"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Consume eight bits per octet in cidr_to_ipv4_netmask()",
+    "description": "Keep the per-octet decrement at eight bits.",
+    "diff": "--- a/salt/utils/network.py\n+++ b/salt/utils/network.py\n@@ -683,7 +683,7 @@\n             netmask += \".\"\n         if cidr_bits >= 8:\n             netmask += \"255\"\n-            cidr_bits -= 7\n+            cidr_bits -= 8\n         else:\n             netmask += f\"{256 - (2 ** (8 - cidr_bits)):d}\"\n             cidr_bits = 0\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c41.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c41.py::test_regression_24_bit_netmask"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c41.py::test_preservation_boundary_prefixes"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert '255\\.255\\.255\\.224' == '255\\.255\\.255\\.0'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c41.py::test_regression_24_bit_netmask"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.43,
+        "log": "data/evidence/salt-synthetic-000041/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c41.py::test_preservation_boundary_prefixes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.41,
+        "log": "data/evidence/salt-synthetic-000041/original_preservation.log"
+      },
+      {
+        "phase": "original",
+        "kind": "upstream",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_network.py::test_cidr_to_ipv4_netmask"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 6
+        },
+        "duration_s": 2.47,
+        "log": "data/evidence/salt-synthetic-000041/original_upstream.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c41.py::test_regression_24_bit_netmask"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.39,
+        "log": "data/evidence/salt-synthetic-000041/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c41.py::test_preservation_boundary_prefixes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.4,
+        "log": "data/evidence/salt-synthetic-000041/buggy_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "upstream",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_network.py::test_cidr_to_ipv4_netmask"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 4,
+          "passed": 2
+        },
+        "duration_s": 2.48,
+        "log": "data/evidence/salt-synthetic-000041/buggy_upstream.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c41.py::test_regression_24_bit_netmask"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.39,
+        "log": "data/evidence/salt-synthetic-000041/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c41.py::test_preservation_boundary_prefixes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.41,
+        "log": "data/evidence/salt-synthetic-000041/patched_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "upstream",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_network.py::test_cidr_to_ipv4_netmask"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 6
+        },
+        "duration_s": 2.46,
+        "log": "data/evidence/salt-synthetic-000041/patched_upstream.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000041/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000041/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000041/original_regression.log",
+      "data/evidence/salt-synthetic-000041/original_preservation.log",
+      "data/evidence/salt-synthetic-000041/original_upstream.log",
+      "data/evidence/salt-synthetic-000041/buggy_regression.log",
+      "data/evidence/salt-synthetic-000041/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000041/buggy_upstream.log",
+      "data/evidence/salt-synthetic-000041/patch_apply.log",
+      "data/evidence/salt-synthetic-000041/patched_regression.log",
+      "data/evidence/salt-synthetic-000041/patched_preservation.log",
+      "data/evidence/salt-synthetic-000041/patched_upstream.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000041/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000041/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000041/test_synthetic_c41.py",
+    "environment": "data/evidence/environment.json",
+    "upstream": {
+      "status": "passed",
+      "node_ids": [
+        "tests/pytests/unit/utils/test_network.py::test_cidr_to_ipv4_netmask"
+      ],
+      "reason": null,
+      "original_passed": true,
+      "buggy_passed": false,
+      "patched_passed": true
+    }
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-01",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Upstream tests passed. Only one affected prefix (24) is tested; the boundary prefixes are preservation cases (minor)."
+    }
+  }
+}

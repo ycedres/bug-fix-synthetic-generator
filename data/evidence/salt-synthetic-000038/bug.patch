@@ -1,0 +1,11 @@
+--- a/salt/utils/url.py
++++ b/salt/utils/url.py
+@@ -26,7 +26,7 @@
+         # "env" is not supported; Use "saltenv".
+         path, saltenv = resource.split("?env=", 1)[0], None
+     elif "?saltenv=" in resource:
+-        path, saltenv = resource.split("?saltenv=", 1)
++        path, saltenv = resource.split("?saltenv=", 1)[0], None
+     else:
+         path, saltenv = resource, None
+ 

@@ -1,0 +1,321 @@
+{
+  "id": "salt-synthetic-000046",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/state.py",
+    "symbol": "queue_lock_path",
+    "source_symbol": "salt/utils/state.py::queue_lock_path",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261168,
+    "template_family": "salt.utils.state::queue_lock_path",
+    "candidate_id": "C46",
+    "mutation_type": "wrong_return",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "queue_lock_path() uses the wrong lock filename",
+    "description": "The queue lock file should be named `queue.lock`. On this build it is named `queue.lck`. The containing directory is unaffected.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.state import queue_lock_path",
+      ">>> queue_lock_path({'cachedir': '/tmp/cache', 'master': 'master-a'})"
+    ],
+    "expected_behavior": "The path ends in queue.lock.",
+    "actual_behavior": "The path ends in queue.lck."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/state.py",
+        "content": "\n\ndef queue_lock_path(opts):\n    \"\"\"\n    Return the per-master queue lock file path.\n    \"\"\"\n    return os.path.join(queue_base_dir(opts), \"queue.lck\")\n\n\n",
+        "excerpt": true,
+        "start_line": 53,
+        "end_line": 61,
+        "total_lines": 475,
+        "full_file_sha256": "799992c6fc5f70e42e91c611a52f9cfe55a415cbbc582f14119e827a5ea54f76"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Restore the queue.lock filename",
+    "description": "Use the documented lock file name.",
+    "diff": "--- a/salt/utils/state.py\n+++ b/salt/utils/state.py\n@@ -56,7 +56,7 @@\n     \"\"\"\n     Return the per-master queue lock file path.\n     \"\"\"\n-    return os.path.join(queue_base_dir(opts), \"queue.lck\")\n+    return os.path.join(queue_base_dir(opts), \"queue.lock\")\n \n \n def job_queue_dir(opts):\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c46.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c46.py::test_regression_lock_filename"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c46.py::test_preservation_lock_directory"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 'queue\\.lck' == 'queue\\.lock'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c46.py::test_regression_lock_filename"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000046/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c46.py::test_preservation_lock_directory"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.44,
+        "log": "data/evidence/salt-synthetic-000046/original_preservation.log"
+      },
+      {
+        "phase": "original",
+        "kind": "upstream",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_state.py::test_queue_paths_use_per_master_namespace"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.42,
+        "log": "data/evidence/salt-synthetic-000046/original_upstream.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c46.py::test_regression_lock_filename"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.4,
+        "log": "data/evidence/salt-synthetic-000046/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c46.py::test_preservation_lock_directory"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.42,
+        "log": "data/evidence/salt-synthetic-000046/buggy_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "upstream",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_state.py::test_queue_paths_use_per_master_namespace"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.45,
+        "log": "data/evidence/salt-synthetic-000046/buggy_upstream.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c46.py::test_regression_lock_filename"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.42,
+        "log": "data/evidence/salt-synthetic-000046/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c46.py::test_preservation_lock_directory"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.36,
+        "log": "data/evidence/salt-synthetic-000046/patched_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "upstream",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_state.py::test_queue_paths_use_per_master_namespace"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.45,
+        "log": "data/evidence/salt-synthetic-000046/patched_upstream.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000046/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000046/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000046/original_regression.log",
+      "data/evidence/salt-synthetic-000046/original_preservation.log",
+      "data/evidence/salt-synthetic-000046/original_upstream.log",
+      "data/evidence/salt-synthetic-000046/buggy_regression.log",
+      "data/evidence/salt-synthetic-000046/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000046/buggy_upstream.log",
+      "data/evidence/salt-synthetic-000046/patch_apply.log",
+      "data/evidence/salt-synthetic-000046/patched_regression.log",
+      "data/evidence/salt-synthetic-000046/patched_preservation.log",
+      "data/evidence/salt-synthetic-000046/patched_upstream.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000046/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000046/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000046/test_synthetic_c46.py",
+    "environment": "data/evidence/environment.json",
+    "upstream": {
+      "status": "passed",
+      "node_ids": [
+        "tests/pytests/unit/utils/test_state.py::test_queue_paths_use_per_master_namespace"
+      ],
+      "reason": null,
+      "original_passed": true,
+      "buggy_passed": false,
+      "patched_passed": true
+    }
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-01",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Upstream tests passed."
+    }
+  }
+}

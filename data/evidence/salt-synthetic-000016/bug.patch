@@ -1,0 +1,11 @@
+--- a/salt/utils/args.py
++++ b/salt/utils/args.py
+@@ -94,7 +94,7 @@
+     for arg in args:
+         if isinstance(arg, str):
+             arg_name, arg_value = parse_kwarg(arg)
+-            if arg_name:
++            if not arg_name:
+                 _kwargs[arg_name] = (
+                     yamlify_arg(arg_value) if arg_name not in no_parse else arg_value
+                 )

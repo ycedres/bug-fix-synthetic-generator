@@ -1,0 +1,41 @@
+nox > Running session test-3(coverage=False)
+nox > uv binary not found.
+nox > Reusing existing virtual environment at .nox/test-3-coverage-false.
+nox > Session test-3(coverage=False) was successful.
+nox > Running session test-parametrized-3(crypto=None, transport='zeromq', coverage=False)
+nox > Reusing existing virtual environment at .nox/test-parametrized-3-crypto-none-transport-zeromq-coverage-false.
+nox > Skipping Python Requirements because SKIP_REQUIREMENTS_INSTALL was found in the environ
+nox > python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261201134658.337497.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c29.py::test_regression_override_marker_replaces_list
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.0.2, pluggy-1.6.0 -- $SALT_REF/.nox/test-parametrized-3-crypto-none-transport-zeromq-coverage-false/bin/python
+cachedir: .pytest_cache
+max open files: soft=524288; hard=524288
+salt-transport: zeromq
+rootdir: $SALT_REF
+configfile: pytest.ini
+plugins: pyfakefs-6.0.0, flaky-3.8.1, anyio-4.12.1, timeout-2.4.0, skip-markers-1.5.2, pytest_httpserver-1.1.3, helpers-namespace-2021.12.29, custom-exit-code-0.3.0, system-statistics-1.0.2, shell-utilities-1.9.7, salt-factories-1.0.5
+collecting ... collected 1 item
+
+tests/pytests/unit/utils/test_synthetic_c29.py::test_regression_override_marker_replaces_list FAILED
+
+=================================== FAILURES ===================================
+________________ test_regression_override_marker_replaces_list _________________
+
+    def test_regression_override_marker_replaces_list():
+        merged = dict_merge({"a": [1]}, {"a": ["^", 2]})
+>       assert len(merged["a"]) == 1
+E       AssertionError: assert 3 == 1
+E        +  where 3 = len([1, '^', 2])
+
+merged     = {'a': [1, '^', 2]}
+
+tests/pytests/unit/utils/test_synthetic_c29.py:8: AssertionError
+=========================== short test summary info ============================
+FAILED tests/pytests/unit/utils/test_synthetic_c29.py::test_regression_override_marker_replaces_list - AssertionError: assert 3 == 1
+ +  where 3 = len([1, '^', 2])
+============================== 1 failed in 1.05s ===============================
+nox > Command python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261201134658.337497.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c29.py::test_regression_override_marker_replaces_list failed with exit code 1
+nox > Session test-parametrized-3(crypto=None, transport='zeromq', coverage=False) failed.
+nox > Ran 2 sessions in 2 seconds:
+nox > * test-3(coverage=False): success
+nox > * test-parametrized-3(crypto=None, transport='zeromq', coverage=False): failed, took 2 seconds

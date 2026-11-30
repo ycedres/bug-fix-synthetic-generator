@@ -1,0 +1,317 @@
+{
+  "id": "salt-synthetic-000014",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/versions.py",
+    "symbol": "compare",
+    "source_symbol": "salt/utils/versions.py::compare",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.1.0",
+    "seed": 20261136,
+    "template_family": "salt.utils.versions::compare",
+    "candidate_id": "C14",
+    "mutation_type": "inverted_condition",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v1",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "compare() inverts the result of the comparison operators",
+    "description": "`salt.utils.versions.compare()` is supposed to report success when the comparison holds. With `==` and `<` it reports the opposite: equal versions are reported as not equal and a smaller version is reported as not smaller. `!=` and unsupported operators still behave correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.versions import compare",
+      ">>> compare('1.0', '==', '1.0')"
+    ],
+    "expected_behavior": "Equal versions satisfy ==, so the call returns True.",
+    "actual_behavior": "The call returns False."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/versions.py",
+        "content": "\n\ndef compare(ver1=\"\", oper=\"==\", ver2=\"\", cmp_func=None, ignore_epoch=False):\n    \"\"\"\n    Compares two version numbers. Accepts a custom function to perform the\n    cmp-style version comparison, otherwise uses version_cmp().\n    \"\"\"\n    cmp_map = {\"<\": (-1,), \"<=\": (-1, 0), \"==\": (0,), \">=\": (0, 1), \">\": (1,)}\n    if oper not in (\"!=\",) and oper not in cmp_map:\n        log.error(\"Invalid operator '%s' for version comparison\", oper)\n        return False\n\n    if cmp_func is None:\n        cmp_func = version_cmp\n\n    cmp_result = cmp_func(ver1, ver2, ignore_epoch=ignore_epoch)\n    if cmp_result is None:\n        return False\n\n    # Check if integer/long\n    if not isinstance(cmp_result, numbers.Integral):\n        log.error(\"The version comparison function did not return an integer/long.\")\n        return False\n\n    if oper == \"!=\":\n        return cmp_result not in cmp_map[\"==\"]\n    else:\n        # Gracefully handle cmp_result not in (-1, 0, 1).\n        if cmp_result < -1:\n            cmp_result = -1\n        elif cmp_result > 1:\n            cmp_result = 1\n\n        return cmp_result not in cmp_map[oper]\n\n\n",
+        "excerpt": true,
+        "start_line": 374,
+        "end_line": 409,
+        "total_lines": 490,
+        "full_file_sha256": "268ea4b283a564bd383b8139182b115c6e9c63df1ec3d9d31fce736e402278a1"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Return the operator match instead of its negation in compare()",
+    "description": "Check the comparison result against the operator's set.",
+    "diff": "--- a/salt/utils/versions.py\n+++ b/salt/utils/versions.py\n@@ -404,7 +404,7 @@\n         elif cmp_result > 1:\n             cmp_result = 1\n \n-        return cmp_result not in cmp_map[oper]\n+        return cmp_result in cmp_map[oper]\n \n \n def check_boto_reqs(\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c14.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c14.py::test_regression_operator_match_is_true"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c14.py::test_preservation_not_equal_and_invalid"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert False is True$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c14.py::test_regression_operator_match_is_true"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.37,
+        "log": "data/evidence/salt-synthetic-000014/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c14.py::test_preservation_not_equal_and_invalid"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.35,
+        "log": "data/evidence/salt-synthetic-000014/original_preservation.log"
+      },
+      {
+        "phase": "original",
+        "kind": "upstream",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_versions.py::test_compare"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.36,
+        "log": "data/evidence/salt-synthetic-000014/original_upstream.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c14.py::test_regression_operator_match_is_true"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.35,
+        "log": "data/evidence/salt-synthetic-000014/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c14.py::test_preservation_not_equal_and_invalid"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.35,
+        "log": "data/evidence/salt-synthetic-000014/buggy_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "upstream",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_versions.py::test_compare"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.36,
+        "log": "data/evidence/salt-synthetic-000014/buggy_upstream.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c14.py::test_regression_operator_match_is_true"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.34,
+        "log": "data/evidence/salt-synthetic-000014/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c14.py::test_preservation_not_equal_and_invalid"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.34,
+        "log": "data/evidence/salt-synthetic-000014/patched_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "upstream",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_versions.py::test_compare"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.38,
+        "log": "data/evidence/salt-synthetic-000014/patched_upstream.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000014/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000014/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000014/original_regression.log",
+      "data/evidence/salt-synthetic-000014/original_preservation.log",
+      "data/evidence/salt-synthetic-000014/original_upstream.log",
+      "data/evidence/salt-synthetic-000014/buggy_regression.log",
+      "data/evidence/salt-synthetic-000014/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000014/buggy_upstream.log",
+      "data/evidence/salt-synthetic-000014/patch_apply.log",
+      "data/evidence/salt-synthetic-000014/patched_regression.log",
+      "data/evidence/salt-synthetic-000014/patched_preservation.log",
+      "data/evidence/salt-synthetic-000014/patched_upstream.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000014/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000014/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000014/test_synthetic_c14.py",
+    "environment": "data/evidence/environment.json",
+    "upstream": {
+      "status": "passed",
+      "node_ids": [
+        "tests/pytests/unit/utils/test_versions.py::test_compare"
+      ],
+      "reason": null,
+      "original_passed": true,
+      "buggy_passed": false,
+      "patched_passed": true
+    }
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-01",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Upstream tests passed."
+    }
+  }
+}

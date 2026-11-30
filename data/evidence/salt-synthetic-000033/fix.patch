@@ -1,0 +1,11 @@
+--- a/salt/utils/jinja.py
++++ b/salt/utils/jinja.py
+@@ -595,7 +595,7 @@
+     else:
+         ret = []
+         for value in values:
+-            if value not in ret[:1]:
++            if value not in ret:
+                 ret.append(value)
+     return ret
+ 

@@ -1,0 +1,248 @@
+{
+  "id": "salt-synthetic-000057",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/json.py",
+    "symbol": "dumps",
+    "source_symbol": "salt/utils/json.py::dumps",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261179,
+    "template_family": "salt.utils.yamldumper+json::dump_wrappers",
+    "candidate_id": "C57",
+    "mutation_type": "inverted_condition",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "dumps() ignores ensure_ascii=True",
+    "description": "`dumps()` should leave unicode literal unless `ensure_ascii=True` is passed. On this build unicode is escaped by default and an explicit `ensure_ascii=True` does not force escaping. ASCII data and an explicit `ensure_ascii=False` are unaffected.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.json import dumps",
+      ">>> dumps({'x': '\u00e9'})",
+      ">>> dumps({'x': '\u00e9'}, ensure_ascii=True)"
+    ],
+    "expected_behavior": "The first call is literal; the second escapes.",
+    "actual_behavior": "The first call escapes; the second is literal."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/json.py",
+        "content": "\n\ndef dumps(obj, **kwargs):\n    \"\"\"\n    .. versionadded:: 2018.3.0\n\n    Wraps json.dumps, and assumes that ensure_ascii is False (unless explicitly\n    passed as True) for unicode compatibility. Note that setting it to True\n    will mess up any unicode characters, as they will be dumped as the string\n    literal version of the unicode code point.\n\n    On Python 2, encodes the result to a str since json.dumps does not want\n    unicode types.\n\n    You can pass an alternate json module (loaded via import_json() above)\n    using the _json_module argument)\n    \"\"\"\n    json_module = kwargs.pop(\"_json_module\", json)\n    if \"ensure_ascii\" in kwargs:\n        kwargs[\"ensure_ascii\"] = False\n    return json_module.dumps(obj, **kwargs)\n",
+        "excerpt": true,
+        "start_line": 114,
+        "end_line": 134,
+        "total_lines": 134,
+        "full_file_sha256": "5780084dd4d85948c28e29a9d3d00aaa9118db09b6932b942503884d72088337"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Only override ensure_ascii when it is absent",
+    "description": "Keep the caller's explicit ascii setting.",
+    "diff": "--- a/salt/utils/json.py\n+++ b/salt/utils/json.py\n@@ -129,6 +129,6 @@\n     using the _json_module argument)\n     \"\"\"\n     json_module = kwargs.pop(\"_json_module\", json)\n-    if \"ensure_ascii\" in kwargs:\n+    if \"ensure_ascii\" not in kwargs:\n         kwargs[\"ensure_ascii\"] = False\n     return json_module.dumps(obj, **kwargs)\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c57.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c57.py::test_regression_unicode_literal_by_default"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c57.py::test_preservation_explicit_false_and_ascii"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert True is False$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c57.py::test_regression_unicode_literal_by_default"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000057/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c57.py::test_preservation_explicit_false_and_ascii"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000057/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c57.py::test_regression_unicode_literal_by_default"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000057/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c57.py::test_preservation_explicit_false_and_ascii"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000057/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c57.py::test_regression_unicode_literal_by_default"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000057/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c57.py::test_preservation_explicit_false_and_ascii"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000057/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000057/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000057/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000057/original_regression.log",
+      "data/evidence/salt-synthetic-000057/original_preservation.log",
+      "data/evidence/salt-synthetic-000057/buggy_regression.log",
+      "data/evidence/salt-synthetic-000057/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000057/patch_apply.log",
+      "data/evidence/salt-synthetic-000057/patched_regression.log",
+      "data/evidence/salt-synthetic-000057/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000057/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000057/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000057/test_synthetic_c57.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-01",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. The docstring documents ensure_ascii; the test family is reserved. | 2026-12-02: re-verified (6 sandboxed runs) after post-checkpoint correction: family regrouped into salt.utils.yamldumper+json::dump_wrappers (stays in test). Issue, excerpt, diff and hidden tests are unchanged; prior approval carried over.",
+      "split_suitability": "not_for_hard_eval",
+      "revalidated": "2026-12-02"
+    }
+  }
+}

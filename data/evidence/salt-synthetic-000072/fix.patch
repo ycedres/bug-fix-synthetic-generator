@@ -1,0 +1,11 @@
+--- a/salt/utils/gzip_util.py
++++ b/salt/utils/gzip_util.py
+@@ -46,7 +46,7 @@
+     Returns the data compressed at gzip level compression.
+     """
+     buf = io.BytesIO()
+-    with open_fileobj(buf, "wb", 1) as ogz:
++    with open_fileobj(buf, "wb", compresslevel) as ogz:
+         if not isinstance(data, bytes):
+             data = data.encode(__salt_system_encoding__)
+         ogz.write(data)

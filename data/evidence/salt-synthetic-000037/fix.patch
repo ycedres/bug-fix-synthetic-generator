@@ -1,0 +1,11 @@
+--- a/salt/utils/url.py
++++ b/salt/utils/url.py
+@@ -45,7 +45,7 @@
+         path = salt.utils.path.sanitize_win_path(path)
+     path = salt.utils.data.decode(path)
+ 
+-    query = f"env={saltenv}" if saltenv else ""
++    query = f"saltenv={saltenv}" if saltenv else ""
+     return f'salt://{salt.utils.data.decode(urlunsplit(("", "", path, query, "")))}'
+ 
+ 

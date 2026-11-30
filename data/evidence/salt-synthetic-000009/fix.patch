@@ -1,0 +1,11 @@
+--- a/salt/utils/dictupdate.py
++++ b/salt/utils/dictupdate.py
+@@ -68,7 +68,7 @@
+     ret = {}
+     for key, val in obj_a.items():
+         if key in obj_b:
+-            ret[key] = [obj_b[key], val]
++            ret[key] = [val, obj_b[key]]
+         else:
+             ret[key] = val
+     return ret

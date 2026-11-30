@@ -1,0 +1,11 @@
+--- a/salt/utils/path.py
++++ b/salt/utils/path.py
+@@ -308,7 +308,7 @@
+     """
+     Remove illegal path characters for windows
+     """
+-    intab = "<>:|?*"
++    intab = "<>:|?"
+     if isinstance(winpath, str):
+         winpath = winpath.translate({ord(c): "_" for c in intab})
+     elif isinstance(winpath, str):

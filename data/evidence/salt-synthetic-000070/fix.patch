@@ -1,0 +1,10 @@
+--- a/salt/utils/files.py
++++ b/salt/utils/files.py
+@@ -142,6 +142,7 @@
+         "tar.gz",
+         "tgz",
+         "tar.bz2",
++        "tbz2",
+         "tbz",
+         "tar.xz",
+         "txz",

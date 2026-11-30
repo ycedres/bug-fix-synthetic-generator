@@ -1,0 +1,11 @@
+--- a/salt/utils/network.py
++++ b/salt/utils/network.py
+@@ -314,7 +314,7 @@
+     """
+     Returns a bool telling if the passed IP is a valid IPv4 or IPv6 address.
+     """
+-    return is_ipv4(ip_addr) and is_ipv6(ip_addr)
++    return is_ipv4(ip_addr) or is_ipv6(ip_addr)
+ 
+ 
+ def is_ipv4(ip_addr):

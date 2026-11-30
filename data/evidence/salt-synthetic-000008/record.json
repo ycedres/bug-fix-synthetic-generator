@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000008",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/args.py",
+    "symbol": "split_input",
+    "source_symbol": "salt/utils/args.py::split_input",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.1.0",
+    "seed": 20261130,
+    "template_family": "salt.utils.args::split_input",
+    "candidate_id": "C08",
+    "mutation_type": "missing_normalization",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v1",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "split_input() keeps surrounding spaces in comma-separated values",
+    "description": "`salt.utils.args.split_input()` turns a comma-separated string into a list. Users commonly write lists as 'a, b, c' on the CLI; the resulting items keep the spaces around them (' b', ' c'), so later lookups/comparisons against the item names fail. Compact input without spaces ('a,b') works.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.args import split_input",
+      ">>> split_input('a, b ,c')"
+    ],
+    "expected_behavior": "['a', 'b', 'c']",
+    "actual_behavior": "['a', ' b ', 'c'] \u2014 whitespace around the items is preserved."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/args.py",
+        "content": "\n\ndef split_input(val, mapper=None):\n    \"\"\"\n    Take an input value and split it into a list, returning the resulting list\n    \"\"\"\n    if mapper is None:\n\n        def mapper(x):\n            return x\n\n    if isinstance(val, list):\n        return list(map(mapper, val))\n    try:\n        return list(map(mapper, [x for x in val.split(\",\")]))\n    except AttributeError:\n        return list(map(mapper, [x.strip() for x in str(val).split(\",\")]))\n\n\n",
+        "excerpt": true,
+        "start_line": 342,
+        "end_line": 360,
+        "total_lines": 572,
+        "full_file_sha256": "d055d8c3754d1829e91876d232b4de55cc1ba077f5d4c29766a8c1f3f8fdc459"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Strip whitespace around items in split_input()",
+    "description": "Items produced by splitting a comma-separated string must have surrounding whitespace removed before the mapper is applied.",
+    "diff": "--- a/salt/utils/args.py\n+++ b/salt/utils/args.py\n@@ -353,7 +353,7 @@\n     if isinstance(val, list):\n         return list(map(mapper, val))\n     try:\n-        return list(map(mapper, [x for x in val.split(\",\")]))\n+        return list(map(mapper, [x.strip() for x in val.split(\",\")]))\n     except AttributeError:\n         return list(map(mapper, [x.strip() for x in str(val).split(\",\")]))\n \n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c08.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c08.py::test_regression_whitespace_around_items_removed"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c08.py::test_preservation_lists_and_non_strings",
+      "tests/pytests/unit/utils/test_synthetic_c08.py::test_preservation_compact_strings_and_mapper"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\['a', ' b ', 'c'\\] == \\['a', 'b', 'c'\\]$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c08.py::test_regression_whitespace_around_items_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000008/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c08.py::test_preservation_lists_and_non_strings",
+          "tests/pytests/unit/utils/test_synthetic_c08.py::test_preservation_compact_strings_and_mapper"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000008/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c08.py::test_regression_whitespace_around_items_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000008/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c08.py::test_preservation_lists_and_non_strings",
+          "tests/pytests/unit/utils/test_synthetic_c08.py::test_preservation_compact_strings_and_mapper"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000008/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c08.py::test_regression_whitespace_around_items_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000008/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c08.py::test_preservation_lists_and_non_strings",
+          "tests/pytests/unit/utils/test_synthetic_c08.py::test_preservation_compact_strings_and_mapper"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000008/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "<workspace>/data/evidence/salt-synthetic-000008/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "<workspace>/data/evidence/salt-synthetic-000008/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000008/original_regression.log",
+      "data/evidence/salt-synthetic-000008/original_preservation.log",
+      "data/evidence/salt-synthetic-000008/buggy_regression.log",
+      "data/evidence/salt-synthetic-000008/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000008/patch_apply.log",
+      "data/evidence/salt-synthetic-000008/patched_regression.log",
+      "data/evidence/salt-synthetic-000008/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000008/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000008/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000008/test_synthetic_c08.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "review": {
+      "decision": "approved",
+      "date": "2026-11-30",
+      "reviewer": "project owner (approved in session; checklist executed by agent)",
+      "agent_performed_checks": true,
+      "notes": "Issue states symptoms only. Localisation hint inside the excerpt: the sibling 'except AttributeError' branch already calls .strip(). Accepted; the hint comes from the code, not the issue."
+    }
+  }
+}

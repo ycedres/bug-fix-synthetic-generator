@@ -1,0 +1,9 @@
+--- a/salt/utils/json.py
++++ b/salt/utils/json.py
+@@ -130,5 +130,5 @@
+     """
+     json_module = kwargs.pop("_json_module", json)
+     if "ensure_ascii" not in kwargs:
+-        kwargs["ensure_ascii"] = False
++        kwargs["ensure_ascii"] = True
+     return json_module.dumps(obj, **kwargs)

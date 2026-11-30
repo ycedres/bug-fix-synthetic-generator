@@ -1,0 +1,11 @@
+--- a/salt/utils/stringutils.py
++++ b/salt/utils/stringutils.py
+@@ -541,7 +541,7 @@
+     for i, letter in enumerate(camel_input[1:], 1):
+         if letter.isupper():
+             if camel_input[i - 1].islower() or (
+-                i != len(camel_input) - 1 and camel_input[i + 1].islower()
++                i != len(camel_input) and camel_input[i + 1].islower()
+             ):
+                 res += "_"
+         res += letter.lower()

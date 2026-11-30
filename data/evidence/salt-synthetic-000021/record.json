@@ -1,0 +1,246 @@
+{
+  "id": "salt-synthetic-000021",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/files.py",
+    "symbol": "guess_archive_type",
+    "source_symbol": "salt/utils/files.py::guess_archive_type",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261143,
+    "template_family": "salt.utils.files::guess_archive_type",
+    "candidate_id": "C21",
+    "mutation_type": "missing_condition",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "guess_archive_type() no longer recognizes .tgz archives",
+    "description": "`salt.utils.files.guess_archive_type()` returns 'tar' for `.tar.gz`, `.tar.bz2`, `.txz` and other tar variants. For a `.tgz` file it returns None, so callers treat a valid tarball as an unknown archive. Other extensions are unaffected.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.files import guess_archive_type",
+      ">>> guess_archive_type('backup.tgz')"
+    ],
+    "expected_behavior": "The call returns 'tar'.",
+    "actual_behavior": "The call returns None."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/files.py",
+        "content": "\n\ndef guess_archive_type(name):\n    \"\"\"\n    Guess an archive type (tar, zip, or rar) by its file extension\n    \"\"\"\n    name = name.lower()\n    for ending in (\n        \"tar\",\n        \"tar.gz\",\n        \"tar.bz2\",\n        \"tbz2\",\n        \"tbz\",\n        \"tar.xz\",\n        \"txz\",\n        \"tar.lzma\",\n        \"tlz\",\n    ):\n        if name.endswith(\".\" + ending):\n            return \"tar\"\n    for ending in (\"zip\", \"rar\"):\n        if name.endswith(\".\" + ending):\n            return ending\n    return None\n\n\n",
+        "excerpt": true,
+        "start_line": 133,
+        "end_line": 158,
+        "total_lines": 1089,
+        "full_file_sha256": "ea257ccb715514f2a2b71ab266d74ffa6a63f0a42b2f822d9f54e569bfac530f"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Recognize .tgz in guess_archive_type()",
+    "description": "Keep the short tar extension in the recognized set.",
+    "diff": "--- a/salt/utils/files.py\n+++ b/salt/utils/files.py\n@@ -140,6 +140,7 @@\n     for ending in (\n         \"tar\",\n         \"tar.gz\",\n+        \"tgz\",\n         \"tar.bz2\",\n         \"tbz2\",\n         \"tbz\",\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c21.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c21.py::test_regression_tgz_is_tar"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c21.py::test_preservation_other_archives"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert None == 'tar'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c21.py::test_regression_tgz_is_tar"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.41,
+        "log": "data/evidence/salt-synthetic-000021/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c21.py::test_preservation_other_archives"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.44,
+        "log": "data/evidence/salt-synthetic-000021/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c21.py::test_regression_tgz_is_tar"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.45,
+        "log": "data/evidence/salt-synthetic-000021/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c21.py::test_preservation_other_archives"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.35,
+        "log": "data/evidence/salt-synthetic-000021/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c21.py::test_regression_tgz_is_tar"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.33,
+        "log": "data/evidence/salt-synthetic-000021/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c21.py::test_preservation_other_archives"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.33,
+        "log": "data/evidence/salt-synthetic-000021/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000021/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000021/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000021/original_regression.log",
+      "data/evidence/salt-synthetic-000021/original_preservation.log",
+      "data/evidence/salt-synthetic-000021/buggy_regression.log",
+      "data/evidence/salt-synthetic-000021/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000021/patch_apply.log",
+      "data/evidence/salt-synthetic-000021/patched_regression.log",
+      "data/evidence/salt-synthetic-000021/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000021/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000021/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000021/test_synthetic_c21.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-01",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. No upstream node was available. The recognized endings are visible in the function.",
+      "split_suitability": "not_for_hard_eval"
+    }
+  }
+}

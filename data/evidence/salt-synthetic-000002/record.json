@@ -1,0 +1,254 @@
+{
+  "id": "salt-synthetic-000002",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/stringutils.py",
+    "symbol": "human_to_bytes",
+    "source_symbol": "salt/utils/stringutils.py::human_to_bytes",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261124,
+    "template_family": "salt.utils.stringutils::human_to_bytes",
+    "candidate_id": "C02",
+    "mutation_type": "inverted_condition",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "human_to_bytes(): handle_metric flag has the opposite effect for KB/MB/GB sizes",
+    "description": "`salt.utils.stringutils.human_to_bytes()` converts sizes such as \"30MB\". The `handle_metric` flag is meant to switch two-letter suffixes like KB/MB/GB from binary multiples (powers of 1024) to decimal ones (powers of 1000). On this build the flag has the opposite effect: the default call produces decimal values and passing handle_metric=True produces binary ones. Sizes with IEC suffixes (MiB) or a single letter (M) are unaffected.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.stringutils import human_to_bytes",
+      ">>> human_to_bytes('1MB')",
+      ">>> human_to_bytes('1MB', handle_metric=True)"
+    ],
+    "expected_behavior": "human_to_bytes('1MB') gives 1048576 and human_to_bytes('1MB', handle_metric=True) gives 1000000.",
+    "actual_behavior": "human_to_bytes('1MB') gives 1000000 and human_to_bytes('1MB', handle_metric=True) gives 1048576."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/stringutils.py",
+        "content": "\n\n@jinja_filter(\"human_to_bytes\")\ndef human_to_bytes(size, default_unit=\"B\", handle_metric=False):\n    \"\"\"\n    Given a human-readable byte string (e.g. 2G, 30MB, 64KiB),\n    return the number of bytes.  Will return 0 if the argument has\n    unexpected form.\n\n    .. versionadded:: 2018.3.0\n    .. versionchanged:: 3005\n    \"\"\"\n    m = re.match(r\"(?P<value>[0-9.]*)\\s*(?P<unit>.*)$\", str(size).strip())\n    value = m.group(\"value\")\n    # default unit\n    unit = m.group(\"unit\").lower() or default_unit.lower()\n    try:\n        value = int(value)\n    except ValueError:\n        try:\n            value = float(value)\n        except ValueError:\n            return 0\n    # flag for base ten\n    dec = False\n    if re.match(r\"[kmgtpezy]b$\", unit):\n        dec = False if handle_metric else True\n    elif not re.match(r\"(b|[kmgtpezy](ib)?)$\", unit):\n        return 0\n    p = \"bkmgtpezy\".index(unit[0])\n    value *= 10 ** (p * 3) if dec else 2 ** (p * 10)\n    return int(value)\n\n\n",
+        "excerpt": true,
+        "start_line": 223,
+        "end_line": 256,
+        "total_lines": 565,
+        "full_file_sha256": "b127734a2dbe8793afe73abf2babdd7ec98b73cafe388e5dff3c78f0212aa10e"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Fix inverted handle_metric handling in human_to_bytes()",
+    "description": "Decimal (power-of-ten) multipliers for KB/MB/GB/... must only be used when `handle_metric` is true. The flag was being applied inversely.",
+    "diff": "--- a/salt/utils/stringutils.py\n+++ b/salt/utils/stringutils.py\n@@ -246,7 +246,7 @@\n     # flag for base ten\n     dec = False\n     if re.match(r\"[kmgtpezy]b$\", unit):\n-        dec = False if handle_metric else True\n+        dec = True if handle_metric else False\n     elif not re.match(r\"(b|[kmgtpezy](ib)?)$\", unit):\n         return 0\n     p = \"bkmgtpezy\".index(unit[0])\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c02.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c02.py::test_regression_xb_suffix_is_binary_by_default",
+      "tests/pytests/unit/utils/test_synthetic_c02.py::test_regression_handle_metric_uses_powers_of_ten"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c02.py::test_preservation_iec_and_single_letter_units",
+      "tests/pytests/unit/utils/test_synthetic_c02.py::test_preservation_plain_numbers_and_invalid_input"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 1000000 == 1048576$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c02.py::test_regression_xb_suffix_is_binary_by_default",
+          "tests/pytests/unit/utils/test_synthetic_c02.py::test_regression_handle_metric_uses_powers_of_ten"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.47,
+        "log": "data/evidence/salt-synthetic-000002/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c02.py::test_preservation_iec_and_single_letter_units",
+          "tests/pytests/unit/utils/test_synthetic_c02.py::test_preservation_plain_numbers_and_invalid_input"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.38,
+        "log": "data/evidence/salt-synthetic-000002/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c02.py::test_regression_xb_suffix_is_binary_by_default",
+          "tests/pytests/unit/utils/test_synthetic_c02.py::test_regression_handle_metric_uses_powers_of_ten"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 2
+        },
+        "duration_s": 2.39,
+        "log": "data/evidence/salt-synthetic-000002/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c02.py::test_preservation_iec_and_single_letter_units",
+          "tests/pytests/unit/utils/test_synthetic_c02.py::test_preservation_plain_numbers_and_invalid_input"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.38,
+        "log": "data/evidence/salt-synthetic-000002/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c02.py::test_regression_xb_suffix_is_binary_by_default",
+          "tests/pytests/unit/utils/test_synthetic_c02.py::test_regression_handle_metric_uses_powers_of_ten"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.44,
+        "log": "data/evidence/salt-synthetic-000002/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c02.py::test_preservation_iec_and_single_letter_units",
+          "tests/pytests/unit/utils/test_synthetic_c02.py::test_preservation_plain_numbers_and_invalid_input"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.39,
+        "log": "data/evidence/salt-synthetic-000002/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000002/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000002/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000002/original_regression.log",
+      "data/evidence/salt-synthetic-000002/original_preservation.log",
+      "data/evidence/salt-synthetic-000002/buggy_regression.log",
+      "data/evidence/salt-synthetic-000002/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000002/patch_apply.log",
+      "data/evidence/salt-synthetic-000002/patched_regression.log",
+      "data/evidence/salt-synthetic-000002/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000002/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000002/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000002/test_synthetic_c02.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-01",
+      "reviewer": "project owner (approved in session; checklist executed by agent)",
+      "agent_performed_checks": true,
+      "notes": "Reworded to remove the unsupported 'per its docs' claim. Re-verified under issue-template-v2 on 2026-12-01; no lint warnings."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+--- a/salt/utils/network.py
++++ b/salt/utils/network.py
+@@ -672,7 +672,7 @@
+     """
+     try:
+         cidr_bits = int(cidr_bits)
+-        if not 1 <= cidr_bits <= 32:
++        if not 0 <= cidr_bits <= 32:
+             return ""
+     except ValueError:
+         return ""

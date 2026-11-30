@@ -1,0 +1,321 @@
+{
+  "id": "salt-synthetic-000045",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/state.py",
+    "symbol": "queue_base_dir",
+    "source_symbol": "salt/utils/state.py::queue_base_dir",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261167,
+    "template_family": "salt.utils.state::queue_base_dir",
+    "candidate_id": "C45",
+    "mutation_type": "wrong_return",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "queue_base_dir() uses the singular 'queue' directory",
+    "description": "The per-master queue base should end in `queues/<master>`. On this build it ends in `queue/<master>`. The cachedir prefix and the master suffix are unaffected.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.state import queue_base_dir",
+      ">>> queue_base_dir({'cachedir': '/tmp/cache', 'master': 'master-a'})"
+    ],
+    "expected_behavior": "The path contains a 'queues' directory.",
+    "actual_behavior": "The path contains a 'queue' directory."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/state.py",
+        "content": "\n\ndef queue_base_dir(opts):\n    \"\"\"\n    Return the per-master queue base directory.\n    \"\"\"\n    return os.path.join(\n        opts[\"cachedir\"], \"queue\", _sanitize_master_id(opts.get(\"master\"))\n    )\n\n\n",
+        "excerpt": true,
+        "start_line": 44,
+        "end_line": 54,
+        "total_lines": 475,
+        "full_file_sha256": "5f19c222508c92140c0813fcc6ad838630e89f5b55e2d4e0a36efcd49d758ad2"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Keep the plural queues directory in queue_base_dir()",
+    "description": "Use the documented directory name.",
+    "diff": "--- a/salt/utils/state.py\n+++ b/salt/utils/state.py\n@@ -48,7 +48,7 @@\n     Return the per-master queue base directory.\n     \"\"\"\n     return os.path.join(\n-        opts[\"cachedir\"], \"queue\", _sanitize_master_id(opts.get(\"master\"))\n+        opts[\"cachedir\"], \"queues\", _sanitize_master_id(opts.get(\"master\"))\n     )\n \n \n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c45.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c45.py::test_regression_queues_directory"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c45.py::test_preservation_cachedir_and_master"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 'queue' == 'queues'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c45.py::test_regression_queues_directory"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.43,
+        "log": "data/evidence/salt-synthetic-000045/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c45.py::test_preservation_cachedir_and_master"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.43,
+        "log": "data/evidence/salt-synthetic-000045/original_preservation.log"
+      },
+      {
+        "phase": "original",
+        "kind": "upstream",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_state.py::test_queue_paths_use_per_master_namespace"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.4,
+        "log": "data/evidence/salt-synthetic-000045/original_upstream.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c45.py::test_regression_queues_directory"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.41,
+        "log": "data/evidence/salt-synthetic-000045/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c45.py::test_preservation_cachedir_and_master"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.42,
+        "log": "data/evidence/salt-synthetic-000045/buggy_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "upstream",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_state.py::test_queue_paths_use_per_master_namespace"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.41,
+        "log": "data/evidence/salt-synthetic-000045/buggy_upstream.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c45.py::test_regression_queues_directory"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.39,
+        "log": "data/evidence/salt-synthetic-000045/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c45.py::test_preservation_cachedir_and_master"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.42,
+        "log": "data/evidence/salt-synthetic-000045/patched_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "upstream",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_state.py::test_queue_paths_use_per_master_namespace"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.42,
+        "log": "data/evidence/salt-synthetic-000045/patched_upstream.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000045/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000045/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000045/original_regression.log",
+      "data/evidence/salt-synthetic-000045/original_preservation.log",
+      "data/evidence/salt-synthetic-000045/original_upstream.log",
+      "data/evidence/salt-synthetic-000045/buggy_regression.log",
+      "data/evidence/salt-synthetic-000045/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000045/buggy_upstream.log",
+      "data/evidence/salt-synthetic-000045/patch_apply.log",
+      "data/evidence/salt-synthetic-000045/patched_regression.log",
+      "data/evidence/salt-synthetic-000045/patched_preservation.log",
+      "data/evidence/salt-synthetic-000045/patched_upstream.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000045/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000045/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000045/test_synthetic_c45.py",
+    "environment": "data/evidence/environment.json",
+    "upstream": {
+      "status": "passed",
+      "node_ids": [
+        "tests/pytests/unit/utils/test_state.py::test_queue_paths_use_per_master_namespace"
+      ],
+      "reason": null,
+      "original_passed": true,
+      "buggy_passed": false,
+      "patched_passed": true
+    }
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-01",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Upstream tests passed. The 'queues' directory name is visible in the function. Kept in train with the state path-helper group after the near-duplicate audit."
+    }
+  }
+}

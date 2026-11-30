@@ -1,0 +1,11 @@
+--- a/salt/utils/platform.py
++++ b/salt/utils/platform.py
+@@ -105,7 +105,7 @@
+     Simple function to return if a host is Linux or not.
+     Note for a proxy minion, we need to return something else
+     """
+-    return sys.platform.startswith("linux")
++    return sys.platform == "linux2"
+ 
+ 
+ @real_memoize

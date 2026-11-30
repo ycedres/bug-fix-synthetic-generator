@@ -1,0 +1,11 @@
+--- a/salt/utils/json.py
++++ b/salt/utils/json.py
+@@ -81,7 +81,7 @@
+     You can pass an alternate json module (loaded via import_json() above)
+     using the _json_module argument)
+     """
+-    json_module = kwargs.pop("_json_module", json)
++    json_module = kwargs.pop("_json_module", None)
+     try:
+         return json_module.loads(s, **kwargs)
+     except TypeError as exc:

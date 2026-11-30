@@ -1,0 +1,11 @@
+--- a/salt/utils/versions.py
++++ b/salt/utils/versions.py
+@@ -404,7 +404,7 @@
+         elif cmp_result > 1:
+             cmp_result = 1
+ 
+-        return cmp_result not in cmp_map[oper]
++        return cmp_result in cmp_map[oper]
+ 
+ 
+ def check_boto_reqs(

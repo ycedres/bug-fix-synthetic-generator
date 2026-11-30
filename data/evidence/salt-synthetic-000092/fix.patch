@@ -1,0 +1,11 @@
+--- a/salt/utils/itertools.py
++++ b/salt/utils/itertools.py
+@@ -17,7 +17,7 @@
+     """
+     exp = re.compile(r"\s+" if sep is None else re.escape(sep))
+     pos = 0
+-    length = len(orig) - 1
++    length = len(orig)
+     while True:
+         match = exp.search(orig, pos)
+         if not match:

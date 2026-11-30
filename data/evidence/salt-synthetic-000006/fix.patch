@@ -1,0 +1,11 @@
+--- a/salt/utils/data.py
++++ b/salt/utils/data.py
+@@ -1616,7 +1616,7 @@
+         elif is_iter(element):
+             if levels is None:
+                 ret.extend(flatten(element, preserve_nulls=preserve_nulls, _ids=_ids))
+-            elif levels > 1:
++            elif levels >= 1:
+                 # decrement as we go down the stack
+                 ret.extend(
+                     flatten(

@@ -1,0 +1,11 @@
+--- a/salt/utils/versions.py
++++ b/salt/utils/versions.py
+@@ -355,7 +355,7 @@
+     """
+ 
+     def normalize(x):
+-        return str(x).split(":", 1)[0] if ignore_epoch else str(x)
++        return str(x).split(":", 1)[-1] if ignore_epoch else str(x)
+ 
+     pkg1 = normalize(pkg1)
+     pkg2 = normalize(pkg2)

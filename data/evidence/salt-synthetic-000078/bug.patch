@@ -1,0 +1,11 @@
+--- a/salt/utils/xmlutil.py
++++ b/salt/utils/xmlutil.py
+@@ -133,7 +133,7 @@
+             if matcher.group("attr") and matcher.group("value")
+             else {}
+         )
+-        res = ElementTree.SubElement(parent, matcher.group("tag"), attrib)
++        res = ElementTree.SubElement(parent, matcher.group("tag"))
+     return res
+ 
+ 

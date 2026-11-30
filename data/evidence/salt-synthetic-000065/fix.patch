@@ -1,0 +1,11 @@
+--- a/salt/utils/itertools.py
++++ b/salt/utils/itertools.py
+@@ -77,7 +77,7 @@
+ 
+     for candidate in candidates_iter:
+         try:
+-            if fnmatch.fnmatch(pattern, candidate):
++            if fnmatch.fnmatch(candidate, pattern):
+                 return candidate
+         except TypeError:
+             pass

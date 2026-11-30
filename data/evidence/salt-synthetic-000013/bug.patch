@@ -1,0 +1,11 @@
+--- a/salt/utils/versions.py
++++ b/salt/utils/versions.py
+@@ -396,7 +396,7 @@
+         return False
+ 
+     if oper == "!=":
+-        return cmp_result not in cmp_map["=="]
++        return cmp_result in cmp_map["=="]
+     else:
+         # Gracefully handle cmp_result not in (-1, 0, 1).
+         if cmp_result < -1:

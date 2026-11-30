@@ -1,0 +1,11 @@
+--- a/salt/utils/msgpack.py
++++ b/salt/utils/msgpack.py
+@@ -122,7 +122,7 @@
+     By default, this function uses the msgpack module and falls back to
+     msgpack_pure, if the msgpack is not available.
+     """
+-    return msgpack.unpack(stream, **kwargs)
++    return msgpack.unpack(stream, **_sanitize_msgpack_unpack_kwargs(kwargs))
+ 
+ 
+ def unpackb(packed, **kwargs):

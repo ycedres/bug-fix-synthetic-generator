@@ -1,0 +1,11 @@
+--- a/salt/utils/dictupdate.py
++++ b/salt/utils/dictupdate.py
+@@ -16,7 +16,7 @@
+ log = logging.getLogger(__name__)
+ 
+ 
+-def update(dest, upd, recursive_update=True, merge_lists=False):
++def update(dest, upd, recursive_update=False, merge_lists=False):
+     """
+     Recursive version of the default dict.update
+ 

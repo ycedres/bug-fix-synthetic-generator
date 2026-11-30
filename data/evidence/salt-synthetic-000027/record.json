@@ -1,0 +1,247 @@
+{
+  "id": "salt-synthetic-000027",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/yamldumper.py",
+    "symbol": "safe_dump",
+    "source_symbol": "salt/utils/yamldumper.py::safe_dump",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261149,
+    "template_family": "salt.utils.yamldumper+json::dump_wrappers",
+    "candidate_id": "C27",
+    "mutation_type": "inverted_condition",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "safe_dump() escapes non-ASCII text by default",
+    "description": "`safe_dump({'x': '\u00e9'})` emits the value literally as '\u00e9'. On this build the default output is ASCII-escaped, and only an explicit `allow_unicode=True` restores the literal text. ASCII data and explicit `allow_unicode=False` are unaffected.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.yamldumper import safe_dump",
+      ">>> safe_dump({'x': '\u00e9'})"
+    ],
+    "expected_behavior": "The output contains the literal \u00e9.",
+    "actual_behavior": "The output escapes the character."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/yamldumper.py",
+        "content": "\n\ndef safe_dump(data, stream=None, **kwargs):\n    \"\"\"\n    Use a custom dumper to ensure that defaultdict and OrderedDict are\n    represented properly. Ensure that unicode strings are encoded unless\n    explicitly told not to.\n    \"\"\"\n    if \"allow_unicode\" not in kwargs:\n        kwargs[\"allow_unicode\"] = False\n    kwargs.setdefault(\"default_flow_style\", None)\n    return yaml.dump(data, stream, Dumper=SafeOrderedDumper, **kwargs)\n",
+        "excerpt": true,
+        "start_line": 122,
+        "end_line": 133,
+        "total_lines": 133,
+        "full_file_sha256": "8447860c34c03c58bd9fe703a79f8ca0601b71403f9290aa9208f0856201e67d"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Keep unicode literal by default in safe_dump()",
+    "description": "Default allow_unicode to true when the caller omits it.",
+    "diff": "--- a/salt/utils/yamldumper.py\n+++ b/salt/utils/yamldumper.py\n@@ -128,6 +128,6 @@\n     explicitly told not to.\n     \"\"\"\n     if \"allow_unicode\" not in kwargs:\n-        kwargs[\"allow_unicode\"] = False\n+        kwargs[\"allow_unicode\"] = True\n     kwargs.setdefault(\"default_flow_style\", None)\n     return yaml.dump(data, stream, Dumper=SafeOrderedDumper, **kwargs)\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c27.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c27.py::test_regression_unicode_is_literal"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c27.py::test_preservation_ascii_and_explicit_escape"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert True is False$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c27.py::test_regression_unicode_is_literal"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.65,
+        "log": "data/evidence/salt-synthetic-000027/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c27.py::test_preservation_ascii_and_explicit_escape"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000027/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c27.py::test_regression_unicode_is_literal"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000027/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c27.py::test_preservation_ascii_and_explicit_escape"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000027/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c27.py::test_regression_unicode_is_literal"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000027/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c27.py::test_preservation_ascii_and_explicit_escape"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000027/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000027/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000027/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000027/original_regression.log",
+      "data/evidence/salt-synthetic-000027/original_preservation.log",
+      "data/evidence/salt-synthetic-000027/buggy_regression.log",
+      "data/evidence/salt-synthetic-000027/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000027/patch_apply.log",
+      "data/evidence/salt-synthetic-000027/patched_regression.log",
+      "data/evidence/salt-synthetic-000027/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000027/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000027/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000027/test_synthetic_c27.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-01",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. No upstream node was available. The docstring wording about unicode encoding is ambiguous and conflicts with the code default; the issue relies on the observed default. | 2026-12-02: re-verified (6 sandboxed runs) after post-checkpoint correction: family regrouped into salt.utils.yamldumper+json::dump_wrappers (stays in test). Issue, excerpt, diff and hidden tests are unchanged; prior approval carried over.",
+      "split_suitability": "not_for_hard_eval",
+      "revalidated": "2026-12-02"
+    }
+  }
+}
