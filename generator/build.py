@@ -151,7 +151,8 @@ def build_one(spec, index, verifier=None):
     original_src = (config.BASE_SNAPSHOT / spec["source_file"]).read_text()
     try:
         buggy_src = apply_mutation(original_src, spec["symbol"], spec["find"],
-                                   spec["replace"], spec.get("occurrence", 1))
+                                   spec["replace"], spec.get("occurrence", 1),
+                                   spec.get("max_changed_lines", 1))
         fix_diff = unified_diff(spec["source_file"], buggy_src, original_src)
     except MutationError as exc:
         return rejected("rejected", [f"invalid mutation: {exc}"])

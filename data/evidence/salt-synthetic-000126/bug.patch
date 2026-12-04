@@ -1,0 +1,11 @@
+--- a/salt/utils/namecheap.py
++++ b/salt/utils/namecheap.py
+@@ -142,7 +142,7 @@
+         result = False
+     else:
+         try:
+-            result = int(value)
++            result = float(value)
+         except ValueError:
+             try:
+                 result = float(value)

@@ -1,0 +1,11 @@
+--- a/salt/modules/rabbitmq.py
++++ b/salt/modules/rabbitmq.py
+@@ -89,7 +89,7 @@
+ 
+ def _format_response(response, msg):
+     if isinstance(response, dict):
+-        if response["retcode"] != 0 and response["stderr"]:
++        if response["retcode"] != 0 or response["stderr"]:
+             raise CommandExecutionError(
+                 "RabbitMQ command failed: {}".format(response["stderr"])
+             )

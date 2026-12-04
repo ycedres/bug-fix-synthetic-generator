@@ -1,0 +1,11 @@
+--- a/salt/utils/event.py
++++ b/salt/utils/event.py
+@@ -204,7 +204,7 @@
+             parts[index] = salt.utils.stringutils.to_str(parts[index])
+         except TypeError:
+             parts[index] = str(parts[index])
+-    return TAGPARTER.join([part for part in parts if part])
++    return TAGPARTER.join(parts)
+ 
+ 
+ class SaltEvent:

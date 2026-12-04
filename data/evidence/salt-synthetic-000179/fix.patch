@@ -1,0 +1,10 @@
+--- a/salt/modules/grub_legacy.py
++++ b/salt/modules/grub_legacy.py
+@@ -120,6 +120,6 @@
+     name/value pairs
+     """
+     parts = line.split()
+-    key = parts.pop()
++    key = parts.pop(0)
+     value = " ".join(parts)
+     return key, value

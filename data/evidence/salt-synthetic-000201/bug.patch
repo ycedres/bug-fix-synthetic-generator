@@ -1,0 +1,11 @@
+--- a/salt/states/cabal.py
++++ b/salt/states/cabal.py
+@@ -52,7 +52,7 @@
+     support for other forms can be added later.
+     """
+     pkg_name, separator, pkg_ver = pkg.partition("-")
+-    return (pkg_name.strip(), separator, pkg_ver.strip())
++    return (pkg_name, separator, pkg_ver.strip())
+ 
+ 
+ def installed(name, pkgs=None, user=None, install_global=False, env=None):

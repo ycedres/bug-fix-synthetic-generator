@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000290",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/states/heat.py",
+    "symbol": "_parse_template",
+    "source_symbol": "salt/states/heat.py::_parse_template",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261412,
+    "template_family": "salt.states.heat::_parse_template",
+    "candidate_id": "C290",
+    "mutation_type": "missing_case",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "heat.deployed rejects HOT templates",
+    "description": "`salt.states.heat._parse_template()` raises `ValueError: Template format version not found.` for a native Heat (HOT) template that starts with `heat_template_version: 2018-08-31`. CFN-style templates are accepted, and templates without any version key are rejected as expected.",
+    "steps_to_reproduce": [
+      ">>> from salt.states.heat import _parse_template",
+      ">>> _parse_template('heat_template_version: 2018-08-31\\nresources: {}\\n')"
+    ],
+    "expected_behavior": "{'heat_template_version': ..., 'resources': {}}",
+    "actual_behavior": "ValueError: Template format version not found."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/states/heat.py",
+        "content": "\n\ndef _parse_template(tmpl_str):\n    \"\"\"\n    Parsing template\n    \"\"\"\n    tmpl_str = tmpl_str.strip()\n    if tmpl_str.startswith(\"{\"):\n        tpl = salt.utils.json.loads(tmpl_str)\n    else:\n        try:\n            tpl = salt.utils.yaml.safe_load(tmpl_str)\n        except salt.utils.yaml.YAMLError as exc:\n            raise ValueError(str(exc))\n        else:\n            if tpl is None:\n                tpl = {}\n    if not (\n        \"HeatTemplateFormatVersion\" in tpl\n        or \"AWSTemplateFormatVersion\" in tpl\n    ):\n        raise ValueError(\"Template format version not found.\")\n    return tpl\n\n\n",
+        "excerpt": true,
+        "start_line": 75,
+        "end_line": 99,
+        "total_lines": 350,
+        "full_file_sha256": "2e95e5f459dee24107c688d2b3f4603a2c8938f36e23fd4102efa90b6ea1c54a"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Recognise HOT templates in heat._parse_template()",
+    "description": "Accept the HOT version key.",
+    "diff": "--- a/salt/states/heat.py\n+++ b/salt/states/heat.py\n@@ -91,6 +91,7 @@\n                 tpl = {}\n     if not (\n         \"HeatTemplateFormatVersion\" in tpl\n+        or \"heat_template_version\" in tpl\n         or \"AWSTemplateFormatVersion\" in tpl\n     ):\n         raise ValueError(\"Template format version not found.\")\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c290.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c290.py::test_regression_hot_template"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c290.py::test_preservation_other_formats"
+    ],
+    "expected_failure_regex": "ValueError: Template format version not found\\.",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c290.py::test_regression_hot_template"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.57,
+        "log": "data/evidence/salt-synthetic-000290/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c290.py::test_preservation_other_formats"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000290/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c290.py::test_regression_hot_template"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.55,
+        "log": "data/evidence/salt-synthetic-000290/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c290.py::test_preservation_other_formats"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.56,
+        "log": "data/evidence/salt-synthetic-000290/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c290.py::test_regression_hot_template"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.58,
+        "log": "data/evidence/salt-synthetic-000290/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c290.py::test_preservation_other_formats"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.59,
+        "log": "data/evidence/salt-synthetic-000290/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000290/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000290/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000290/original_regression.log",
+      "data/evidence/salt-synthetic-000290/original_preservation.log",
+      "data/evidence/salt-synthetic-000290/buggy_regression.log",
+      "data/evidence/salt-synthetic-000290/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000290/patch_apply.log",
+      "data/evidence/salt-synthetic-000290/patched_regression.log",
+      "data/evidence/salt-synthetic-000290/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000290/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000290/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000290/test_synthetic_c290.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. State helper. Missing accepted key (+1/-0)."
+    }
+  }
+}

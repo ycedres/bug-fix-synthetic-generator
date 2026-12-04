@@ -1,0 +1,11 @@
+--- a/salt/utils/beacons.py
++++ b/salt/utils/beacons.py
+@@ -11,7 +11,7 @@
+     """
+     for entry in copy.copy(config):
+         for func in entry:
+-            if func.startswith("_") and func in whitelist:
++            if func.startswith("_") and func not in whitelist:
+                 config.remove(entry)
+     return config
+ 

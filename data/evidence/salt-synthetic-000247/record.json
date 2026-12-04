@@ -1,0 +1,246 @@
+{
+  "id": "salt-synthetic-000247",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/dicttrim.py",
+    "symbol": "trim_dict",
+    "source_symbol": "salt/utils/dicttrim.py::trim_dict",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261369,
+    "template_family": "salt.utils.dicttrim::trim_dict",
+    "candidate_id": "C247",
+    "mutation_type": "wrong_operator",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "trim_dict() trims the small values and keeps the large ones",
+    "description": "`salt.utils.dicttrim.trim_dict({'a': 'b', 'c': 'x' * 10000}, 100)` should replace the oversized value, as in the docstring example. Instead `'a'` becomes `'VALUE_TRIMMED'` and the 10000-character value is kept, so the event stays too large. Dicts already under the limit are returned unchanged.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.dicttrim import trim_dict",
+      ">>> r = trim_dict({'a': 'b', 'c': 'x' * 10000}, 100)",
+      ">>> r['a'], len(r['c'])"
+    ],
+    "expected_behavior": "('b', 13)",
+    "actual_behavior": "('VALUE_TRIMMED', 10000)"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/dicttrim.py",
+        "content": "\n\ndef trim_dict(\n    data,\n    max_dict_bytes,\n    percent=50.0,\n    stepper_size=10,\n    replace_with=\"VALUE_TRIMMED\",\n    is_msgpacked=False,\n    use_bin_type=False,\n):\n    \"\"\"\n    Takes a dictionary and iterates over its keys, looking for\n    large values and replacing them with a trimmed string.\n\n    If after the first pass over dictionary keys, the dictionary\n    is not sufficiently small, the stepper_size will be increased\n    and the dictionary will be rescanned. This allows for progressive\n    scanning, removing large items first and only making additional\n    passes for smaller items if necessary.\n\n    This function uses msgpack to calculate the size of the dictionary\n    in question. While this might seem like unnecessary overhead, a\n    data structure in python must be serialized in order for sys.getsizeof()\n    to accurately return the items referenced in the structure.\n\n    Ex:\n    >>> salt.utils.dicttrim.trim_dict({'a': 'b', 'c': 'x' * 10000}, 100)\n    {'a': 'b', 'c': 'VALUE_TRIMMED'}\n\n    To improve performance, it is adviseable to pass in msgpacked\n    data structures instead of raw dictionaries. If a msgpack\n    structure is passed in, it will not be unserialized unless\n    necessary.\n\n    If a msgpack is passed in, it will be repacked if necessary\n    before being returned.\n\n    :param use_bin_type: Set this to true if \"is_msgpacked=True\"\n                         and the msgpack data has been encoded\n                         with \"use_bin_type=True\". This also means\n                         that the msgpack data should be decoded with\n                         \"encoding='utf-8'\".\n    \"\"\"\n    if is_msgpacked:\n        dict_size = sys.getsizeof(data)\n    else:\n        dict_size = sys.getsizeof(salt.payload.dumps(data))\n    if dict_size > max_dict_bytes:\n        if is_msgpacked:\n            if use_bin_type:\n                data = salt.payload.loads(data, encoding=\"utf-8\")\n            else:\n                data = salt.payload.loads(data)\n        while True:\n            percent = float(percent)\n            max_val_size = float(max_dict_bytes * (percent / 100))\n            try:\n                for key in data:\n                    if isinstance(data[key], dict):\n                        _trim_dict_in_dict(data[key], max_val_size, replace_with)\n                    else:\n                        if sys.getsizeof(data[key]) < max_val_size:\n                            data[key] = replace_with\n                percent = percent - stepper_size\n                max_val_size = float(max_dict_bytes * (percent / 100))\n                if use_bin_type:\n                    dump_data = salt.payload.dumps(data, use_bin_type=True)\n                else:\n                    dump_data = salt.payload.dumps(data)\n                cur_dict_size = sys.getsizeof(dump_data)\n                if cur_dict_size < max_dict_bytes:\n                    if is_msgpacked:  # Repack it\n                        return dump_data\n                    else:\n                        return data\n                elif max_val_size == 0:\n                    if is_msgpacked:\n                        return dump_data\n                    else:\n                        return data\n            except ValueError:\n                pass\n        if is_msgpacked:\n            if use_bin_type:\n                return salt.payload.dumps(data, use_bin_type=True)\n            else:\n                return salt.payload.dumps(data)\n        else:\n            return data\n    else:\n        return data\n",
+        "excerpt": true,
+        "start_line": 18,
+        "end_line": 109,
+        "total_lines": 109,
+        "full_file_sha256": "e3702c6a2be6bd5008287dea7c391729c8c2f96504d1675935b83f3283686c8c"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Trim values larger than the per-value limit",
+    "description": "Fix the size comparison.",
+    "diff": "--- a/salt/utils/dicttrim.py\n+++ b/salt/utils/dicttrim.py\n@@ -77,7 +77,7 @@\n                     if isinstance(data[key], dict):\n                         _trim_dict_in_dict(data[key], max_val_size, replace_with)\n                     else:\n-                        if sys.getsizeof(data[key]) < max_val_size:\n+                        if sys.getsizeof(data[key]) > max_val_size:\n                             data[key] = replace_with\n                 percent = percent - stepper_size\n                 max_val_size = float(max_dict_bytes * (percent / 100))\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c247.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c247.py::test_regression_small_values_kept"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c247.py::test_preservation_dict_under_limit"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 'VALUE_TRIMMED' == 'b'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c247.py::test_regression_small_values_kept"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000247/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c247.py::test_preservation_dict_under_limit"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000247/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c247.py::test_regression_small_values_kept"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000247/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c247.py::test_preservation_dict_under_limit"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000247/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c247.py::test_regression_small_values_kept"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000247/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c247.py::test_preservation_dict_under_limit"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000247/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000247/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000247/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000247/original_regression.log",
+      "data/evidence/salt-synthetic-000247/original_preservation.log",
+      "data/evidence/salt-synthetic-000247/buggy_regression.log",
+      "data/evidence/salt-synthetic-000247/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000247/patch_apply.log",
+      "data/evidence/salt-synthetic-000247/patched_regression.log",
+      "data/evidence/salt-synthetic-000247/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000247/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000247/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000247/test_synthetic_c247.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Second mutation of trim_dict (family of C110). Inverted size comparison; docstring example is the test."
+    }
+  }
+}

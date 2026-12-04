@@ -1,0 +1,11 @@
+--- a/salt/states/makeconf.py
++++ b/salt/states/makeconf.py
+@@ -29,7 +29,7 @@
+         return set()
+     if not isinstance(var, list):
+         if isinstance(var, str):
+-            var = var.split()
++            var = [var]
+         else:
+             var = list(var)
+     return set(var)

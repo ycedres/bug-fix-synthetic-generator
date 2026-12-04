@@ -1,0 +1,7 @@
+$ git apply --check --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000195/fix.patch  (cwd=<workspace>)
+Checking patch salt/modules/mac_shadow.py...
+[exit 0]
+$ git apply --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000195/fix.patch  (cwd=<workspace>)
+Checking patch salt/modules/mac_shadow.py...
+Applied patch salt/modules/mac_shadow.py cleanly.
+[exit 0]

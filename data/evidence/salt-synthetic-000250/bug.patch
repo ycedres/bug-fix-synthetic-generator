@@ -1,0 +1,11 @@
+--- a/salt/utils/timeutil.py
++++ b/salt/utils/timeutil.py
+@@ -42,7 +42,7 @@
+             # then it's a timestamp
+             return time_at
+         else:
+-            fmts = ("%H%M", "%Hh%M", "%I%p", "%I:%M%p", "%I:%M %p")
++            fmts = ("%H%M", "%Hh%M", "%I:%M%p", "%I:%M %p")
+             # Support different formats for the timestamp
+             # The current formats accepted are the following:
+             #

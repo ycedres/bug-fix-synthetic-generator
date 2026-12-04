@@ -1,0 +1,11 @@
+--- a/salt/returners/elasticsearch_return.py
++++ b/salt/returners/elasticsearch_return.py
+@@ -197,7 +197,7 @@
+     elif isinstance(data, list):
+         new_data = []
+         for item in data:
+-            new_data.append(_convert_keys(item))
++            new_data.append(item)
+     else:
+         return data
+ 

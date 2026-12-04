@@ -33,9 +33,9 @@
     "files": [
       {
         "path": "salt/utils/state.py",
-        "content": "\n\ndef queue_base_dir(opts):\n    \"\"\"\n    Return the per-master queue base directory.\n    \"\"\"\n    return os.path.join(\n        opts[\"cachedir\"], \"queues\", opts.get(\"master\")\n    )\n\n\n",
+        "content": "\n\ndef _sanitize_master_id(master):\n    \"\"\"\n    Return a filesystem-safe identifier for a master.\n\n    In multimaster, each Minion has its own opts[\"master\"] string. The string\n    may contain characters (``:`` for host:port, ``/`` for IPv6 zone ids, etc.)\n    that are not valid in path components on every OS we support — Windows\n    in particular rejects ``:`` in filenames.\n    \"\"\"\n    if master is None:\n        return \"_default\"\n    if isinstance(master, (list, tuple)):\n        master = \",\".join(str(m) for m in master)\n    master = str(master)\n    if not master:\n        return \"_default\"\n    return \"\".join(c if c in _SAFE_MASTER_CHARS else \"_\" for c in master)\n\n\ndef queue_base_dir(opts):\n    \"\"\"\n    Return the per-master queue base directory.\n    \"\"\"\n    return os.path.join(\n        opts[\"cachedir\"], \"queues\", opts.get(\"master\")\n    )\n\n\n",
         "excerpt": true,
-        "start_line": 44,
+        "start_line": 25,
         "end_line": 54,
         "total_lines": 475,
         "full_file_sha256": "2a9cd87bdf817663160d2f0b9e2ecc21703a99c96ac0a58a2e3a4cb840312ee5"
@@ -82,7 +82,7 @@
         "counts": {
           "passed": 1
         },
-        "duration_s": 2.43,
+        "duration_s": 2.52,
         "log": "data/evidence/salt-synthetic-000089/original_regression.log"
       },
       {
@@ -103,7 +103,7 @@
         "counts": {
           "passed": 1
         },
-        "duration_s": 2.42,
+        "duration_s": 2.5,
         "log": "data/evidence/salt-synthetic-000089/original_preservation.log"
       },
       {
@@ -124,7 +124,7 @@
         "counts": {
           "failed": 1
         },
-        "duration_s": 2.4,
+        "duration_s": 2.5,
         "log": "data/evidence/salt-synthetic-000089/buggy_regression.log"
       },
       {
@@ -145,7 +145,7 @@
         "counts": {
           "passed": 1
         },
-        "duration_s": 2.41,
+        "duration_s": 2.53,
         "log": "data/evidence/salt-synthetic-000089/buggy_preservation.log"
       },
       {
@@ -166,7 +166,7 @@
         "counts": {
           "passed": 1
         },
-        "duration_s": 2.43,
+        "duration_s": 2.5,
         "log": "data/evidence/salt-synthetic-000089/patched_regression.log"
       },
       {
@@ -187,7 +187,7 @@
         "counts": {
           "passed": 1
         },
-        "duration_s": 2.5,
+        "duration_s": 2.52,
         "log": "data/evidence/salt-synthetic-000089/patched_preservation.log"
       }
     ],
@@ -236,10 +236,10 @@
     },
     "review": {
       "decision": "approved",
-      "date": "2026-12-01",
+      "date": "2026-12-03",
       "reviewer": "agent checklist (owner authorized automated review)",
       "agent_performed_checks": true,
-      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. The master ID is not sanitized in the path; the docstring says per-master."
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Re-verified 2026-12-03 with _sanitize_master_id added to the excerpt; the fix calls it."
     }
   }
 }

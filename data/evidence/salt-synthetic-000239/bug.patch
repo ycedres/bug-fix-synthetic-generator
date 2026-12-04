@@ -1,0 +1,11 @@
+--- a/salt/grains/core.py
++++ b/salt/grains/core.py
+@@ -1841,7 +1841,7 @@
+ 
+     distroname = _REPLACE_LINUX_RE.sub("", osfullname).strip()
+     # return the first ten characters with no spaces, lowercased
+-    shortname = distroname.replace(" ", "").lower()[:10]
++    shortname = distroname.replace(" ", "")[:10]
+     # this maps the long names from the /etc/DISTRO-release files to the
+     # traditional short names that Salt has used.
+     return _OS_NAME_MAP.get(shortname, distroname)

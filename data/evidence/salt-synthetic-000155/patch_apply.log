@@ -1,0 +1,7 @@
+$ git apply --check --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000155/fix.patch  (cwd=<workspace>)
+Checking patch salt/output/newline_values_only.py...
+[exit 0]
+$ git apply --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000155/fix.patch  (cwd=<workspace>)
+Checking patch salt/output/newline_values_only.py...
+Applied patch salt/output/newline_values_only.py cleanly.
+[exit 0]

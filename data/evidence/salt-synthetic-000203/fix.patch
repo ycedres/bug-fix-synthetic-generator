@@ -1,0 +1,11 @@
+--- a/salt/states/grains.py
++++ b/salt/states/grains.py
+@@ -56,7 +56,7 @@
+     result = result or set()
+     for sublist in list_grain:
+         if type(sublist) == list:
+-            make_hashable(sublist)
++            make_hashable(sublist, result)
+         else:
+             result.add(frozenset(sublist))
+     return result

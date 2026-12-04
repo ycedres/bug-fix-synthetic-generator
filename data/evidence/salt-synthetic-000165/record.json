@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000165",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/fsutils.py",
+    "symbol": "_verify_run",
+    "source_symbol": "salt/utils/fsutils.py::_verify_run",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261287,
+    "template_family": "salt.utils.fsutils::_verify_run",
+    "candidate_id": "C165",
+    "mutation_type": "wrong_operator",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "fsutils treats successful commands with warnings as failures",
+    "description": "`salt.utils.fsutils._verify_run()` raises CommandExecutionError when a command exits with code 0 but writes a warning to stderr, so btrfs/xfs module calls fail although the tool succeeded. Failed commands with an error message still raise.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.fsutils import _verify_run",
+      ">>> _verify_run({'retcode': 0, 'stderr': 'warning: partition table outdated'})"
+    ],
+    "expected_behavior": "None (no exception).",
+    "actual_behavior": "CommandExecutionError: warning: partition table outdated"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/fsutils.py",
+        "content": "\n\ndef _verify_run(out, cmd=None):\n    \"\"\"\n    Crash to the log if command execution was not successful.\n    \"\"\"\n    if out.get(\"retcode\", 0) or out[\"stderr\"]:\n        if cmd:\n            log.debug(\"Command: '%s'\", cmd)\n\n        log.debug(\"Return code: %s\", out.get(\"retcode\"))\n        log.debug(\"Error output:\\n%s\", out.get(\"stderr\", \"N/A\"))\n\n        raise CommandExecutionError(out[\"stderr\"])\n\n\n",
+        "excerpt": true,
+        "start_line": 17,
+        "end_line": 32,
+        "total_lines": 126,
+        "full_file_sha256": "2e0c8a7866ce481ed6fbdbb988492f49f31ff0fca7e211e8dc344657779a4e54"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Raise only for failed commands in _verify_run()",
+    "description": "A non-zero return code and an error message are both required.",
+    "diff": "--- a/salt/utils/fsutils.py\n+++ b/salt/utils/fsutils.py\n@@ -20,7 +20,7 @@\n     \"\"\"\n     Crash to the log if command execution was not successful.\n     \"\"\"\n-    if out.get(\"retcode\", 0) or out[\"stderr\"]:\n+    if out.get(\"retcode\", 0) and out[\"stderr\"]:\n         if cmd:\n             log.debug(\"Command: '%s'\", cmd)\n \n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c165.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c165.py::test_regression_success_with_warnings"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c165.py::test_preservation_failures_raise"
+    ],
+    "expected_failure_regex": "CommandExecutionError: warning: partition table outdated",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c165.py::test_regression_success_with_warnings"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000165/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c165.py::test_preservation_failures_raise"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000165/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c165.py::test_regression_success_with_warnings"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000165/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c165.py::test_preservation_failures_raise"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000165/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c165.py::test_regression_success_with_warnings"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000165/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c165.py::test_preservation_failures_raise"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000165/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000165/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000165/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000165/original_regression.log",
+      "data/evidence/salt-synthetic-000165/original_preservation.log",
+      "data/evidence/salt-synthetic-000165/buggy_regression.log",
+      "data/evidence/salt-synthetic-000165/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000165/patch_apply.log",
+      "data/evidence/salt-synthetic-000165/patched_regression.log",
+      "data/evidence/salt-synthetic-000165/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000165/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000165/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000165/test_synthetic_c165.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Wrong boolean operator; matcher is the CommandExecutionError text."
+    }
+  }
+}

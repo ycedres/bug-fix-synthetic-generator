@@ -1,0 +1,11 @@
+--- a/salt/modules/aptpkg.py
++++ b/salt/modules/aptpkg.py
+@@ -3211,7 +3211,7 @@
+     for line in dpkgselection:
+         if line:
+             _pkg, _state = line.split()
+-            if _pkg in ret:
++            if _state in ret:
+                 ret[_state].append(_pkg)
+             else:
+                 ret[_state] = [_pkg]

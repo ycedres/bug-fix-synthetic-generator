@@ -1,0 +1,11 @@
+--- a/salt/utils/oset.py
++++ b/salt/utils/oset.py
+@@ -78,7 +78,7 @@
+             return self
+         elif hasattr(index, "__index__") or isinstance(index, slice):
+             result = self.items[index]
+-            if isinstance(result, tuple):
++            if isinstance(result, list):
+                 return OrderedSet(result)
+             else:
+                 return result

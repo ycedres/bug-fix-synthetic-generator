@@ -1,0 +1,10 @@
+--- a/salt/utils/locales.py
++++ b/salt/utils/locales.py
+@@ -79,6 +79,6 @@
+     """
+     comps = split_locale(loc)
+     comps["territory"] = comps["territory"].upper()
+-    comps["codeset"] = comps["codeset"].lower().replace("-", "")
++    comps["codeset"] = comps["codeset"].lower()
+     comps["charmap"] = ""
+     return join_locale(comps)

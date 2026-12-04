@@ -1,0 +1,11 @@
+--- a/salt/modules/parted_partition.py
++++ b/salt/modules/parted_partition.py
+@@ -135,7 +135,7 @@
+     Ensure valid partition boundaries are supplied.
+     """
+     boundary = str(boundary)
+-    match = re.search(r"^(\d+)(\D*)$", boundary)
++    match = re.search(r"^([\d.]+)(\D*)$", boundary)
+     if match:
+         unit = match.group(2)
+         if not unit or unit in VALID_UNITS:

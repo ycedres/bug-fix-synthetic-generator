@@ -1,0 +1,11 @@
+--- a/salt/states/selinux.py
++++ b/salt/states/selinux.py
+@@ -41,7 +41,7 @@
+     mode = str(mode).lower()
+     if any([mode.startswith("e"), mode == "1", mode == "on"]):
+         return "Enforcing"
+-    if any([mode.startswith("p"), mode == "1", mode == "off"]):
++    if any([mode.startswith("p"), mode == "0", mode == "off"]):
+         return "Permissive"
+     if any([mode.startswith("d")]):
+         return "Disabled"

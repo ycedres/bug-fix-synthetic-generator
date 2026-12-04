@@ -1,0 +1,11 @@
+--- a/salt/modules/xfs.py
++++ b/salt/modules/xfs.py
+@@ -214,7 +214,7 @@
+         return f"'{tkns[0]}': "
+     else:
+         key, val = tkns
+-        return f"'{key.strip()}': '{val}',"
++        return f"'{key.strip()}': '{val.strip()}',"
+ 
+ 
+ def _xfs_inventory_output(out):

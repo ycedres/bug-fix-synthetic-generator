@@ -1,0 +1,11 @@
+--- a/salt/utils/find.py
++++ b/salt/utils/find.py
+@@ -221,7 +221,7 @@
+         max_size = sys.maxsize
+     else:
+         min_size = num
+-        max_size = num + multiplier - 1
++        max_size = num + multiplier
+ 
+     return min_size, max_size
+ 

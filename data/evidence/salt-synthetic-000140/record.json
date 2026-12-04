@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000140",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/yamlencoding.py",
+    "symbol": "yaml_encode",
+    "source_symbol": "salt/utils/yamlencoding.py::yaml_encode",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261262,
+    "template_family": "salt.utils.yamlencoding::yaml_encode",
+    "candidate_id": "C140",
+    "mutation_type": "wrong_index",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "yaml_encode() leaves strings unquoted",
+    "description": "The `yaml_encode` Jinja filter quotes strings so that values such as `yes` stay strings in the rendered SLS. `yaml_encode('yes')` returns the bare `yes`, which YAML loads as a boolean. Numbers, booleans and the error for non-scalar data are unaffected.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.yamlencoding import yaml_encode",
+      ">>> yaml_encode('yes')"
+    ],
+    "expected_behavior": "'\"yes\"'",
+    "actual_behavior": "'yes'"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/yamlencoding.py",
+        "content": "\n\n@jinja_filter()\ndef yaml_encode(data):\n    \"\"\"\n    A simple YAML encode that can take a single-element datatype and return\n    a string representation.\n    \"\"\"\n    yrepr = yaml.representer.SafeRepresenter()\n    ynode = yrepr.represent_data(data)\n    if not isinstance(ynode, yaml.ScalarNode):\n        raise TypeError(\n            \"yaml_encode() only works with YAML scalar data; failed for {}\".format(\n                type(data)\n            )\n        )\n\n    tag = ynode.tag.rsplit(\":\", 1)[0]\n    ret = ynode.value\n\n    if tag == \"str\":\n        ret = yaml_dquote(ynode.value)\n\n    return ret\n",
+        "excerpt": true,
+        "start_line": 37,
+        "end_line": 60,
+        "total_lines": 60,
+        "full_file_sha256": "44b38877185cddbcc1adaa96082614ca3688b1aeffed5e14a350d8a79f7afad2"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Read the type name from the node tag in yaml_encode()",
+    "description": "Use the last component of the YAML tag to detect strings.",
+    "diff": "--- a/salt/utils/yamlencoding.py\n+++ b/salt/utils/yamlencoding.py\n@@ -51,7 +51,7 @@\n             )\n         )\n \n-    tag = ynode.tag.rsplit(\":\", 1)[0]\n+    tag = ynode.tag.rsplit(\":\", 1)[-1]\n     ret = ynode.value\n \n     if tag == \"str\":\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c140.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c140.py::test_regression_strings_are_quoted"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c140.py::test_preservation_numbers_bools_and_errors"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 'yes' == '\"yes\"'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c140.py::test_regression_strings_are_quoted"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000140/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c140.py::test_preservation_numbers_bools_and_errors"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000140/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c140.py::test_regression_strings_are_quoted"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000140/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c140.py::test_preservation_numbers_bools_and_errors"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000140/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c140.py::test_regression_strings_are_quoted"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000140/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c140.py::test_preservation_numbers_bools_and_errors"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000140/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000140/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000140/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000140/original_regression.log",
+      "data/evidence/salt-synthetic-000140/original_preservation.log",
+      "data/evidence/salt-synthetic-000140/buggy_regression.log",
+      "data/evidence/salt-synthetic-000140/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000140/patch_apply.log",
+      "data/evidence/salt-synthetic-000140/patched_regression.log",
+      "data/evidence/salt-synthetic-000140/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000140/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000140/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000140/test_synthetic_c140.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Wrong index into the tag split; type-only symptom on strings."
+    }
+  }
+}

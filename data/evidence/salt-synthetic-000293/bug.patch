@@ -1,0 +1,11 @@
+--- a/salt/states/restconf.py
++++ b/salt/states/restconf.py
+@@ -191,7 +191,7 @@
+         old = json.dumps(old, sort_keys=False, indent=2).splitlines()
+         new = json.dumps(new, sort_keys=False, indent=2).splitlines()
+ 
+-    diffout = difflib.unified_diff(old, new, fromfile="before", tofile="after")
++    diffout = difflib.unified_diff(new, old, fromfile="before", tofile="after")
+     diffclean = "\n".join([x.replace("\n", "") for x in diffout])
+     log.debug("resconf_diff:")
+     log.debug(diffclean)

@@ -1,0 +1,11 @@
+--- a/salt/utils/jid.py
++++ b/salt/utils/jid.py
+@@ -96,7 +96,7 @@
+         for arg in job.get("arg", []) or []:
+             if (
+                 isinstance(arg, dict)
+-                and arg.get("__kwarg__") is False
++                and arg.get("__kwarg__") is True
+                 and "metadata" in arg
+             ):
+                 ret["Metadata"] = arg.get("metadata", {})

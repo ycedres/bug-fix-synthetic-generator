@@ -1,0 +1,11 @@
+--- a/salt/states/probes.py
++++ b/salt/states/probes.py
+@@ -89,7 +89,7 @@
+                 probe_defaults
+             )  # update with more specific defaults if any
+             expected_test_details.update(
+-                test_defaults
++                probe_defaults
+             )  # update with the most specific defaults if possible
+             expected_test_details.update(
+                 test_details

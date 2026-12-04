@@ -1,0 +1,11 @@
+--- a/salt/states/pagerduty_escalation_policy.py
++++ b/salt/states/pagerduty_escalation_policy.py
+@@ -159,6 +159,6 @@
+         result += "escalation_delay_in_minutes: {} ".format(
+             rule["escalation_delay_in_minutes"]
+         )
+-    for target in rule["targets"]:
+-        result += "{}:{} ".format(target["type"], target["id"])
++        for target in rule["targets"]:
++            result += "{}:{} ".format(target["type"], target["id"])
+     return result

@@ -1,0 +1,12 @@
+--- a/salt/modules/netbox.py
++++ b/salt/modules/netbox.py
+@@ -76,7 +76,8 @@
+     if "url" in input_dict.keys():
+         del input_dict["url"]
+     for k, v in input_dict.items():
+-        pass
++        if isinstance(v, dict):
++            _strip_url_field(v)
+     return input_dict
+ 
+ 

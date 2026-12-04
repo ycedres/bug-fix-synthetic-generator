@@ -1,0 +1,11 @@
+--- a/salt/utils/zfs.py
++++ b/salt/utils/zfs.py
+@@ -514,7 +514,7 @@
+     if match_size:
+         v_unit = match_size.group(2).upper()[0]
+         v_size = float(match_size.group(1))
+-        v_multiplier = math.pow(1024, zfs_size.index(v_unit) + 1)
++        v_multiplier = math.pow(1024, zfs_size.index(v_unit))
+         value = v_size * v_multiplier
+         if int(value) == value:
+             value = int(value)

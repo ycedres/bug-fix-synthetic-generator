@@ -1,0 +1,11 @@
+--- a/salt/utils/environment.py
++++ b/salt/utils/environment.py
+@@ -50,7 +50,7 @@
+         physical_name = os.path.basename(fname).split(".")[0]
+         section = os.path.basename(os.path.dirname(fname))
+         m_names = [env.get("__virtualname__")]
+-        if physical_name not in m_names:
++        if physical_name in m_names:
+             m_names.append(physical_name)
+         for m_name in m_names:
+             if not m_name:

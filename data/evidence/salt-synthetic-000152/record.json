@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000152",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/serializers/keyvalue.py",
+    "symbol": "deserialize",
+    "source_symbol": "salt/serializers/keyvalue.py::deserialize",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261274,
+    "template_family": "salt.serializers.keyvalue::deserialize",
+    "candidate_id": "C152",
+    "mutation_type": "wrong_condition",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "keyvalue deserialize(quoting=False) keeps the quotes",
+    "description": "The module docs of `salt.serializers.keyvalue` say `quoting=False` dequotes values during deserialization. `deserialize('A=\"x y\"', quoting=False)` returns the value with its double quotes. Without the option, values are left as they are, as documented.",
+    "steps_to_reproduce": [
+      ">>> from salt.serializers.keyvalue import deserialize",
+      ">>> deserialize('A=\"x y\"', quoting=False)"
+    ],
+    "expected_behavior": "{'A': 'x y'}",
+    "actual_behavior": "{'A': '\"x y\"'}"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/serializers/keyvalue.py",
+        "content": "\n\ndef deserialize(stream_or_string, **options):\n    \"\"\"\n    Deserialize any string or stream like object into a Python data structure.\n\n    :param stream_or_string: stream or string to deserialize.\n    :param options: options given to the function\n    \"\"\"\n    try:\n        if not isinstance(stream_or_string, (bytes, str)):\n            stream_or_string = stream_or_string.read()\n\n        separator = options.get(\"separator\", \"=\")\n\n        obj = {}\n\n        if isinstance(stream_or_string, bytes):\n            stream_or_string = stream_or_string.decode(\"utf-8\")\n\n        for line in stream_or_string.splitlines():\n            key, val = line.split(separator, maxsplit=1)\n            if options.get(\"quoting\"):\n                val = dequote(val)\n            obj[key] = val\n    except Exception as error:  # pylint: disable=broad-except\n        raise DeserializationError(error)\n\n    return obj\n\n\n",
+        "excerpt": true,
+        "start_line": 56,
+        "end_line": 86,
+        "total_lines": 121,
+        "full_file_sha256": "a403d430ab2422fe282738e44c25de931b59212f8010c515f8071b0278f28163"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Dequote values when quoting is False",
+    "description": "Deserialization dequotes only for an explicit quoting=False.",
+    "diff": "--- a/salt/serializers/keyvalue.py\n+++ b/salt/serializers/keyvalue.py\n@@ -75,7 +75,7 @@\n \n         for line in stream_or_string.splitlines():\n             key, val = line.split(separator, maxsplit=1)\n-            if options.get(\"quoting\"):\n+            if options.get(\"quoting\") is False:\n                 val = dequote(val)\n             obj[key] = val\n     except Exception as error:  # pylint: disable=broad-except\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c152.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c152.py::test_regression_quoting_false_dequotes"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c152.py::test_preservation_default_keeps_quotes"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\{'A': '\"x y\"'\\} == \\{'A': 'x y'\\}$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c152.py::test_regression_quoting_false_dequotes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000152/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c152.py::test_preservation_default_keeps_quotes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000152/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c152.py::test_regression_quoting_false_dequotes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000152/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c152.py::test_preservation_default_keeps_quotes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000152/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c152.py::test_regression_quoting_false_dequotes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000152/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c152.py::test_preservation_default_keeps_quotes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000152/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000152/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000152/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000152/original_regression.log",
+      "data/evidence/salt-synthetic-000152/original_preservation.log",
+      "data/evidence/salt-synthetic-000152/buggy_regression.log",
+      "data/evidence/salt-synthetic-000152/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000152/patch_apply.log",
+      "data/evidence/salt-synthetic-000152/patched_regression.log",
+      "data/evidence/salt-synthetic-000152/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000152/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000152/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000152/test_synthetic_c152.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Same family as C151. Wrong condition on the quoting option."
+    }
+  }
+}

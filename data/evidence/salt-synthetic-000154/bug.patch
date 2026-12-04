@@ -1,0 +1,11 @@
+--- a/salt/serializers/keyvalue.py
++++ b/salt/serializers/keyvalue.py
+@@ -91,7 +91,7 @@
+     :param obj: the data structure to serialize
+     :param options: options given to the function
+     """
+-    if not isinstance(obj, (dict, list, tuple, set)):
++    if not isinstance(obj, (dict, list, set)):
+         raise SerializationError("Input validation failed. Iterable required.")
+ 
+     linend = options.get("line_ending", "\n")

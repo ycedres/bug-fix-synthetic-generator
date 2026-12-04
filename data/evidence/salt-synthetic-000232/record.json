@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000232",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/modules/netbox.py",
+    "symbol": "_strip_url_field",
+    "source_symbol": "salt/modules/netbox.py::_strip_url_field",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261354,
+    "template_family": "salt.modules.netbox::_strip_url_field",
+    "candidate_id": "C232",
+    "mutation_type": "missing_recursion",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "netbox results keep url fields in nested objects",
+    "description": "`salt.modules.netbox._strip_url_field()` removes the `url` fields from NetBox API objects so that comparisons are stable. The top-level `url` is removed, but nested objects such as `site` keep theirs, so `netbox.get_` results still differ between NetBox hosts.",
+    "steps_to_reproduce": [
+      ">>> from salt.modules.netbox import _strip_url_field",
+      ">>> _strip_url_field({'url': 'https://nb/api/dcim/devices/7/', 'name': 'sw1', 'site': {'url': 'https://nb/api/dcim/sites/1/', 'name': 'mad1'}})"
+    ],
+    "expected_behavior": "{'name': 'sw1', 'site': {'name': 'mad1'}}",
+    "actual_behavior": "{'name': 'sw1', 'site': {'url': 'https://nb/api/dcim/sites/1/', 'name': 'mad1'}}"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/modules/netbox.py",
+        "content": "\n\ndef _strip_url_field(input_dict):\n    if \"url\" in input_dict.keys():\n        del input_dict[\"url\"]\n    for k, v in input_dict.items():\n        pass\n    return input_dict\n\n\n",
+        "excerpt": true,
+        "start_line": 73,
+        "end_line": 82,
+        "total_lines": 1178,
+        "full_file_sha256": "335b56764283f433f9051d59582f58e9a051f8253a995ca9a618e4ea90cebe2b"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Strip url fields recursively",
+    "description": "Apply the same cleanup to nested objects.",
+    "diff": "--- a/salt/modules/netbox.py\n+++ b/salt/modules/netbox.py\n@@ -76,7 +76,8 @@\n     if \"url\" in input_dict.keys():\n         del input_dict[\"url\"]\n     for k, v in input_dict.items():\n-        pass\n+        if isinstance(v, dict):\n+            _strip_url_field(v)\n     return input_dict\n \n \n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c232.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c232.py::test_regression_nested_urls_removed"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c232.py::test_preservation_top_level_url"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\{'name': 'sw1', 'site': \\{'url': 'https://nb/api/dcim/sites/1/', 'name': 'mad1'\\}\\} == \\{'name': 'sw1', 'site': \\{'name': 'mad1'\\}\\}$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c232.py::test_regression_nested_urls_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000232/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c232.py::test_preservation_top_level_url"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000232/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c232.py::test_regression_nested_urls_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000232/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c232.py::test_preservation_top_level_url"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000232/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c232.py::test_regression_nested_urls_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000232/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c232.py::test_preservation_top_level_url"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000232/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000232/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000232/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000232/original_regression.log",
+      "data/evidence/salt-synthetic-000232/original_preservation.log",
+      "data/evidence/salt-synthetic-000232/buggy_regression.log",
+      "data/evidence/salt-synthetic-000232/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000232/patch_apply.log",
+      "data/evidence/salt-synthetic-000232/patched_regression.log",
+      "data/evidence/salt-synthetic-000232/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000232/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000232/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000232/test_synthetic_c232.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Module helper. Multi-line fix: recursion branch replaced by 'pass' (fix +2/-1)."
+    }
+  }
+}

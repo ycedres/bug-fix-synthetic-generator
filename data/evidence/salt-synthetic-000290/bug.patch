@@ -1,0 +1,10 @@
+--- a/salt/states/heat.py
++++ b/salt/states/heat.py
+@@ -91,7 +91,6 @@
+                 tpl = {}
+     if not (
+         "HeatTemplateFormatVersion" in tpl
+-        or "heat_template_version" in tpl
+         or "AWSTemplateFormatVersion" in tpl
+     ):
+         raise ValueError("Template format version not found.")

@@ -1,0 +1,7 @@
+$ git apply --check --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000264/fix.patch  (cwd=<workspace>)
+Checking patch salt/states/jenkins.py...
+[exit 0]
+$ git apply --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000264/fix.patch  (cwd=<workspace>)
+Checking patch salt/states/jenkins.py...
+Applied patch salt/states/jenkins.py cleanly.
+[exit 0]

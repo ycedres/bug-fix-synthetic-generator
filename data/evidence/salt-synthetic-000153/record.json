@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000153",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/serializers/keyvalue.py",
+    "symbol": "serialize",
+    "source_symbol": "salt/serializers/keyvalue.py::serialize",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261275,
+    "template_family": "salt.serializers.keyvalue::serialize",
+    "candidate_id": "C153",
+    "mutation_type": "wrong_operator",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "keyvalue serializer writes CRLF line endings on Linux",
+    "description": "The `salt.serializers.keyvalue` docs say `line_ending` defaults to `\\r\\n` on Windows and `\\n` on other systems. On Linux, `serialize({'A': '1', 'B': '2'})` joins the lines with `\\r\\n`, which breaks shell environment files. An explicitly given `line_ending` is used as expected.",
+    "steps_to_reproduce": [
+      ">>> from salt.serializers.keyvalue import serialize",
+      ">>> serialize({'A': '1', 'B': '2'})"
+    ],
+    "expected_behavior": "'A=1\\nB=2' on Linux",
+    "actual_behavior": "'A=1\\r\\nB=2'"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/serializers/keyvalue.py",
+        "content": "\n\ndef serialize(obj, **options):\n    \"\"\"\n    Serialize Python data to environment file.\n\n    :param obj: the data structure to serialize\n    :param options: options given to the function\n    \"\"\"\n    if not isinstance(obj, (dict, list, tuple, set)):\n        raise SerializationError(\"Input validation failed. Iterable required.\")\n\n    linend = options.get(\"line_ending\", \"\\n\")\n\n    if not options.get(\"line_ending\") or salt.utils.platform.is_windows():\n        linend = \"\\r\\n\"\n\n    separator = options.get(\"separator\", \"=\")\n\n    lines = []\n\n    try:\n        if isinstance(obj, dict):\n            for key, val in obj.items():\n                if options.get(\"quoting\"):\n                    val = quote(val)\n                lines.append(f\"{key}{separator}{val}\")\n        else:\n            for item in obj:\n                key, val = item\n                if options.get(\"quoting\"):\n                    val = quote(val)\n                lines.append(f\"{key}{separator}{val}\")\n    except Exception as error:  # pylint: disable=broad-except\n        raise SerializationError(error)\n\n    return linend.join(lines)\n",
+        "excerpt": true,
+        "start_line": 85,
+        "end_line": 121,
+        "total_lines": 121,
+        "full_file_sha256": "db268759d91c8d3cb17efcb0d8d329632f269b18772488936b8c27266314128c"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Use CRLF by default only on Windows",
+    "description": "The Windows default applies only when no line_ending was given.",
+    "diff": "--- a/salt/serializers/keyvalue.py\n+++ b/salt/serializers/keyvalue.py\n@@ -96,7 +96,7 @@\n \n     linend = options.get(\"line_ending\", \"\\n\")\n \n-    if not options.get(\"line_ending\") or salt.utils.platform.is_windows():\n+    if not options.get(\"line_ending\") and salt.utils.platform.is_windows():\n         linend = \"\\r\\n\"\n \n     separator = options.get(\"separator\", \"=\")\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c153.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c153.py::test_regression_default_line_ending_on_linux"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c153.py::test_preservation_explicit_line_ending"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 'A=1\\\\r\\\\nB=2' == 'A=1\\\\nB=2'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c153.py::test_regression_default_line_ending_on_linux"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.56,
+        "log": "data/evidence/salt-synthetic-000153/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c153.py::test_preservation_explicit_line_ending"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000153/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c153.py::test_regression_default_line_ending_on_linux"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000153/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c153.py::test_preservation_explicit_line_ending"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000153/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c153.py::test_regression_default_line_ending_on_linux"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000153/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c153.py::test_preservation_explicit_line_ending"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000153/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000153/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000153/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000153/original_regression.log",
+      "data/evidence/salt-synthetic-000153/original_preservation.log",
+      "data/evidence/salt-synthetic-000153/buggy_regression.log",
+      "data/evidence/salt-synthetic-000153/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000153/patch_apply.log",
+      "data/evidence/salt-synthetic-000153/patched_regression.log",
+      "data/evidence/salt-synthetic-000153/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000153/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000153/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000153/test_synthetic_c153.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Same family as C154. Replaced before review: the first version restored a line already present in the dict branch (export prompt leak). Now and/or on the Windows default; tests are Linux-specific (skip marker elsewhere; logs show they ran and passed/failed, not skipped)."
+    }
+  }
+}

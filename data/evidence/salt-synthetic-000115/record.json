@@ -1,0 +1,249 @@
+{
+  "id": "salt-synthetic-000115",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/mine.py",
+    "symbol": "parse_function_definition",
+    "source_symbol": "salt/utils/mine.py::parse_function_definition",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261237,
+    "template_family": "salt.utils.mine::parse_function_definition",
+    "candidate_id": "C115",
+    "mutation_type": "wrong_call",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "List-style mine_functions pass mine_function as a keyword argument",
+    "description": "For a list-style mine definition such as `['eth0', {'mine_function': 'network.ip_addrs'}, {'cidr': '10.0.0.0/8'}]`, `salt.utils.mine.parse_function_definition()` returns `mine_function` among the keyword arguments, so the called function receives an unexpected `mine_function=` argument. The function name, positional arguments and ACL are correct, and dict-style definitions work.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.mine import parse_function_definition",
+      ">>> parse_function_definition(['eth0', {'mine_function': 'network.ip_addrs'}, {'cidr': '10.0.0.0/8'}])[2]"
+    ],
+    "expected_behavior": "{'cidr': '10.0.0.0/8'}",
+    "actual_behavior": "{'mine_function': 'network.ip_addrs', 'cidr': '10.0.0.0/8'}"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/mine.py",
+        "content": "\n\ndef parse_function_definition(function_definition):\n    \"\"\"\n    Helper function to parse the mine_function definition as provided in config,\n    or pillar.\n\n    :param function_definition: The function definition to parse.\n    :type function_definition: list or dict\n\n    :rtype: tuple\n    :return: Tuple with function_name, function_args, function_kwargs, minion_acl (dict)\n    \"\"\"\n    function_name = None\n    function_args = []\n    function_kwargs = {}\n    minion_acl = {}\n    if isinstance(function_definition, dict):\n        # dictionary format for specifying mine function\n        function_name = function_definition.pop(\"mine_function\", None)\n        function_kwargs = function_definition\n    elif isinstance(function_definition, list):\n        for item in function_definition:\n            if isinstance(item, dict):\n                # if len(item) > 1: # Multiple kwargs in a single list item\n                function_kwargs.update(item)\n            else:\n                function_args.append(item)\n        function_name = function_kwargs.get(\"mine_function\", None)\n\n    minion_acl = salt.utils.data.filter_falsey(\n        {\n            \"allow_tgt\": function_kwargs.pop(\"allow_tgt\", None),\n            \"allow_tgt_type\": function_kwargs.pop(\"allow_tgt_type\", None),\n        }\n    )\n\n    return (function_name, function_args, function_kwargs, minion_acl)\n",
+        "excerpt": true,
+        "start_line": 72,
+        "end_line": 109,
+        "total_lines": 109,
+        "full_file_sha256": "735971d92f33d79a111231a5778077737df68997bf6981526973a5400fd1427c"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Remove mine_function from list-style kwargs",
+    "description": "Take the function name out of the keyword arguments for list definitions.",
+    "diff": "--- a/salt/utils/mine.py\n+++ b/salt/utils/mine.py\n@@ -97,7 +97,7 @@\n                 function_kwargs.update(item)\n             else:\n                 function_args.append(item)\n-        function_name = function_kwargs.get(\"mine_function\", None)\n+        function_name = function_kwargs.pop(\"mine_function\", None)\n \n     minion_acl = salt.utils.data.filter_falsey(\n         {\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c115.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c115.py::test_regression_list_form_kwargs_exclude_function_name"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c115.py::test_preservation_dict_form",
+      "tests/pytests/unit/utils/test_synthetic_c115.py::test_preservation_list_form_name_args_and_acl"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\{'mine_function': 'network\\.ip_addrs', 'cidr': '10\\.0\\.0\\.0/8'\\} == \\{'cidr': '10\\.0\\.0\\.0/8'\\}$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c115.py::test_regression_list_form_kwargs_exclude_function_name"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000115/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c115.py::test_preservation_dict_form",
+          "tests/pytests/unit/utils/test_synthetic_c115.py::test_preservation_list_form_name_args_and_acl"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000115/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c115.py::test_regression_list_form_kwargs_exclude_function_name"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000115/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c115.py::test_preservation_dict_form",
+          "tests/pytests/unit/utils/test_synthetic_c115.py::test_preservation_list_form_name_args_and_acl"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000115/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c115.py::test_regression_list_form_kwargs_exclude_function_name"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000115/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c115.py::test_preservation_dict_form",
+          "tests/pytests/unit/utils/test_synthetic_c115.py::test_preservation_list_form_name_args_and_acl"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000115/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000115/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000115/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000115/original_regression.log",
+      "data/evidence/salt-synthetic-000115/original_preservation.log",
+      "data/evidence/salt-synthetic-000115/buggy_regression.log",
+      "data/evidence/salt-synthetic-000115/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000115/patch_apply.log",
+      "data/evidence/salt-synthetic-000115/patched_regression.log",
+      "data/evidence/salt-synthetic-000115/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000115/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000115/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000115/test_synthetic_c115.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. pop vs get; the dict branch shows the pop pattern (soft hint)."
+    }
+  }
+}

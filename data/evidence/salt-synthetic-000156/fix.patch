@@ -1,0 +1,10 @@
+--- a/salt/serializers/configparser.py
++++ b/salt/serializers/configparser.py
+@@ -85,6 +85,6 @@
+ 
+         for key, value in keys.items():
+             key = cp.optionxform(str(key))
+-            if value is None:
++            if value is not None:
+                 value = str(value)
+             cp.set(section, key, value)

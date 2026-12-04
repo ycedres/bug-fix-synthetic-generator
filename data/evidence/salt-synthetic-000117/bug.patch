@@ -1,0 +1,9 @@
+--- a/salt/utils/value.py
++++ b/salt/utils/value.py
+@@ -11,5 +11,5 @@
+     """
+     sum_ = False
+     for value in variables:
+-        sum_ = sum_ ^ bool(value)
++        sum_ = sum_ or bool(value)
+     return sum_

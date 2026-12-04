@@ -1,0 +1,11 @@
+--- a/salt/modules/virtualenv_mod.py
++++ b/salt/modules/virtualenv_mod.py
+@@ -47,7 +47,7 @@
+     """
+     return bool(
+         re.fullmatch(
+-            r"(python|pypy)[0-9]*(\.exe)?",
++            r"(python|pypy)[0-9.]*(\.exe)?",
+             os.path.basename(venv_bin),
+             flags=re.IGNORECASE,
+         )

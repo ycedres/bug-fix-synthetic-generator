@@ -1384,7 +1384,7 @@ def test_preservation_no_attributes():
         "family": "salt.utils.xmlutil::to_dict",
         "source_file": "salt/utils/xmlutil.py",
         "symbol": "to_dict",
-        "context_symbols": ["to_dict"],
+        "context_symbols": ["_to_dict", "_to_full_dict", "to_dict"],
         "mutation_type": "wrong_return",
         "find": "        return _to_full_dict(xmltree)\n",
         "replace": "        return _to_dict(xmltree)\n",
@@ -4333,7 +4333,7 @@ def test_preservation_nested_and_lists():
         "family": "salt.utils.xmlutil::to_dict",
         "source_file": "salt/utils/xmlutil.py",
         "symbol": "to_dict",
-        "context_symbols": ["to_dict"],
+        "context_symbols": ["_to_dict", "_to_full_dict", "to_dict"],
         "mutation_type": "wrong_return",
         "find": "        return _to_dict(xmltree)\n",
         "replace": "        return _to_full_dict(xmltree)\n",
@@ -4478,7 +4478,7 @@ def test_preservation_spaces_and_explicit_sep():
         "family": "salt.utils.state::queue_base_dir",
         "source_file": "salt/utils/state.py",
         "symbol": "queue_base_dir",
-        "context_symbols": ["queue_base_dir"],
+        "context_symbols": ["_sanitize_master_id", "queue_base_dir"],
         "mutation_type": "missing_normalization",
         "find": '        opts["cachedir"], "queues", _sanitize_master_id(opts.get("master"))\n',
         "replace": '        opts["cachedir"], "queues", opts.get("master")\n',
@@ -4801,7 +4801,7 @@ def test_preservation_list_averages():
         "family": "salt.utils.network::is_ip",
         "source_file": "salt/utils/network.py",
         "symbol": "is_ip",
-        "context_symbols": ["is_ip"],
+        "context_symbols": ["is_ip", "is_ipv4", "is_ipv6"],
         "mutation_type": "missing_condition",
         "find": "    return is_ipv4(ip_addr) or is_ipv6(ip_addr)\n",
         "replace": "    return is_ipv4(ip_addr)\n",
@@ -5027,3 +5027,9 @@ def test_preservation_unsupported_type_raises():
         },
     },
 ]
+
+# Candidates C101 onwards live in generator/candidate_batches/, one module per
+# batch, appended in order so record ids stay stable.
+from generator.candidate_batches import load_batches as _load_batches  # noqa: E402
+
+CANDIDATES += _load_batches()

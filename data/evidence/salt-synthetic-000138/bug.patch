@@ -1,0 +1,11 @@
+--- a/salt/utils/configcomparer.py
++++ b/salt/utils/configcomparer.py
+@@ -93,7 +93,7 @@
+                         "new": None,
+                         "old": old_item,
+                     }
+-                del update_config[len(config) :]
++                del update_config[len(config) + 1 :]
+             return update_config
+ 
+     else:

@@ -1,0 +1,11 @@
+--- a/salt/output/newline_values_only.py
++++ b/salt/output/newline_values_only.py
+@@ -88,7 +88,7 @@
+     values = []
+     for _, minion_values in data.items():
+         if isinstance(minion_values, list):
+-            values.append(minion_values)
++            values.extend(minion_values)
+         else:
+             values.append(minion_values)
+     return values

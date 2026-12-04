@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000245",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/locales.py",
+    "symbol": "split_locale",
+    "source_symbol": "salt/utils/locales.py::split_locale",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261367,
+    "template_family": "salt.utils.locales::split_locale",
+    "candidate_id": "C245",
+    "mutation_type": "wrong_constant",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "split_locale() returns '8' as the codeset of de_DE.UTF-8",
+    "description": "`salt.utils.locales.split_locale('de_DE.UTF-8')` returns codeset `'8'` and territory `'DE.UTF'`. The codeset is the part after the dot. Locales without a codeset are split correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.locales import split_locale",
+      ">>> split_locale('de_DE.UTF-8')['codeset']"
+    ],
+    "expected_behavior": "'UTF-8'",
+    "actual_behavior": "'8'"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/locales.py",
+        "content": "\n\ndef split_locale(loc):\n    \"\"\"\n    Split a locale specifier.  The general format is\n\n    language[_territory][.codeset][@modifier] [charmap]\n\n    For example:\n\n    ca_ES.UTF-8@valencia UTF-8\n    \"\"\"\n\n    def split(st, char):\n        \"\"\"\n        Split a string `st` once by `char`; always return a two-element list\n        even if the second element is empty.\n        \"\"\"\n        split_st = st.split(char, 1)\n        if len(split_st) == 1:\n            split_st.append(\"\")\n        return split_st\n\n    comps = {}\n    work_st, comps[\"charmap\"] = split(loc, \" \")\n    work_st, comps[\"modifier\"] = split(work_st, \"@\")\n    work_st, comps[\"codeset\"] = split(work_st, \"-\")\n    comps[\"language\"], comps[\"territory\"] = split(work_st, \"_\")\n    return comps\n\n\n",
+        "excerpt": true,
+        "start_line": 29,
+        "end_line": 59,
+        "total_lines": 84,
+        "full_file_sha256": "60d67b00f64267f696119b9358f66ec2209e98e8c6a626c2b0b5184cce9c40a5"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Split the codeset off at the dot",
+    "description": "Follow language[_territory][.codeset][@modifier].",
+    "diff": "--- a/salt/utils/locales.py\n+++ b/salt/utils/locales.py\n@@ -52,7 +52,7 @@\n     comps = {}\n     work_st, comps[\"charmap\"] = split(loc, \" \")\n     work_st, comps[\"modifier\"] = split(work_st, \"@\")\n-    work_st, comps[\"codeset\"] = split(work_st, \"-\")\n+    work_st, comps[\"codeset\"] = split(work_st, \".\")\n     comps[\"language\"], comps[\"territory\"] = split(work_st, \"_\")\n     return comps\n \n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c245.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c245.py::test_regression_codeset"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c245.py::test_preservation_no_codeset"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert '8' == 'UTF-8'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c245.py::test_regression_codeset"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000245/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c245.py::test_preservation_no_codeset"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000245/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c245.py::test_regression_codeset"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000245/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c245.py::test_preservation_no_codeset"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000245/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c245.py::test_regression_codeset"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000245/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c245.py::test_preservation_no_codeset"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000245/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000245/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000245/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000245/original_regression.log",
+      "data/evidence/salt-synthetic-000245/original_preservation.log",
+      "data/evidence/salt-synthetic-000245/buggy_regression.log",
+      "data/evidence/salt-synthetic-000245/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000245/patch_apply.log",
+      "data/evidence/salt-synthetic-000245/patched_regression.log",
+      "data/evidence/salt-synthetic-000245/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000245/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000245/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000245/test_synthetic_c245.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Second mutation of split_locale (family of C106, validation split). Wrong separator; docstring states the format."
+    }
+  }
+}

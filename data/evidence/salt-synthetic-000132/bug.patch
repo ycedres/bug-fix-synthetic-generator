@@ -1,0 +1,11 @@
+--- a/salt/utils/kickstart.py
++++ b/salt/utils/kickstart.py
+@@ -203,7 +203,7 @@
+     parser.add_argument("--init_label", dest="init_label", action="store_true")
+     parser.add_argument("--linux", dest="linux", action="store_true")
+     parser.add_argument("--none", dest="none", action="store_true")
+-    parser.add_argument("--initlabel", dest="init_label", action="store_true")
++    parser.add_argument("--initlabel", dest="initlabel", action="store_true")
+     parser.add_argument("--list", dest="list", action="store")
+ 
+     args = clean_args(vars(parser.parse_args(rules)))

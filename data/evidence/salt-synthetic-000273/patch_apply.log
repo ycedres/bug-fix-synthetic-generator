@@ -1,0 +1,7 @@
+$ git apply --check --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000273/fix.patch  (cwd=<workspace>)
+Checking patch salt/returners/elasticsearch_return.py...
+[exit 0]
+$ git apply --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000273/fix.patch  (cwd=<workspace>)
+Checking patch salt/returners/elasticsearch_return.py...
+Applied patch salt/returners/elasticsearch_return.py cleanly.
+[exit 0]

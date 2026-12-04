@@ -1,0 +1,247 @@
+{
+  "id": "salt-synthetic-000139",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/configcomparer.py",
+    "symbol": "compare_and_update_config",
+    "source_symbol": "salt/utils/configcomparer.py::compare_and_update_config",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261261,
+    "template_family": "salt.utils.configcomparer::compare_and_update_config",
+    "candidate_id": "C139",
+    "mutation_type": "wrong_format",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "Nested config changes are reported under run-together key paths",
+    "description": "`salt.utils.configcomparer.compare_and_update_config()` records changes in a dict keyed by the dotted path of the setting. When `b` inside `a` differs, the key is `ab` instead of `a.b`, which is ambiguous and does not match the config layout. Top-level keys and list index paths are reported correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.configcomparer import compare_and_update_config",
+      ">>> changes = {}",
+      ">>> compare_and_update_config({'a': {'b': 1}}, {'a': {'b': 2}}, changes)",
+      ">>> changes"
+    ],
+    "expected_behavior": "{'a.b': {'new': 1, 'old': 2}}",
+    "actual_behavior": "{'ab': {'new': 1, 'old': 2}}"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/configcomparer.py",
+        "content": "\n\ndef compare_and_update_config(config, update_config, changes, namespace=\"\"):\n    \"\"\"\n    Recursively compare two configs, writing any needed changes to the\n    update_config and capturing changes in the changes dict.\n    \"\"\"\n    if isinstance(config, dict):\n        if not update_config:\n            if config:\n                # the updated config is more valid--report that we are using it\n                changes[namespace] = {\n                    \"new\": config,\n                    \"old\": update_config,\n                }\n            return config\n        elif not isinstance(update_config, dict):\n            # new config is a dict, other isn't--new one wins\n            changes[namespace] = {\n                \"new\": config,\n                \"old\": update_config,\n            }\n            return config\n        else:\n            # compare each key in the base config with the values in the\n            # update_config, overwriting the values that are different but\n            # keeping any that are not defined in config\n            for key, value in config.items():\n                _namespace = key\n                if namespace:\n                    _namespace = f\"{namespace}{_namespace}\"\n                update_config[key] = compare_and_update_config(\n                    value,\n                    update_config.get(key, None),\n                    changes,\n                    namespace=_namespace,\n                )\n            return update_config\n\n    elif isinstance(config, list):\n        if not update_config:\n            if config:\n                # the updated config is more valid--report that we are using it\n                changes[namespace] = {\n                    \"new\": config,\n                    \"old\": update_config,\n                }\n            return config\n        elif not isinstance(update_config, list):\n            # new config is a list, other isn't--new one wins\n            changes[namespace] = {\n                \"new\": config,\n                \"old\": update_config,\n            }\n            return config\n        else:\n            # iterate through config list, ensuring that each index in the\n            # update_config list is the same\n            for idx, item in enumerate(config):\n                _namespace = f\"[{idx}]\"\n                if namespace:\n                    _namespace = f\"{namespace}{_namespace}\"\n                _update = None\n                if len(update_config) > idx:\n                    _update = update_config[idx]\n                if _update:\n                    update_config[idx] = compare_and_update_config(\n                        config[idx],\n                        _update,\n                        changes,\n                        namespace=_namespace,\n                    )\n                else:\n                    changes[_namespace] = {\n                        \"new\": config[idx],\n                        \"old\": _update,\n                    }\n                    update_config.append(config[idx])\n\n            if len(update_config) > len(config):\n                # trim any items in update_config that are not in config\n                for idx, old_item in enumerate(update_config):\n                    if idx < len(config):\n                        continue\n                    _namespace = f\"[{idx}]\"\n                    if namespace:\n                        _namespace = f\"{namespace}{_namespace}\"\n                    changes[_namespace] = {\n                        \"new\": None,\n                        \"old\": old_item,\n                    }\n                del update_config[len(config) :]\n            return update_config\n\n    else:\n        if config != update_config:\n            changes[namespace] = {\n                \"new\": config,\n                \"old\": update_config,\n            }\n        return config\n",
+        "excerpt": true,
+        "start_line": 5,
+        "end_line": 105,
+        "total_lines": 105,
+        "full_file_sha256": "7e4837417bd40c4152ea9ed0e473c4938120e641926616f1eacefe6a79dea43d"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Separate nested dict keys with a dot in change paths",
+    "description": "Restore the dotted namespace for nested dict keys.",
+    "diff": "--- a/salt/utils/configcomparer.py\n+++ b/salt/utils/configcomparer.py\n@@ -32,7 +32,7 @@\n             for key, value in config.items():\n                 _namespace = key\n                 if namespace:\n-                    _namespace = f\"{namespace}{_namespace}\"\n+                    _namespace = f\"{namespace}.{_namespace}\"\n                 update_config[key] = compare_and_update_config(\n                     value,\n                     update_config.get(key, None),\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c139.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c139.py::test_regression_nested_key_path"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c139.py::test_preservation_top_level_and_list_paths"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\{'ab': \\{'new': 1, 'old': 2\\}\\} == \\{'a\\.b': \\{'new': 1, 'old': 2\\}\\}$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c139.py::test_regression_nested_key_path"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.55,
+        "log": "data/evidence/salt-synthetic-000139/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c139.py::test_preservation_top_level_and_list_paths"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000139/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c139.py::test_regression_nested_key_path"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000139/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c139.py::test_preservation_top_level_and_list_paths"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000139/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c139.py::test_regression_nested_key_path"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000139/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c139.py::test_preservation_top_level_and_list_paths"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000139/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000139/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000139/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000139/original_regression.log",
+      "data/evidence/salt-synthetic-000139/original_preservation.log",
+      "data/evidence/salt-synthetic-000139/buggy_regression.log",
+      "data/evidence/salt-synthetic-000139/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000139/patch_apply.log",
+      "data/evidence/salt-synthetic-000139/patched_regression.log",
+      "data/evidence/salt-synthetic-000139/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000139/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000139/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000139/test_synthetic_c139.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Same family as C138. Issue reworded after preview to avoid 'change to'."
+    }
+  }
+}

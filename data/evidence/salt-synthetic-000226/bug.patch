@@ -1,0 +1,11 @@
+--- a/salt/returners/sentry_return.py
++++ b/salt/returners/sentry_return.py
+@@ -91,7 +91,7 @@
+                 if not state_result["result"]:
+                     failed_states[state_id] = state_result
+ 
+-            if failed_states:
++            if not failed_states:
+                 result["failed_states"] = failed_states
+                 return False
+             return True

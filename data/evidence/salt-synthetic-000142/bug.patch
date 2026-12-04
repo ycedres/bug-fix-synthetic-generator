@@ -1,0 +1,11 @@
+--- a/salt/utils/oset.py
++++ b/salt/utils/oset.py
+@@ -119,7 +119,7 @@
+         had.
+         """
+         if key not in self.map:
+-            self.map[key] = len(self.items)
++            self.map[key] = len(self.items) - 1
+             self.items.append(key)
+         return self.map[key]
+ 

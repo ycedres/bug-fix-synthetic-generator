@@ -1,0 +1,11 @@
+--- a/salt/modules/nagios.py
++++ b/salt/modules/nagios.py
+@@ -74,7 +74,7 @@
+ 
+ def _format_dict_key(args, plugin):
+     key_name = plugin
+-    args_key = args.replace(" ", "")
++    args_key = args
+     if args != "":
+         args_key = "_" + args_key
+         key_name = plugin + args_key

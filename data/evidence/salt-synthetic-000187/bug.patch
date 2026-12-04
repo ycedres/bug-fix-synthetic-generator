@@ -1,0 +1,11 @@
+--- a/salt/modules/highstate_doc.py
++++ b/salt/modules/highstate_doc.py
+@@ -606,7 +606,7 @@
+     symbals = "~`!@#$%^&*()+={}[]:;\"<>,.?/|'\\"
+     for s in symbals:
+         link = link.replace(s, "")
+-    link = link.replace(" ", "-")
++    link = link.replace(" ", "_")
+     return link
+ 
+ 

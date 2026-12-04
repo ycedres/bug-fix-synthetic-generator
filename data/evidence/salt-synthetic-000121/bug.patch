@@ -1,0 +1,11 @@
+--- a/salt/utils/dns.py
++++ b/salt/utils/dns.py
+@@ -120,7 +120,7 @@
+ def _to_port(port):
+     try:
+         port = int(port)
+-        assert 1 <= port <= 65535
++        assert 0 <= port <= 65535
+         return port
+     except (ValueError, AssertionError):
+         raise ValueError(f"Invalid port {port}")

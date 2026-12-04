@@ -1,0 +1,7 @@
+$ git apply --check --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000269/fix.patch  (cwd=<workspace>)
+Checking patch salt/states/pagerduty_escalation_policy.py...
+[exit 0]
+$ git apply --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000269/fix.patch  (cwd=<workspace>)
+Checking patch salt/states/pagerduty_escalation_policy.py...
+Applied patch salt/states/pagerduty_escalation_policy.py cleanly.
+[exit 0]

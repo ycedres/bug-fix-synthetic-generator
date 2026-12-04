@@ -1,0 +1,42 @@
+nox > Running session test-3(coverage=False)
+nox > uv binary not found.
+nox > Reusing existing virtual environment at .nox/test-3-coverage-false.
+nox > Session test-3(coverage=False) was successful.
+nox > Running session test-parametrized-3(crypto=None, transport='zeromq', coverage=False)
+nox > Reusing existing virtual environment at .nox/test-parametrized-3-crypto-none-transport-zeromq-coverage-false.
+nox > Skipping Python Requirements because SKIP_REQUIREMENTS_INSTALL was found in the environ
+nox > python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261203213431.948308.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c281.py::test_regression_test_defaults_win
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.0.2, pluggy-1.6.0 -- $SALT_REF/.nox/test-parametrized-3-crypto-none-transport-zeromq-coverage-false/bin/python
+cachedir: .pytest_cache
+max open files: soft=524288; hard=524288
+salt-transport: zeromq
+rootdir: $SALT_REF
+configfile: pytest.ini
+plugins: pyfakefs-6.0.0, flaky-3.8.1, anyio-4.12.1, timeout-2.4.0, skip-markers-1.5.2, pytest_httpserver-1.1.3, helpers-namespace-2021.12.29, custom-exit-code-0.3.0, system-statistics-1.0.2, shell-utilities-1.9.7, salt-factories-1.0.5
+collecting ... collected 1 item
+
+tests/pytests/unit/utils/test_synthetic_c281.py::test_regression_test_defaults_win FAILED
+
+=================================== FAILURES ===================================
+______________________ test_regression_test_defaults_win _______________________
+
+    def test_regression_test_defaults_win():
+        probes = {"dns": {"defaults": {"probe_count": 10},
+                          "t1": {"defaults": {"probe_count": 15}, "target": "192.0.2.53"}}}
+        ret = _expand_probes(probes, {"probe_count": 5})
+>       assert ret["dns"]["t1"]["probe_count"] == 15
+E       assert 10 == 15
+
+probes     = {'dns': {'t1': {'target': '192.0.2.53'}}}
+ret        = {'dns': {'t1': {'probe_count': 10, 'target': '192.0.2.53'}}}
+
+tests/pytests/unit/utils/test_synthetic_c281.py:10: AssertionError
+=========================== short test summary info ============================
+FAILED tests/pytests/unit/utils/test_synthetic_c281.py::test_regression_test_defaults_win - assert 10 == 15
+============================== 1 failed in 1.06s ===============================
+nox > Command python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261203213431.948308.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c281.py::test_regression_test_defaults_win failed with exit code 1
+nox > Session test-parametrized-3(crypto=None, transport='zeromq', coverage=False) failed.
+nox > Ran 2 sessions in 2 seconds:
+nox > * test-3(coverage=False): success
+nox > * test-parametrized-3(crypto=None, transport='zeromq', coverage=False): failed, took 2 seconds

@@ -1,0 +1,10 @@
+--- a/salt/states/pkgbuild.py
++++ b/salt/states/pkgbuild.py
+@@ -61,7 +61,6 @@
+             log.debug("pkgbuild.built: dest_dir '%s' does not exist", dest_dir)
+         elif exc.errno == errno.EACCES:
+             log.error("pkgbuilt.built: cannot access dest_dir '%s'", dest_dir)
+-        present = set()
+     return sorted(set(results).difference(present))
+ 
+ 

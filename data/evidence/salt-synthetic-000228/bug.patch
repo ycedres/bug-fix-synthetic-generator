@@ -1,0 +1,11 @@
+--- a/salt/beacons/avahi_announce.py
++++ b/salt/beacons/avahi_announce.py
+@@ -97,7 +97,7 @@
+     # Add 1 for '=' separator between key and value
+     if len(key) + len(value) + 1 > 255:
+         # 255 - 3 ('...') - 1 ('=') = 251
+-        return value[: 251 - len(key)] + "..."
++        return value[: 252 - len(key)] + "..."
+     return value
+ 
+ 

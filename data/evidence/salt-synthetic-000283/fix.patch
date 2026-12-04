@@ -1,0 +1,10 @@
+--- a/salt/states/grafana4_dashboard.py
++++ b/salt/states/grafana4_dashboard.py
+@@ -523,6 +523,6 @@
+     """Strip falsey entries."""
+     ret = {}
+     for k, v in d.items():
+-        if v is not None:
++        if v:
+             ret[k] = v
+     return ret

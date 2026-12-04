@@ -1,0 +1,11 @@
+--- a/salt/states/glassfish.py
++++ b/salt/states/glassfish.py
+@@ -69,7 +69,7 @@
+         oldval = str(value).lower()
+         if key in new_conf:
+             newval = str(new_conf[key]).lower()
+-        if oldval == "null":
++        if oldval == "null" or oldval == "none":
+             oldval = ""
+         if key in new_conf and newval != oldval:
+             changed[key] = {"old": oldval, "new": newval}

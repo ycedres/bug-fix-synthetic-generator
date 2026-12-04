@@ -1,0 +1,11 @@
+--- a/salt/modules/virt.py
++++ b/salt/modules/virt.py
+@@ -3274,7 +3274,7 @@
+     return "{}:{}:{}.{}".format(
+         node.get("domain").replace("0x", ""),
+         node.get("bus").replace("0x", ""),
+-        node.get("slot").replace("0x", ""),
++        node.get("slot"),
+         node.get("function").replace("0x", ""),
+     )
+ 

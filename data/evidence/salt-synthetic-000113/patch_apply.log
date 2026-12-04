@@ -1,0 +1,7 @@
+$ git apply --check --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000113/fix.patch  (cwd=<workspace>)
+Checking patch salt/utils/doc.py...
+[exit 0]
+$ git apply --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000113/fix.patch  (cwd=<workspace>)
+Checking patch salt/utils/doc.py...
+Applied patch salt/utils/doc.py cleanly.
+[exit 0]

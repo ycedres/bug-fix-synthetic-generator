@@ -1,0 +1,11 @@
+--- a/salt/returners/elasticsearch_return.py
++++ b/salt/returners/elasticsearch_return.py
+@@ -192,7 +192,7 @@
+         for k, sub_data in data.items():
+             if "." in k:
+                 new_data["_orig_key"] = k
+-                k = k.replace(".", "_")
++                k = k.replace(".", "")
+             new_data[k] = _convert_keys(sub_data)
+     elif isinstance(data, list):
+         new_data = []

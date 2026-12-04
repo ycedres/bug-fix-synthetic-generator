@@ -1,0 +1,11 @@
+--- a/salt/utils/job.py
++++ b/salt/utils/job.py
+@@ -188,7 +188,7 @@
+     if isinstance(ret, dict) and ret.get("retcode", 0) != 0:
+         return ret["retcode"]
+     # if its a boolean, False means 1
+-    elif isinstance(ret, bool) and not ret:
++    elif isinstance(ret, bool) and ret:
+         return 1
+     return retcode
+ 

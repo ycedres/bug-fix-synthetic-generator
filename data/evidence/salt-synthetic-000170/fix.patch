@@ -1,0 +1,11 @@
+--- a/salt/utils/kickstart.py
++++ b/salt/utils/kickstart.py
+@@ -267,7 +267,7 @@
+     parser = argparse.ArgumentParser()
+     rules = shlex.split(rule)
+     rules.pop(0)
+-    parser.add_argument("--enable", dest="enable", action="store_true")
++    parser.add_argument("--enable", "--enabled", dest="enable", action="store_true")
+     parser.add_argument("--disable", "--disabled", dest="disable", action="store_true")
+     parser.add_argument("--port", dest="port", action="store")
+     parser.add_argument("--service", dest="service", action="store")

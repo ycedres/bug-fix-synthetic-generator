@@ -1,0 +1,11 @@
+--- a/salt/states/test.py
++++ b/salt/states/test.py
+@@ -374,7 +374,7 @@
+     A str will be turned into a list with the
+     str as its only element.
+     """
+-    if isinstance(listing, bytes):
++    if isinstance(listing, str):
+         return [salt.utils.stringutils.to_unicode(listing)]
+     elif not isinstance(listing, list):
+         raise TypeError

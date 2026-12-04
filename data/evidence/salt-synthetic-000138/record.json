@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000138",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/configcomparer.py",
+    "symbol": "compare_and_update_config",
+    "source_symbol": "salt/utils/configcomparer.py::compare_and_update_config",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261260,
+    "template_family": "salt.utils.configcomparer::compare_and_update_config",
+    "candidate_id": "C138",
+    "mutation_type": "off_by_one",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "compare_and_update_config() leaves one stale list item",
+    "description": "When the new config list is shorter than the existing one, `salt.utils.configcomparer.compare_and_update_config()` reports the extra items as removed in `changes`, but one of them is still in the returned list: `(['a'], ['a', 'b', 'c'])` returns `['a', 'b']`. Growing lists and scalar values are updated correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.configcomparer import compare_and_update_config",
+      ">>> compare_and_update_config(['a'], ['a', 'b', 'c'], {})"
+    ],
+    "expected_behavior": "['a']",
+    "actual_behavior": "['a', 'b']"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/configcomparer.py",
+        "content": "\n\ndef compare_and_update_config(config, update_config, changes, namespace=\"\"):\n    \"\"\"\n    Recursively compare two configs, writing any needed changes to the\n    update_config and capturing changes in the changes dict.\n    \"\"\"\n    if isinstance(config, dict):\n        if not update_config:\n            if config:\n                # the updated config is more valid--report that we are using it\n                changes[namespace] = {\n                    \"new\": config,\n                    \"old\": update_config,\n                }\n            return config\n        elif not isinstance(update_config, dict):\n            # new config is a dict, other isn't--new one wins\n            changes[namespace] = {\n                \"new\": config,\n                \"old\": update_config,\n            }\n            return config\n        else:\n            # compare each key in the base config with the values in the\n            # update_config, overwriting the values that are different but\n            # keeping any that are not defined in config\n            for key, value in config.items():\n                _namespace = key\n                if namespace:\n                    _namespace = f\"{namespace}.{_namespace}\"\n                update_config[key] = compare_and_update_config(\n                    value,\n                    update_config.get(key, None),\n                    changes,\n                    namespace=_namespace,\n                )\n            return update_config\n\n    elif isinstance(config, list):\n        if not update_config:\n            if config:\n                # the updated config is more valid--report that we are using it\n                changes[namespace] = {\n                    \"new\": config,\n                    \"old\": update_config,\n                }\n            return config\n        elif not isinstance(update_config, list):\n            # new config is a list, other isn't--new one wins\n            changes[namespace] = {\n                \"new\": config,\n                \"old\": update_config,\n            }\n            return config\n        else:\n            # iterate through config list, ensuring that each index in the\n            # update_config list is the same\n            for idx, item in enumerate(config):\n                _namespace = f\"[{idx}]\"\n                if namespace:\n                    _namespace = f\"{namespace}{_namespace}\"\n                _update = None\n                if len(update_config) > idx:\n                    _update = update_config[idx]\n                if _update:\n                    update_config[idx] = compare_and_update_config(\n                        config[idx],\n                        _update,\n                        changes,\n                        namespace=_namespace,\n                    )\n                else:\n                    changes[_namespace] = {\n                        \"new\": config[idx],\n                        \"old\": _update,\n                    }\n                    update_config.append(config[idx])\n\n            if len(update_config) > len(config):\n                # trim any items in update_config that are not in config\n                for idx, old_item in enumerate(update_config):\n                    if idx < len(config):\n                        continue\n                    _namespace = f\"[{idx}]\"\n                    if namespace:\n                        _namespace = f\"{namespace}{_namespace}\"\n                    changes[_namespace] = {\n                        \"new\": None,\n                        \"old\": old_item,\n                    }\n                del update_config[len(config) + 1 :]\n            return update_config\n\n    else:\n        if config != update_config:\n            changes[namespace] = {\n                \"new\": config,\n                \"old\": update_config,\n            }\n        return config\n",
+        "excerpt": true,
+        "start_line": 5,
+        "end_line": 105,
+        "total_lines": 105,
+        "full_file_sha256": "d2a36b82d9fe9f3985387cabf59f26f20db30442bce7fa7c16950a618fc79afd"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Trim the updated list to the config length",
+    "description": "Remove every item past the end of the new list.",
+    "diff": "--- a/salt/utils/configcomparer.py\n+++ b/salt/utils/configcomparer.py\n@@ -93,7 +93,7 @@\n                         \"new\": None,\n                         \"old\": old_item,\n                     }\n-                del update_config[len(config) + 1 :]\n+                del update_config[len(config) :]\n             return update_config\n \n     else:\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c138.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c138.py::test_regression_extra_list_items_trimmed"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c138.py::test_preservation_growing_lists_and_scalars"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\['a', 'b'\\] == \\['a'\\]$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c138.py::test_regression_extra_list_items_trimmed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.55,
+        "log": "data/evidence/salt-synthetic-000138/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c138.py::test_preservation_growing_lists_and_scalars"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000138/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c138.py::test_regression_extra_list_items_trimmed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000138/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c138.py::test_preservation_growing_lists_and_scalars"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000138/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c138.py::test_regression_extra_list_items_trimmed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000138/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c138.py::test_preservation_growing_lists_and_scalars"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000138/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000138/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000138/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000138/original_regression.log",
+      "data/evidence/salt-synthetic-000138/original_preservation.log",
+      "data/evidence/salt-synthetic-000138/buggy_regression.log",
+      "data/evidence/salt-synthetic-000138/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000138/patch_apply.log",
+      "data/evidence/salt-synthetic-000138/patched_regression.log",
+      "data/evidence/salt-synthetic-000138/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000138/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000138/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000138/test_synthetic_c138.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Same family as C139 (same function, same split). Long excerpt (about 4.5k chars)."
+    }
+  }
+}

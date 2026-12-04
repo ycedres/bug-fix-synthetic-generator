@@ -1,0 +1,11 @@
+--- a/salt/modules/deb_postgres.py
++++ b/salt/modules/deb_postgres.py
+@@ -158,7 +158,7 @@
+     for line in output.splitlines():
+         version, name, port, status, user, datadir, log = line.split()
+         cluster_dict[f"{version}/{name}"] = {
+-            "port": int(port),
++            "port": port,
+             "status": status,
+             "user": user,
+             "datadir": datadir,

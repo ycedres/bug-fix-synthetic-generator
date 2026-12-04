@@ -1,0 +1,11 @@
+--- a/salt/returners/highstate_return.py
++++ b/salt/returners/highstate_return.py
+@@ -270,7 +270,7 @@
+     Convert a dictionary to a list of dictionaries to facilitate ordering
+     """
+     if isinstance(data, dict):
+-        sorted_data = sorted(data.items(), key=lambda s: s[1])
++        sorted_data = sorted(data.items(), key=lambda s: s[0])
+         result = []
+         for name, value in sorted_data:
+             if isinstance(value, dict):

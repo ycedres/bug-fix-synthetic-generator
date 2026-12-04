@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000226",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/returners/sentry_return.py",
+    "symbol": "_ret_is_not_error",
+    "source_symbol": "salt/returners/sentry_return.py::_ret_is_not_error",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261348,
+    "template_family": "salt.returners.sentry_return::_ret_is_not_error",
+    "candidate_id": "C226",
+    "mutation_type": "inverted_condition",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "Sentry returner reports successful state runs as errors",
+    "description": "`salt.returners.sentry_return._ret_is_not_error()` decides whether a return is sent to Sentry as an error. A state run in which no state failed is classified as an error, and a run with failed states is classified as fine. Non-state returns are classified by their `success` flag correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.returners.sentry_return import _ret_is_not_error",
+      ">>> _ret_is_not_error({'return': {'pkg_|-vim_|-vim_|-installed': {'result': True}}})"
+    ],
+    "expected_behavior": "True",
+    "actual_behavior": "False"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/returners/sentry_return.py",
+        "content": "\n\ndef _ret_is_not_error(result):\n    if result.get(\"return\") and isinstance(result[\"return\"], dict):\n        result_dict = result[\"return\"]\n        is_staterun = all(\"-\" in key for key in result_dict.keys())\n        if is_staterun:\n            failed_states = {}\n            for state_id, state_result in result_dict.items():\n                if not state_result[\"result\"]:\n                    failed_states[state_id] = state_result\n\n            if not failed_states:\n                result[\"failed_states\"] = failed_states\n                return False\n            return True\n\n    if result.get(\"success\"):\n        return True\n\n    return False\n\n\n",
+        "excerpt": true,
+        "start_line": 82,
+        "end_line": 104,
+        "total_lines": 181,
+        "full_file_sha256": "ba7c9903013175cacef379280c00960dc645f6861c23a1d5e6dc030b37e6d9a3"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Flag state runs as errors only when states failed",
+    "description": "Fix the failed-states check.",
+    "diff": "--- a/salt/returners/sentry_return.py\n+++ b/salt/returners/sentry_return.py\n@@ -91,7 +91,7 @@\n                 if not state_result[\"result\"]:\n                     failed_states[state_id] = state_result\n \n-            if not failed_states:\n+            if failed_states:\n                 result[\"failed_states\"] = failed_states\n                 return False\n             return True\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c226.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c226.py::test_regression_successful_state_run"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c226.py::test_preservation_non_state_returns"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert False is True$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c226.py::test_regression_successful_state_run"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000226/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c226.py::test_preservation_non_state_returns"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000226/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c226.py::test_regression_successful_state_run"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000226/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c226.py::test_preservation_non_state_returns"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000226/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c226.py::test_regression_successful_state_run"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000226/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c226.py::test_preservation_non_state_returns"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000226/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000226/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000226/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000226/original_regression.log",
+      "data/evidence/salt-synthetic-000226/original_preservation.log",
+      "data/evidence/salt-synthetic-000226/buggy_regression.log",
+      "data/evidence/salt-synthetic-000226/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000226/patch_apply.log",
+      "data/evidence/salt-synthetic-000226/patched_regression.log",
+      "data/evidence/salt-synthetic-000226/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000226/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000226/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000226/test_synthetic_c226.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Returner helper. Inverted failed-states check. Scope word removed after preview."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+--- a/salt/serializers/keyvalue.py
++++ b/salt/serializers/keyvalue.py
+@@ -75,7 +75,7 @@
+ 
+         for line in stream_or_string.splitlines():
+             key, val = line.split(separator, maxsplit=1)
+-            if options.get("quoting") is False:
++            if options.get("quoting"):
+                 val = dequote(val)
+             obj[key] = val
+     except Exception as error:  # pylint: disable=broad-except

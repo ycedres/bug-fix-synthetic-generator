@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000227",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/returners/sentry_return.py",
+    "symbol": "_get_message",
+    "source_symbol": "salt/returners/sentry_return.py::_get_message",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261349,
+    "template_family": "salt.returners.sentry_return::_get_message",
+    "candidate_id": "C227",
+    "mutation_type": "inverted_condition",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "Sentry messages show internal __pub kwargs instead of real ones",
+    "description": "`salt.returners.sentry_return._get_message()` builds the Sentry message from the function and its arguments. For `test.arg a x=1` the message lists `__pub_jid=1` and omits `x=1`. Messages for calls without keyword arguments are correct.",
+    "steps_to_reproduce": [
+      ">>> from salt.returners.sentry_return import _get_message",
+      ">>> _get_message({'fun': 'test.arg', 'fun_args': ['a', {'x': 1, '__pub_jid': '1'}]})"
+    ],
+    "expected_behavior": "'salt func: test.arg a x=1'",
+    "actual_behavior": "'salt func: test.arg a __pub_jid=1'"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/returners/sentry_return.py",
+        "content": "\n\ndef _get_message(ret):\n    if not ret.get(\"fun_args\"):\n        return \"salt func: {}\".format(ret[\"fun\"])\n    arg_string = \" \".join([arg for arg in ret[\"fun_args\"] if isinstance(arg, str)])\n    kwarg_string = \"\"\n    if isinstance(ret[\"fun_args\"], list) and len(ret[\"fun_args\"]) > 0:\n        kwargs = ret[\"fun_args\"][-1]\n        if isinstance(kwargs, dict):\n            kwarg_string = \" \".join(\n                sorted(f\"{k}={v}\" for k, v in kwargs.items() if k.startswith(\"_\"))\n            )\n    return \"salt func: {fun} {argstr} {kwargstr}\".format(\n        fun=ret[\"fun\"], argstr=arg_string, kwargstr=kwarg_string\n    ).strip()\n\n\n",
+        "excerpt": true,
+        "start_line": 103,
+        "end_line": 120,
+        "total_lines": 181,
+        "full_file_sha256": "c82fcb1d610af0ae5c84c64e1485f7d850b6f3aa58abbc7d79c111eb0b8db885"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Hide private kwargs in Sentry messages",
+    "description": "List only keyword arguments that are not private.",
+    "diff": "--- a/salt/returners/sentry_return.py\n+++ b/salt/returners/sentry_return.py\n@@ -111,7 +111,7 @@\n         kwargs = ret[\"fun_args\"][-1]\n         if isinstance(kwargs, dict):\n             kwarg_string = \" \".join(\n-                sorted(f\"{k}={v}\" for k, v in kwargs.items() if k.startswith(\"_\"))\n+                sorted(f\"{k}={v}\" for k, v in kwargs.items() if not k.startswith(\"_\"))\n             )\n     return \"salt func: {fun} {argstr} {kwargstr}\".format(\n         fun=ret[\"fun\"], argstr=arg_string, kwargstr=kwarg_string\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c227.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c227.py::test_regression_public_kwargs_listed"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c227.py::test_preservation_no_kwargs"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 'salt func: test\\.arg a __pub_jid=1' == 'salt func: test\\.arg a x=1'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c227.py::test_regression_public_kwargs_listed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000227/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c227.py::test_preservation_no_kwargs"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000227/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c227.py::test_regression_public_kwargs_listed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000227/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c227.py::test_preservation_no_kwargs"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000227/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c227.py::test_regression_public_kwargs_listed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000227/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c227.py::test_preservation_no_kwargs"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000227/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000227/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000227/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000227/original_regression.log",
+      "data/evidence/salt-synthetic-000227/original_preservation.log",
+      "data/evidence/salt-synthetic-000227/buggy_regression.log",
+      "data/evidence/salt-synthetic-000227/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000227/patch_apply.log",
+      "data/evidence/salt-synthetic-000227/patched_regression.log",
+      "data/evidence/salt-synthetic-000227/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000227/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000227/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000227/test_synthetic_c227.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Returner helper. Inverted private-key filter."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+--- a/salt/renderers/stateconf.py
++++ b/salt/renderers/stateconf.py
+@@ -301,7 +301,7 @@
+     levels, suffix = re.match(r"^(\.+)(.*)$", relative).groups()
+     level_count = len(levels)
+     p_comps = sls.split(".")
+-    if level_count > len(p_comps):
++    if level_count >= len(p_comps):
+         raise SaltRenderError(
+             "Attempted relative include goes beyond top level package"
+         )

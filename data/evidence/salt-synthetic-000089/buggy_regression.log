@@ -5,7 +5,7 @@ nox > Session test-3(coverage=False) was successful.
 nox > Running session test-parametrized-3(crypto=None, transport='zeromq', coverage=False)
 nox > Reusing existing virtual environment at .nox/test-parametrized-3-crypto-none-transport-zeromq-coverage-false.
 nox > Skipping Python Requirements because SKIP_REQUIREMENTS_INSTALL was found in the environ
-nox > python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261201163647.044122.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c89.py::test_regression_master_id_sanitized
+nox > python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261203190550.615813.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c89.py::test_regression_master_id_sanitized
 ============================= test session starts ==============================
 platform linux -- Python 3.13.18, pytest-9.0.2, pluggy-1.6.0 -- $SALT_REF/.nox/test-parametrized-3-crypto-none-transport-zeromq-coverage-false/bin/python
 cachedir: .pytest_cache
@@ -42,7 +42,7 @@ FAILED tests/pytests/unit/utils/test_synthetic_c89.py::test_regression_master_id
   + 127.0.0.1:4506
   ?          ^
 ============================== 1 failed in 1.05s ===============================
-nox > Command python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261201163647.044122.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c89.py::test_regression_master_id_sanitized failed with exit code 1
+nox > Command python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261203190550.615813.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c89.py::test_regression_master_id_sanitized failed with exit code 1
 nox > Session test-parametrized-3(crypto=None, transport='zeromq', coverage=False) failed.
 nox > Ran 2 sessions in 2 seconds:
 nox > * test-3(coverage=False): success

@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000206",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/states/makeconf.py",
+    "symbol": "_make_set",
+    "source_symbol": "salt/states/makeconf.py::_make_set",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261328,
+    "template_family": "salt.states.makeconf::_make_set",
+    "candidate_id": "C206",
+    "mutation_type": "wrong_call",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "makeconf compares space-separated values as one item",
+    "description": "`salt.states.makeconf._make_set('-O2 -pipe')` returns a set with the single item `'-O2 -pipe'`, so `makeconf.present` reports changes when only the order of flags differs. Lists, tuples and None are converted correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.states.makeconf import _make_set",
+      ">>> sorted(_make_set('-O2 -pipe'))"
+    ],
+    "expected_behavior": "['-O2', '-pipe']",
+    "actual_behavior": "['-O2 -pipe']"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/states/makeconf.py",
+        "content": "\n\ndef _make_set(var):\n    \"\"\"\n    Force var to be a set\n    \"\"\"\n    if var is None:\n        return set()\n    if not isinstance(var, list):\n        if isinstance(var, str):\n            var = [var]\n        else:\n            var = list(var)\n    return set(var)\n\n\n",
+        "excerpt": true,
+        "start_line": 22,
+        "end_line": 37,
+        "total_lines": 193,
+        "full_file_sha256": "bd20f95a99aa3d664b56f0e633096b74629842ed71b9df2e0bfe9960cf356ff4"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Split strings into words in _make_set()",
+    "description": "make.conf values are whitespace-separated lists.",
+    "diff": "--- a/salt/states/makeconf.py\n+++ b/salt/states/makeconf.py\n@@ -29,7 +29,7 @@\n         return set()\n     if not isinstance(var, list):\n         if isinstance(var, str):\n-            var = [var]\n+            var = var.split()\n         else:\n             var = list(var)\n     return set(var)\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c206.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c206.py::test_regression_string_split_into_words"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c206.py::test_preservation_none_lists_and_tuples"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\['-O2 -pipe'\\] == \\['-O2', '-pipe'\\]$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c206.py::test_regression_string_split_into_words"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000206/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c206.py::test_preservation_none_lists_and_tuples"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000206/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c206.py::test_regression_string_split_into_words"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000206/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c206.py::test_preservation_none_lists_and_tuples"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000206/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c206.py::test_regression_string_split_into_words"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000206/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c206.py::test_preservation_none_lists_and_tuples"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000206/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000206/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000206/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000206/original_regression.log",
+      "data/evidence/salt-synthetic-000206/original_preservation.log",
+      "data/evidence/salt-synthetic-000206/buggy_regression.log",
+      "data/evidence/salt-synthetic-000206/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000206/patch_apply.log",
+      "data/evidence/salt-synthetic-000206/patched_regression.log",
+      "data/evidence/salt-synthetic-000206/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000206/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000206/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000206/test_synthetic_c206.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. State helper. Missing split; test sorts sets."
+    }
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "id": "salt-synthetic-000281",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/states/probes.py",
+    "symbol": "_expand_probes",
+    "source_symbol": "salt/states/probes.py::_expand_probes",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261403,
+    "template_family": "salt.states.probes::_expand_probes",
+    "candidate_id": "C281",
+    "mutation_type": "wrong_variable",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "probes.managed ignores per-test defaults",
+    "description": "`salt.states.probes._expand_probes()` merges general, per-probe and per-test defaults; the most specific level should take precedence. A `probe_count` set in a test's own `defaults` is replaced by the per-probe value (10 instead of 15). General and per-probe defaults are applied correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.states.probes import _expand_probes",
+      ">>> probes = {'dns': {'defaults': {'probe_count': 10}, 't1': {'defaults': {'probe_count': 15}, 'target': '192.0.2.53'}}}",
+      ">>> _expand_probes(probes, {'probe_count': 5})['dns']['t1']['probe_count']"
+    ],
+    "expected_behavior": "15",
+    "actual_behavior": "10"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/states/probes.py",
+        "content": "\n\ndef _expand_probes(probes, defaults):\n    \"\"\"\n    Updates the probes dictionary with different levels of default values.\n    \"\"\"\n\n    expected_probes = {}\n\n    for probe_name, probe_test in probes.items():\n        if probe_name not in expected_probes:\n            expected_probes[probe_name] = {}\n        probe_defaults = probe_test.pop(\"defaults\", {})\n        for test_name, test_details in probe_test.items():\n            test_defaults = test_details.pop(\"defaults\", {})\n            expected_test_details = copy.deepcopy(\n                defaults\n            )  # copy first the general defaults\n            expected_test_details.update(\n                probe_defaults\n            )  # update with more specific defaults if any\n            expected_test_details.update(\n                probe_defaults\n            )  # update with the most specific defaults if possible\n            expected_test_details.update(\n                test_details\n            )  # update with the actual config of the test\n            if test_name not in expected_probes[probe_name]:\n                expected_probes[probe_name][test_name] = expected_test_details\n\n    return expected_probes\n\n\n",
+        "excerpt": true,
+        "start_line": 70,
+        "end_line": 102,
+        "total_lines": 437,
+        "full_file_sha256": "919473efb699a0b743f205850f6210d08af7eb3b8674f6832354ec663207726d"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Apply per-test defaults in _expand_probes()",
+    "description": "Merge the test's own defaults after the probe's.",
+    "diff": "--- a/salt/states/probes.py\n+++ b/salt/states/probes.py\n@@ -89,7 +89,7 @@\n                 probe_defaults\n             )  # update with more specific defaults if any\n             expected_test_details.update(\n-                probe_defaults\n+                test_defaults\n             )  # update with the most specific defaults if possible\n             expected_test_details.update(\n                 test_details\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c281.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c281.py::test_regression_test_defaults_win"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c281.py::test_preservation_probe_and_general_defaults"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 10 == 15$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c281.py::test_regression_test_defaults_win"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.55,
+        "log": "data/evidence/salt-synthetic-000281/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c281.py::test_preservation_probe_and_general_defaults"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000281/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c281.py::test_regression_test_defaults_win"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000281/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c281.py::test_preservation_probe_and_general_defaults"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000281/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c281.py::test_regression_test_defaults_win"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000281/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c281.py::test_preservation_probe_and_general_defaults"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000281/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000281/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000281/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000281/original_regression.log",
+      "data/evidence/salt-synthetic-000281/original_preservation.log",
+      "data/evidence/salt-synthetic-000281/buggy_regression.log",
+      "data/evidence/salt-synthetic-000281/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000281/patch_apply.log",
+      "data/evidence/salt-synthetic-000281/patched_regression.log",
+      "data/evidence/salt-synthetic-000281/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000281/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000281/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000281/test_synthetic_c281.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. State helper. Wrong variable in the merge order; comments describe the precedence (soft hint)."
+    }
+  }
+}

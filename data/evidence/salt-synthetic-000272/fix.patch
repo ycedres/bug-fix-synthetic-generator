@@ -1,0 +1,11 @@
+--- a/salt/states/mount.py
++++ b/salt/states/mount.py
+@@ -47,7 +47,7 @@
+     if _re_size.group("size_unit") == "m":
+         converted_size = int(converted_size) * 1024
+     if _re_size.group("size_unit") == "g":
+-        converted_size = int(converted_size) * 1024
++        converted_size = int(converted_size) * 1024 * 1024
+     return converted_size
+ 
+ 

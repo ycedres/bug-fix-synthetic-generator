@@ -1,0 +1,11 @@
+--- a/salt/modules/systemd_service.py
++++ b/salt/modules/systemd_service.py
+@@ -308,7 +308,7 @@
+     """
+     ret = []
+     for line in msg.splitlines():
+-        if not line.startswith(".scope"):
++        if not line.endswith(".scope"):
+             ret.append(line)
+     return "\n".join(ret).strip()
+ 

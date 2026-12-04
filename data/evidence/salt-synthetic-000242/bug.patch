@@ -1,0 +1,11 @@
+--- a/salt/utils/jid.py
++++ b/salt/utils/jid.py
+@@ -62,7 +62,7 @@
+     hour = jid[8:10]
+     minute = jid[10:12]
+     second = jid[12:14]
+-    micro = jid[14:20]
++    micro = jid[14:]
+ 
+     ret = "{}, {} {} {}:{}:{}.{}".format(
+         year, months[int(month)], day, hour, minute, second, micro

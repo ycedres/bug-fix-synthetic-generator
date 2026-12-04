@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000249",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/sanitizers.py",
+    "symbol": "mask_args_value",
+    "source_symbol": "salt/utils/sanitizers.py::mask_args_value",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261371,
+    "template_family": "salt.utils.sanitizers::mask_args_value",
+    "candidate_id": "C249",
+    "mutation_type": "missing_argument",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "mask_args_value() fails on values that contain ':'",
+    "description": "`salt.utils.sanitizers.mask_args_value('host: 10.0.0.1:2222', 'host*')` raises `ValueError: too many values to unpack`, so a roster with a `host:port` value cannot be displayed with masking. Values without a colon are masked as expected.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.sanitizers import mask_args_value",
+      ">>> mask_args_value('host: 10.0.0.1:2222', 'host*')"
+    ],
+    "expected_behavior": "'host: ** hidden **'",
+    "actual_behavior": "ValueError: too many values to unpack (expected 2)"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/sanitizers.py",
+        "content": "\n\ndef mask_args_value(data, mask):\n    \"\"\"\n    Mask a line in the data, which matches \"mask\".\n\n    This can be used for cases where values in your roster file may contain\n    sensitive data such as IP addresses, passwords, user names, etc.\n\n    Note that this works only when ``data`` is a single string (i.e. when the\n    data in the roster is formatted as ``key: value`` pairs in YAML syntax).\n\n    :param data: String data, already rendered.\n    :param mask: Mask that matches a single line\n\n    :return:\n    \"\"\"\n    if not mask:\n        return data\n\n    out = []\n    for line in data.split(os.linesep):\n        if fnmatch.fnmatch(line.strip(), mask) and \":\" in line:\n            key, value = line.split(\":\")\n            out.append(\n                \"{}: {}\".format(\n                    salt.utils.stringutils.to_unicode(key.strip()), \"** hidden **\"\n                )\n            )\n        else:\n            out.append(line)\n\n    return \"\\n\".join(out)\n",
+        "excerpt": true,
+        "start_line": 65,
+        "end_line": 97,
+        "total_lines": 97,
+        "full_file_sha256": "570457f5907836b732920c61817affcf84730df70ade4c77f4862abf557fea00"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Split masked lines on the first colon",
+    "description": "Values may contain colons.",
+    "diff": "--- a/salt/utils/sanitizers.py\n+++ b/salt/utils/sanitizers.py\n@@ -85,7 +85,7 @@\n     out = []\n     for line in data.split(os.linesep):\n         if fnmatch.fnmatch(line.strip(), mask) and \":\" in line:\n-            key, value = line.split(\":\")\n+            key, value = line.split(\":\", 1)\n             out.append(\n                 \"{}: {}\".format(\n                     salt.utils.stringutils.to_unicode(key.strip()), \"** hidden **\"\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c249.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c249.py::test_regression_value_with_colon"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c249.py::test_preservation_simple_and_no_mask"
+    ],
+    "expected_failure_regex": "ValueError: too many values to unpack \\(expected 2\\)",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c249.py::test_regression_value_with_colon"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000249/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c249.py::test_preservation_simple_and_no_mask"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000249/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c249.py::test_regression_value_with_colon"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000249/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c249.py::test_preservation_simple_and_no_mask"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000249/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c249.py::test_regression_value_with_colon"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000249/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c249.py::test_preservation_simple_and_no_mask"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000249/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000249/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000249/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000249/original_regression.log",
+      "data/evidence/salt-synthetic-000249/original_preservation.log",
+      "data/evidence/salt-synthetic-000249/buggy_regression.log",
+      "data/evidence/salt-synthetic-000249/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000249/patch_apply.log",
+      "data/evidence/salt-synthetic-000249/patched_regression.log",
+      "data/evidence/salt-synthetic-000249/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000249/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000249/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000249/test_synthetic_c249.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Second mutation of mask_args_value (family of C116). Missing maxsplit."
+    }
+  }
+}

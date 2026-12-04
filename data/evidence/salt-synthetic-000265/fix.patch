@@ -1,0 +1,11 @@
+--- a/salt/states/neutron_secgroup_rule.py
++++ b/salt/states/neutron_secgroup_rule.py
+@@ -45,7 +45,7 @@
+     Compare the common keys between security group rules against eachother
+     """
+ 
+-    commonkeys = set(rule1.keys())
++    commonkeys = set(rule1.keys()).intersection(rule2.keys())
+     for key in commonkeys:
+         if rule1[key] != rule2[key]:
+             return False

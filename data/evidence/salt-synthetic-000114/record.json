@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000114",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/doc.py",
+    "symbol": "parse_docstring",
+    "source_symbol": "salt/utils/doc.py::parse_docstring",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261236,
+    "template_family": "salt.utils.doc::parse_docstring",
+    "candidate_id": "C114",
+    "mutation_type": "missing_normalization",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "parse_docstring() keeps a leading space on one-liner dependencies",
+    "description": "`salt.utils.doc.parse_docstring()` reads dependencies from a `Required python modules: boto3, requests` line. The second and later names come back with a leading space (`' requests'`), so dependency checks fail to import them. `:depends:` blocks and a single module name are parsed correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.doc import parse_docstring",
+      ">>> parse_docstring('Required python modules: boto3, requests\\n')['deps']"
+    ],
+    "expected_behavior": "['boto3', 'requests']",
+    "actual_behavior": "['boto3', ' requests']"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/doc.py",
+        "content": "\n\ndef parse_docstring(docstring):\n    \"\"\"\n    Parse a docstring into its parts.\n\n    Currently only parses dependencies, can be extended to parse whatever is\n    needed.\n\n    Parses into a dictionary:\n        {\n            'full': full docstring,\n            'deps': list of dependencies (empty list if none)\n        }\n    \"\"\"\n    # First try with regex search for :depends:\n    ret = {\"full\": docstring}\n    regex = r\"([ \\t]*):depends:[ \\t]+- (\\w+)[^\\n]*\\n(\\1[ \\t]+- (\\w+)[^\\n]*\\n)*\"\n    match = re.search(regex, docstring, re.M)\n    if match:\n        deps = []\n        regex = r\"- (\\w+)\"\n        for line in match.group(0).strip().splitlines():\n            deps.append(re.search(regex, line).group(1))\n        ret[\"deps\"] = deps\n        return ret\n    # Try searching for a one-liner instead\n    else:\n        txt = \"Required python modules: \"\n        data = docstring.splitlines()\n        dep_list = list(x for x in data if x.strip().startswith(txt))\n        if not dep_list:\n            ret[\"deps\"] = []\n            return ret\n        deps = dep_list[0].replace(txt, \"\").strip().split(\",\")\n        ret[\"deps\"] = deps\n        return ret\n",
+        "excerpt": true,
+        "start_line": 40,
+        "end_line": 76,
+        "total_lines": 76,
+        "full_file_sha256": "03de7842e998e45886fdad7d0556d28ff99f638d5acd7018815125af2bb164e4"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Split one-liner dependencies on comma and space",
+    "description": "The list is written as comma-plus-space separated names.",
+    "diff": "--- a/salt/utils/doc.py\n+++ b/salt/utils/doc.py\n@@ -71,6 +71,6 @@\n         if not dep_list:\n             ret[\"deps\"] = []\n             return ret\n-        deps = dep_list[0].replace(txt, \"\").strip().split(\",\")\n+        deps = dep_list[0].replace(txt, \"\").strip().split(\", \")\n         ret[\"deps\"] = deps\n         return ret\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c114.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c114.py::test_regression_one_liner_dependencies"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c114.py::test_preservation_depends_block_and_none"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\['boto3', ' requests'\\] == \\['boto3', 'requests'\\]$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c114.py::test_regression_one_liner_dependencies"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000114/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c114.py::test_preservation_depends_block_and_none"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000114/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c114.py::test_regression_one_liner_dependencies"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000114/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c114.py::test_preservation_depends_block_and_none"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000114/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c114.py::test_regression_one_liner_dependencies"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000114/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c114.py::test_preservation_depends_block_and_none"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000114/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000114/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000114/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000114/original_regression.log",
+      "data/evidence/salt-synthetic-000114/original_preservation.log",
+      "data/evidence/salt-synthetic-000114/buggy_regression.log",
+      "data/evidence/salt-synthetic-000114/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000114/patch_apply.log",
+      "data/evidence/salt-synthetic-000114/patched_regression.log",
+      "data/evidence/salt-synthetic-000114/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000114/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000114/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000114/test_synthetic_c114.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Separator normalization in the one-liner path only."
+    }
+  }
+}

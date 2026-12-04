@@ -1,0 +1,11 @@
+--- a/salt/states/glassfish.py
++++ b/salt/states/glassfish.py
+@@ -43,7 +43,7 @@
+     for key, value in data.items():
+         if not isinstance(value, str):
+             if isinstance(value, dict):
+-                ret[key] = str(value).lower()
++                ret[key] = _json_to_unicode(value)
+             else:
+                 ret[key] = str(value).lower()
+         else:

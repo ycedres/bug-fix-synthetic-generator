@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000168",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/textformat.py",
+    "symbol": "TextFormat.__call__",
+    "source_symbol": "salt/utils/textformat.py::TextFormat.__call__",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261290,
+    "template_family": "salt.utils.textformat::TextFormat.__call__",
+    "candidate_id": "C168",
+    "mutation_type": "inverted_condition",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "Formatting text with TextFormat leaves the color on",
+    "description": "Calling a `salt.utils.textformat.TextFormat` on a string should wrap it in the format sequence and the reset sequence. `TextFormat('red')('hi')` has no reset after the text, so everything printed afterwards is red; `reset=False` adds one instead. The format sequence itself is correct.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.textformat import TextFormat",
+      ">>> TextFormat('red')('hi')"
+    ],
+    "expected_behavior": "'\\x1b[0;31mhi\\x1b[0;0m'",
+    "actual_behavior": "'\\x1b[0;31mhi'"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/textformat.py",
+        "content": "        )\n\n    def __call__(self, text, reset=True):\n        \"\"\"\n        Format :param text: by prefixing `self.sequence` and suffixing the\n        reset sequence if :param reset: is `True`.\n\n        Examples:\n\n        .. code-block:: python\n\n            green_blink_text = TextFormat('blink', 'green')\n            'The answer is: {0}'.format(green_blink_text(42))\n        \"\"\"\n        end = TextFormat(\"reset\") if not reset else \"\"\n        return f\"{self.sequence}{text}{end}\"\n\n    def __str__(self):\n",
+        "excerpt": true,
+        "start_line": 157,
+        "end_line": 174,
+        "total_lines": 178,
+        "full_file_sha256": "50c65da59ba993c4acfb54023e9ac4b20e34fce21939cc4ea06e60371157b34d"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Append the reset sequence when reset is requested",
+    "description": "The reset suffix belongs to reset=True.",
+    "diff": "--- a/salt/utils/textformat.py\n+++ b/salt/utils/textformat.py\n@@ -168,7 +168,7 @@\n             green_blink_text = TextFormat('blink', 'green')\n             'The answer is: {0}'.format(green_blink_text(42))\n         \"\"\"\n-        end = TextFormat(\"reset\") if not reset else \"\"\n+        end = TextFormat(\"reset\") if reset else \"\"\n         return f\"{self.sequence}{text}{end}\"\n \n     def __str__(self):\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c168.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c168.py::test_regression_text_followed_by_reset"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c168.py::test_preservation_sequence"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert '\\\\x1b\\[0;31mhi' == '\\\\x1b\\[0;31mhi\\\\x1b\\[0;0m'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c168.py::test_regression_text_followed_by_reset"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000168/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c168.py::test_preservation_sequence"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000168/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c168.py::test_regression_text_followed_by_reset"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000168/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c168.py::test_preservation_sequence"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000168/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c168.py::test_regression_text_followed_by_reset"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000168/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c168.py::test_preservation_sequence"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000168/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000168/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000168/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000168/original_regression.log",
+      "data/evidence/salt-synthetic-000168/original_preservation.log",
+      "data/evidence/salt-synthetic-000168/buggy_regression.log",
+      "data/evidence/salt-synthetic-000168/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000168/patch_apply.log",
+      "data/evidence/salt-synthetic-000168/patched_regression.log",
+      "data/evidence/salt-synthetic-000168/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000168/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000168/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000168/test_synthetic_c168.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Method symbol. Inverted conditional expression."
+    }
+  }
+}

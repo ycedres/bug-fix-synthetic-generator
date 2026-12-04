@@ -1,0 +1,8 @@
+--- a/salt/serializers/python.py
++++ b/salt/serializers/python.py
+@@ -38,5 +38,4 @@
+         salt.utils.json.loads(
+             salt.utils.json.dumps(obj, _json_module=_json), _json_module=_json
+         ),
+-        **options,
+     )

@@ -1,0 +1,11 @@
+--- a/salt/modules/parallels.py
++++ b/salt/modules/parallels.py
+@@ -49,7 +49,7 @@
+         return shlex.split(args)
+ 
+     if isinstance(args, (tuple, list)):
+-        return [str(arg) for arg in args]
++        return list(args)
+     else:
+         return [str(args)]
+ 

@@ -1,0 +1,256 @@
+{
+  "id": "salt-synthetic-000269",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/states/pagerduty_escalation_policy.py",
+    "symbol": "_escalation_rules_to_string",
+    "source_symbol": "salt/states/pagerduty_escalation_policy.py::_escalation_rules_to_string",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261391,
+    "template_family": "salt.states.pagerduty_escalation_policy::_escalation_rules_to_string",
+    "candidate_id": "C269",
+    "mutation_type": "wrong_nesting",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "PagerDuty escalation policy comparison ignores targets of earlier rules",
+    "description": "`salt.states.pagerduty_escalation_policy._escalation_rules_to_string()` builds a string used to compare escalation rules. With two rules, only the targets of the last rule appear in the string, so a different target in the first rule is not detected. A policy with a single rule is converted correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.states.pagerduty_escalation_policy import _escalation_rules_to_string",
+      ">>> _escalation_rules_to_string([{'escalation_delay_in_minutes': 30, 'targets': [{'type': 'user', 'id': 'U1'}]}, {'escalation_delay_in_minutes': 60, 'targets': [{'type': 'schedule', 'id': 'S1'}]}])"
+    ],
+    "expected_behavior": "'escalation_delay_in_minutes: 30 user:U1 escalation_delay_in_minutes: 60 schedule:S1 '",
+    "actual_behavior": "'escalation_delay_in_minutes: 30 escalation_delay_in_minutes: 60 schedule:S1 '"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/states/pagerduty_escalation_policy.py",
+        "content": "\n\ndef _escalation_rules_to_string(escalation_rules):\n    \"convert escalation_rules dict to a string for comparison\"\n    result = \"\"\n    for rule in escalation_rules:\n        result += \"escalation_delay_in_minutes: {} \".format(\n            rule[\"escalation_delay_in_minutes\"]\n        )\n    for target in rule[\"targets\"]:\n        result += \"{}:{} \".format(target[\"type\"], target[\"id\"])\n    return result\n",
+        "excerpt": true,
+        "start_line": 153,
+        "end_line": 164,
+        "total_lines": 164,
+        "full_file_sha256": "9b2b2e58e0ec96db0d18bbe331633834e100382128b34ec945f51ef69abd4fee"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Include targets of each escalation rule",
+    "description": "Add each rule's targets right after its delay.",
+    "diff": "--- a/salt/states/pagerduty_escalation_policy.py\n+++ b/salt/states/pagerduty_escalation_policy.py\n@@ -159,6 +159,6 @@\n         result += \"escalation_delay_in_minutes: {} \".format(\n             rule[\"escalation_delay_in_minutes\"]\n         )\n-    for target in rule[\"targets\"]:\n-        result += \"{}:{} \".format(target[\"type\"], target[\"id\"])\n+        for target in rule[\"targets\"]:\n+            result += \"{}:{} \".format(target[\"type\"], target[\"id\"])\n     return result\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c269.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c269.py::test_regression_targets_of_each_rule"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c269.py::test_preservation_single_rule"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 'escalation_delay_in_minutes: 30 escalation_delay_in_minutes: 60 schedule:S1 ' == 'escalation_delay_in_minutes: 30 user:U1 escalation_delay_in_minutes: 60 schedule:S1 '$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c269.py::test_regression_targets_of_each_rule"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000269/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c269.py::test_preservation_single_rule"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000269/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c269.py::test_regression_targets_of_each_rule"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000269/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c269.py::test_preservation_single_rule"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000269/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c269.py::test_regression_targets_of_each_rule"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000269/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c269.py::test_preservation_single_rule"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000269/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000269/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000269/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000269/original_regression.log",
+      "data/evidence/salt-synthetic-000269/original_preservation.log",
+      "data/evidence/salt-synthetic-000269/buggy_regression.log",
+      "data/evidence/salt-synthetic-000269/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000269/patch_apply.log",
+      "data/evidence/salt-synthetic-000269/patched_regression.log",
+      "data/evidence/salt-synthetic-000269/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000269/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000269/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000269/test_synthetic_c269.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": [
+        {
+          "severity": "warning",
+          "rule": "generic_fixed_line",
+          "detail": "fixed line also appears elsewhere in the excerpt: 'for target in rule[\"targets\"]:'"
+        },
+        {
+          "severity": "warning",
+          "rule": "generic_fixed_line",
+          "detail": "fixed line also appears elsewhere in the excerpt: 'result += \"{}:{} \".format(target[\"type\"], target[\"id\"])'"
+        }
+      ]
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. State helper. Multi-line fix (+2/-2): wrong nesting of the targets loop. Lint generic_fixed_line is expected for re-indentation; the export leak check compares exact lines and passes."
+    }
+  }
+}

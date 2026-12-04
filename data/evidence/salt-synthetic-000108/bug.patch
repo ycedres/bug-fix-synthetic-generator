@@ -1,0 +1,12 @@
+--- a/salt/utils/find.py
++++ b/salt/utils/find.py
+@@ -175,8 +175,7 @@
+     ]:
+         if match.group(name) is not None:
+             result += float(match.group(name)) * multiplier
+-            if resolution is None:
+-                resolution = multiplier
++            resolution = multiplier
+ 
+     return result, resolution, match.group("modifier")
+ 

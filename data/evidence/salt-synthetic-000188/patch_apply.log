@@ -1,0 +1,7 @@
+$ git apply --check --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000188/fix.patch  (cwd=<workspace>)
+Checking patch salt/modules/netplan_ip.py...
+[exit 0]
+$ git apply --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000188/fix.patch  (cwd=<workspace>)
+Checking patch salt/modules/netplan_ip.py...
+Applied patch salt/modules/netplan_ip.py cleanly.
+[exit 0]

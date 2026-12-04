@@ -1,0 +1,11 @@
+--- a/salt/modules/zonecfg.py
++++ b/salt/modules/zonecfg.py
+@@ -134,7 +134,7 @@
+ 
+         value = value.strip()
+         if value.startswith("[") and value.endswith("]"):
+-            return listparser.split(value[1:-1])[::2]
++            return listparser.split(value[1:-1])[1::2]
+         elif value.startswith("(") and value.endswith(")"):
+             rval = {}
+             for pair in listparser.split(value[1:-1])[1::2]:

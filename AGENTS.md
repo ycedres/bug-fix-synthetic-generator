@@ -88,21 +88,24 @@ You may inspect local files, write generator code in the dataset project, and ru
 
 Work in small checkpoints: batches of 10 candidates, with a review gate after each batch and before the next one.
 
-## Current state (2026-12-02)
+## Current state (2026-12-03)
 
-- **100 verified and reviewed records** (candidates C01–C100), **56 families**, **23 source files**, all under `salt/utils/`.
-- **Splits:** train 52 examples / 31 families, validation 21 / 9, test 27 / 16. The test split must stay frozen so that later model runs remain comparable.
-- **Per-file cap:** 12 files are already at 5 and cannot take more examples. Check `generator/export_sft.py`'s coverage output before choosing a file.
-- **Pipeline tests:** `python3 -m unittest discover -s tests -t .` must pass before and after any change.
+- **300 verified and reviewed records** (candidates C01–C300), **228 families**, **151 source files**. 174 records are from `salt/utils/`, 50 from `salt/modules/`, 50 from `salt/states/`, and 26 from returners, serializers, output, pillar, grains, renderers and beacons.
+- **Splits:** train 222 examples / 177 families, validation 38 / 23, test 40 / 28. The 27 test records of the 100-record release are unchanged (same rows in `data/sft/test.jsonl`); 13 test records were added. Keep the test split frozen so that later model runs remain comparable.
+- **Candidate specs:** C01–C100 in `generator/candidates.py`, C101 onwards in `generator/candidate_batches/bNN.py` (one module per batch of 10, appended in order). Gate notes for batches 11–30 are in `working-docs/batch-gates.md` (local only).
+- **Mutation engine:** `symbol` can be a top-level function, a top-level class, or `Class.method` (13 records use methods). A spec may set `max_changed_lines` (1–4) for a multi-line mutation that is still one contiguous hunk; 10 records have multi-line fixes.
+- **More mutations per function:** 54 families have two or more records. Second mutations stay in the same family, so they never cross splits.
+- **Training-only augmentation:** `data/sft/train_augmented.jsonl` has each train record plus a wide-excerpt variant (`generator/augment.py`). Wide excerpts are narrowed or skipped when they would show a line the fix adds. Issue variants (`data/augmentation/issue_variants.json`) are supported but none have been written yet.
+- **Per-file cap:** 18 files are at 5 and cannot take more examples. Check `generator/export_sft.py`'s coverage output before choosing a file.
+- **Pipeline tests:** `python3 -m unittest discover -s tests -t .` (58 tests) must pass before and after any change.
 - **Review:** every record was reviewed with the agent checklist in `docs/how-to-review-candidates.md`; no human line-by-line review has been done. Rebuilding a record resets it to `unreviewed`.
-- **Known open items (train only; fix before scaling):** records 025 and 086 (`xmlutil.to_dict` needs `_to_full_dict` / `_to_dict` in the excerpt), 089 (`state.queue_base_dir` needs `_sanitize_master_id`) and 096 (`network.is_ip` needs `is_ipv6`). Fix each by adding the helper to the spec's `context_symbols`, then re-verify and re-review.
-- **Known weaknesses:** every fix is a one-line change, and 15 of the 21 validation examples come from three files. New candidates should add multi-line fixes, new files and new families rather than more variants of existing ones.
-- **First SFT trial (outside this repo):** Qwen2.5-Coder-1.5B with QLoRA learned the diff format but not where the bug is; untrained and fine-tuned both resolved 2/27 test examples. More and more varied data is the next step; target 200–300 records, not 1,000.
+- **Known weaknesses:** most fixes are still one-line changes; validation and test are mostly `salt/utils/` (30/38 and 31/40), and three files contribute 5 validation examples each (`dictdiffer`, `compat`, `saltclass`). Issue texts were all written by the coding agent in a similar style.
+- **First SFT trial (outside this repo, on the 100-record release):** Qwen2.5-Coder-1.5B with QLoRA learned the diff format but not where the bug is; untrained and fine-tuned both resolved 2/27 test examples. Re-run it on this release and report results on the original 27 test records and on all 40 separately.
 
 ## Continuing generation
 
-1. Choose a top-level, deterministic, side-effect-free function in a file under the cap, and check it is not already covered by another family name.
-2. Append a spec to `CANDIDATES` in `generator/candidates.py`: one `find`/`replace` inside `symbol`, a specific `expected_failure` regex, regression tests that fail only because of the mutation, preservation tests that pass in all three states, issue text that describes symptoms without the fix, and a PR title/description. Add helper functions the fix depends on to `context_symbols`.
+1. Choose a deterministic, side-effect-free function or method in a file under the cap, and check it is not already covered by another family name. A second mutation of an existing function must use that function's existing `family` string.
+2. Write the next `generator/candidate_batches/bNN.py` with 10 specs: one `find`/`replace` inside `symbol`, a specific `expected_failure` regex, regression tests that fail only because of the mutation, preservation tests that pass in all three states, issue text that describes symptoms without the fix, and a PR title/description. Add helper functions the fix depends on to `context_symbols`.
 3. Run `python3 -m generator.build run --only <CID> ...`, then `python3 -m generator.build assemble` and `python3 -m generator.export_sft`. If a check fails, fix the candidate, never the verification standard.
 4. Review every new record with `docs/how-to-review-candidates.md` and write its `quality.review` block.
 

@@ -1,0 +1,11 @@
+--- a/salt/modules/pip.py
++++ b/salt/modules/pip.py
+@@ -402,8 +402,6 @@
+     if env_vars:
+         if isinstance(env_vars, dict):
+             for key, val in env_vars.items():
+-                if not isinstance(key, str):
+-                    key = str(key)
+                 if not isinstance(val, str):
+                     val = str(val)
+                 ret[key] = val

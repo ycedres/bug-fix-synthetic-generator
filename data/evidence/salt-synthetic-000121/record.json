@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000121",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/dns.py",
+    "symbol": "_to_port",
+    "source_symbol": "salt/utils/dns.py::_to_port",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261243,
+    "template_family": "salt.utils.dns::_to_port",
+    "candidate_id": "C121",
+    "mutation_type": "boundary_condition",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "DNS helpers accept port 0",
+    "description": "`salt.utils.dns._to_port()` validates port numbers for SRV records. Port `0` is accepted and returned instead of raising ValueError, so an SRV record for port 0 can be generated. Ports 1-65535 are accepted and 65536, negative numbers and non-numbers are rejected as expected.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.dns import _to_port",
+      ">>> _to_port(0)"
+    ],
+    "expected_behavior": "ValueError: Invalid port 0",
+    "actual_behavior": "The call returns 0."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/dns.py",
+        "content": "\n\ndef _to_port(port):\n    try:\n        port = int(port)\n        assert 0 <= port <= 65535\n        return port\n    except (ValueError, AssertionError):\n        raise ValueError(f\"Invalid port {port}\")\n\n\n",
+        "excerpt": true,
+        "start_line": 118,
+        "end_line": 128,
+        "total_lines": 1245,
+        "full_file_sha256": "fc82dc0419a27d14d43a2ed523a5b7ef08861cc0880ed8f73b969ddd0181dd99"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Reject port 0 in _to_port()",
+    "description": "Valid ports start at 1.",
+    "diff": "--- a/salt/utils/dns.py\n+++ b/salt/utils/dns.py\n@@ -120,7 +120,7 @@\n def _to_port(port):\n     try:\n         port = int(port)\n-        assert 0 <= port <= 65535\n+        assert 1 <= port <= 65535\n         return port\n     except (ValueError, AssertionError):\n         raise ValueError(f\"Invalid port {port}\")\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c121.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c121.py::test_regression_port_zero_rejected"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c121.py::test_preservation_valid_and_invalid_ports"
+    ],
+    "expected_failure_regex": "Failed: DID NOT RAISE <class 'ValueError'>",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c121.py::test_regression_port_zero_rejected"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.58,
+        "log": "data/evidence/salt-synthetic-000121/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c121.py::test_preservation_valid_and_invalid_ports"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.58,
+        "log": "data/evidence/salt-synthetic-000121/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c121.py::test_regression_port_zero_rejected"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.57,
+        "log": "data/evidence/salt-synthetic-000121/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c121.py::test_preservation_valid_and_invalid_ports"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.59,
+        "log": "data/evidence/salt-synthetic-000121/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c121.py::test_regression_port_zero_rejected"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.56,
+        "log": "data/evidence/salt-synthetic-000121/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c121.py::test_preservation_valid_and_invalid_ports"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.58,
+        "log": "data/evidence/salt-synthetic-000121/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000121/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000121/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000121/original_regression.log",
+      "data/evidence/salt-synthetic-000121/original_preservation.log",
+      "data/evidence/salt-synthetic-000121/buggy_regression.log",
+      "data/evidence/salt-synthetic-000121/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000121/patch_apply.log",
+      "data/evidence/salt-synthetic-000121/patched_regression.log",
+      "data/evidence/salt-synthetic-000121/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000121/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000121/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000121/test_synthetic_c121.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Boundary on the lower port limit; matcher is pytest's DID NOT RAISE for ValueError (original raises)."
+    }
+  }
+}

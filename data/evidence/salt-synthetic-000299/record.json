@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000299",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/states/glassfish.py",
+    "symbol": "_json_to_unicode",
+    "source_symbol": "salt/states/glassfish.py::_json_to_unicode",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261421,
+    "template_family": "salt.states.glassfish::_json_to_unicode",
+    "candidate_id": "C299",
+    "mutation_type": "missing_recursion",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "glassfish states flatten nested properties into a string",
+    "description": "`salt.states.glassfish._json_to_unicode({'properties': {'enabled': True}})` returns `{'properties': \"{'enabled': true}\"}`: the nested dict becomes a single string, so nested settings are reported as changed. Flat values are converted correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.states.glassfish import _json_to_unicode",
+      ">>> _json_to_unicode({'properties': {'enabled': True}})"
+    ],
+    "expected_behavior": "{'properties': {'enabled': 'true'}}",
+    "actual_behavior": "{'properties': \"{'enabled': true}\"}"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/states/glassfish.py",
+        "content": "\n\ndef _json_to_unicode(data):\n    \"\"\"\n    Encode json values in unicode to match that of the API\n    \"\"\"\n    ret = {}\n    for key, value in data.items():\n        if not isinstance(value, str):\n            if isinstance(value, dict):\n                ret[key] = str(value).lower()\n            else:\n                ret[key] = str(value).lower()\n        else:\n            ret[key] = value\n    return ret\n\n\n",
+        "excerpt": true,
+        "start_line": 36,
+        "end_line": 53,
+        "total_lines": 663,
+        "full_file_sha256": "0313e5cb307c7c948f80e3416a90f6f1774fd0d2cfe75df7efcd39c282636ba8"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Convert nested dicts in _json_to_unicode()",
+    "description": "Recurse into dict values.",
+    "diff": "--- a/salt/states/glassfish.py\n+++ b/salt/states/glassfish.py\n@@ -43,7 +43,7 @@\n     for key, value in data.items():\n         if not isinstance(value, str):\n             if isinstance(value, dict):\n-                ret[key] = str(value).lower()\n+                ret[key] = _json_to_unicode(value)\n             else:\n                 ret[key] = str(value).lower()\n         else:\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c299.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c299.py::test_regression_nested_dict"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c299.py::test_preservation_flat_values"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\{'properties': \"\\{'enabled': true\\}\"\\} == \\{'properties': \\{'enabled': 'true'\\}\\}$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c299.py::test_regression_nested_dict"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000299/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c299.py::test_preservation_flat_values"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000299/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c299.py::test_regression_nested_dict"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000299/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c299.py::test_preservation_flat_values"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000299/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c299.py::test_regression_nested_dict"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000299/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c299.py::test_preservation_flat_values"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.55,
+        "log": "data/evidence/salt-synthetic-000299/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000299/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000299/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000299/original_regression.log",
+      "data/evidence/salt-synthetic-000299/original_preservation.log",
+      "data/evidence/salt-synthetic-000299/buggy_regression.log",
+      "data/evidence/salt-synthetic-000299/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000299/patch_apply.log",
+      "data/evidence/salt-synthetic-000299/patched_regression.log",
+      "data/evidence/salt-synthetic-000299/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000299/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000299/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000299/test_synthetic_c299.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. State helper. Missing recursion. Different function from C270 in the same file; excerpts do not overlap."
+    }
+  }
+}

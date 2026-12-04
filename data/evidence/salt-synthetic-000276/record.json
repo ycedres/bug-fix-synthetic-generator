@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000276",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/modules/zonecfg.py",
+    "symbol": "_parse_value",
+    "source_symbol": "salt/modules/zonecfg.py::_parse_value",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261398,
+    "template_family": "salt.modules.zonecfg::_parse_value",
+    "candidate_id": "C276",
+    "mutation_type": "missing_statement",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "zonecfg resource values keep their quotes",
+    "description": "`salt.modules.zonecfg._parse_value('(comment=\"web tier\",name=net0)')` returns the comment as `'\"web tier\"'`, with the quotes, so the value does not match the state data. Quoted scalar values and unquoted resource values are parsed correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.modules.zonecfg import _parse_value",
+      ">>> _parse_value('(comment=\"web tier\",name=net0)')"
+    ],
+    "expected_behavior": "{'comment': 'web tier', 'name': 'net0'}",
+    "actual_behavior": "{'comment': '\"web tier\"', 'name': 'net0'}"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/modules/zonecfg.py",
+        "content": "\n\ndef _parse_value(value):\n    \"\"\"Internal helper for parsing configuration values into python values\"\"\"\n    if isinstance(value, bool):\n        return \"true\" if value else \"false\"\n    elif isinstance(value, str):\n        # parse compacted notation to dict\n        listparser = re.compile(r\"\"\"((?:[^,\"']|\"[^\"]*\"|'[^']*')+)\"\"\")\n\n        value = value.strip()\n        if value.startswith(\"[\") and value.endswith(\"]\"):\n            return listparser.split(value[1:-1])[1::2]\n        elif value.startswith(\"(\") and value.endswith(\")\"):\n            rval = {}\n            for pair in listparser.split(value[1:-1])[1::2]:\n                pair = pair.split(\"=\")\n                if pair[1].isdigit():\n                    rval[pair[0]] = int(pair[1])\n                elif pair[1] == \"true\":\n                    rval[pair[0]] = True\n                elif pair[1] == \"false\":\n                    rval[pair[0]] = False\n                else:\n                    rval[pair[0]] = pair[1]\n            return rval\n        else:\n            if '\"' in value:\n                value = value.replace('\"', \"\")\n            if value.isdigit():\n                return int(value)\n            elif value == \"true\":\n                return True\n            elif value == \"false\":\n                return False\n            else:\n                return value\n    else:\n        return value\n\n\n",
+        "excerpt": true,
+        "start_line": 125,
+        "end_line": 165,
+        "total_lines": 799,
+        "full_file_sha256": "95c23bd664bcc9a61f1fb13604f8b390f104650eefdfc85c8c9d7db047b45f95"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Remove quotes from zonecfg resource values",
+    "description": "Treat quoted values inside () the same as scalars.",
+    "diff": "--- a/salt/modules/zonecfg.py\n+++ b/salt/modules/zonecfg.py\n@@ -139,6 +139,8 @@\n             rval = {}\n             for pair in listparser.split(value[1:-1])[1::2]:\n                 pair = pair.split(\"=\")\n+                if '\"' in pair[1]:\n+                    pair[1] = pair[1].replace('\"', \"\")\n                 if pair[1].isdigit():\n                     rval[pair[0]] = int(pair[1])\n                 elif pair[1] == \"true\":\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c276.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c276.py::test_regression_quoted_value_in_dict"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c276.py::test_preservation_unquoted_and_scalar"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\{'comment': '\"web tier\"', 'name': 'net0'\\} == \\{'comment': 'web tier', 'name': 'net0'\\}$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c276.py::test_regression_quoted_value_in_dict"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000276/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c276.py::test_preservation_unquoted_and_scalar"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000276/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c276.py::test_regression_quoted_value_in_dict"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000276/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c276.py::test_preservation_unquoted_and_scalar"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000276/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c276.py::test_regression_quoted_value_in_dict"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000276/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c276.py::test_preservation_unquoted_and_scalar"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000276/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000276/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000276/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000276/original_regression.log",
+      "data/evidence/salt-synthetic-000276/original_preservation.log",
+      "data/evidence/salt-synthetic-000276/buggy_regression.log",
+      "data/evidence/salt-synthetic-000276/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000276/patch_apply.log",
+      "data/evidence/salt-synthetic-000276/patched_regression.log",
+      "data/evidence/salt-synthetic-000276/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000276/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000276/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000276/test_synthetic_c276.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Second mutation of zonecfg._parse_value (family of C253). Multi-line fix (+2): quote stripping removed from the dict branch; the scalar branch still has it (soft hint)."
+    }
+  }
+}

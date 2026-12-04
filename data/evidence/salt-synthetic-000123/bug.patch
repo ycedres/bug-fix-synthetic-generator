@@ -1,0 +1,11 @@
+--- a/salt/utils/dns.py
++++ b/salt/utils/dns.py
+@@ -208,7 +208,7 @@
+         # spaces in digest fields are allowed
+         assert len(rec_fields) >= len(schema)
+         if len(rec_fields) > len(schema):
+-            cutoff = len(schema) - 1
++            cutoff = len(schema)
+             rec_fields = rec_fields[0:cutoff] + ["".join(rec_fields[cutoff:])]
+ 
+         if len(schema) == 1:

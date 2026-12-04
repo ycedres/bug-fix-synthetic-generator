@@ -8,16 +8,32 @@ class MutationError(ValueError):
     """Raised when a mutation spec is invalid or not a single semantic change."""
 
 
-def symbol_span(source, symbol):
-    """Return (start_line, end_line), 1-based inclusive, of a top-level def.
+_DEFS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
-    Decorators are included in the span.
+
+def _span(node):
+    return min([node.lineno] + [d.lineno for d in node.decorator_list]), node.end_lineno
+
+
+def symbol_span(source, symbol):
+    """Return (start_line, end_line), 1-based inclusive, of a symbol.
+
+    ``symbol`` is a top-level function name, a top-level class name (the whole
+    class), or ``Class.method`` for a method defined directly in a top-level
+    class. Decorators are included in the span.
     """
     tree = ast.parse(source)
+    if "." in symbol:
+        cls_name, meth = symbol.split(".", 1)
+        for node in tree.body:
+            if isinstance(node, ast.ClassDef) and node.name == cls_name:
+                for sub in node.body:
+                    if isinstance(sub, _DEFS) and sub.name == meth:
+                        return _span(sub)
+        raise MutationError(f"method {symbol!r} not found")
     for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == symbol:
-            start = min([node.lineno] + [d.lineno for d in node.decorator_list])
-            return start, node.end_lineno
+        if isinstance(node, _DEFS + (ast.ClassDef,)) and node.name == symbol:
+            return _span(node)
     raise MutationError(f"top-level function {symbol!r} not found")
 
 
@@ -30,15 +46,21 @@ def _nth_index(text, needle, occurrence):
     return idx
 
 
-def apply_mutation(source, symbol, find, replace, occurrence=1):
+# Upper bound for multi-line mutations (spec key ``max_changed_lines``).
+MAX_CHANGED_LINES_LIMIT = 4
+
+
+def apply_mutation(source, symbol, find, replace, occurrence=1, max_changed_lines=1):
     """Apply one textual replacement inside ``symbol`` and validate it.
 
     Validation rules (any violation raises MutationError):
       * ``find`` must occur at least ``occurrence`` times within the symbol.
       * The mutated module must parse.
       * The AST must change (rejects formatting/comment-only edits).
-      * Exactly one source line is changed, added, or removed.
-      * The changed line lies inside the target symbol.
+      * Between 1 and ``max_changed_lines`` source lines are changed, added,
+        or removed (default 1; at most MAX_CHANGED_LINES_LIMIT), and they form
+        one contiguous block, so the fix is a single hunk.
+      * Every changed line lies inside the target symbol.
     """
     if not find:
         raise MutationError("empty find string")
@@ -63,11 +85,19 @@ def apply_mutation(source, symbol, find, replace, occurrence=1):
     if ast.dump(ast.parse(source)) == ast.dump(new_tree):
         raise MutationError("mutation does not change the AST (formatting-only)")
 
+    if not 1 <= max_changed_lines <= MAX_CHANGED_LINES_LIMIT:
+        raise MutationError(f"max_changed_lines must be 1..{MAX_CHANGED_LINES_LIMIT}")
     changed = changed_line_numbers(source, mutated)
-    if len(changed) != 1:
-        raise MutationError(f"expected exactly one changed line, got {len(changed)}")
-    line_no = changed[0]
-    if not start <= line_no <= end:
+    if not changed:
+        raise MutationError("mutation changes no line")
+    if len(changed) > max_changed_lines:
+        if max_changed_lines == 1:
+            raise MutationError(f"expected exactly one changed line, got {len(changed)}")
+        raise MutationError(
+            f"expected at most {max_changed_lines} changed lines, got {len(changed)}")
+    if changed != list(range(changed[0], changed[0] + len(changed))):
+        raise MutationError("changed lines are not one contiguous block")
+    if not (start <= changed[0] and changed[-1] <= end):
         raise MutationError("changed line falls outside the target symbol")
     return mutated
 

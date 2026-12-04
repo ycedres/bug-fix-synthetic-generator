@@ -1,0 +1,11 @@
+--- a/salt/modules/nxos.py
++++ b/salt/modules/nxos.py
+@@ -600,7 +600,7 @@
+ 
+ 
+ def _parse_config_result(data):
+-    command_list = " ; ".join(data[0])
++    command_list = " ; ".join([x.strip() for x in data[0]])
+     config_result = data[1]
+     if isinstance(config_result, list):
+         result = ""

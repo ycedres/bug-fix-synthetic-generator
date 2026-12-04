@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000294",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/states/module.py",
+    "symbol": "_get_dict_result",
+    "source_symbol": "salt/states/module.py::_get_dict_result",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261416,
+    "template_family": "salt.states.module::_get_dict_result",
+    "candidate_id": "C294",
+    "mutation_type": "wrong_operator",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "module.run treats a negative retcode as success",
+    "description": "A process killed by a signal has a negative return code, for example -9. `salt.states.module._get_dict_result({'retcode': -9})` returns True, so `module.run` reports success. Return code 0 is success and positive codes are failures, as expected.",
+    "steps_to_reproduce": [
+      ">>> from salt.states.module import _get_dict_result",
+      ">>> _get_dict_result({'retcode': -9})"
+    ],
+    "expected_behavior": "False",
+    "actual_behavior": "True"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/states/module.py",
+        "content": "\n\ndef _get_dict_result(node):\n    ret = True\n    for key, val in node.items():\n        if (key == \"result\" and val is False) or (key == \"retcode\" and val > 0):\n            ret = False\n            break\n        elif isinstance(val, dict):\n            ret = _get_dict_result(val)\n            if ret is False:\n                break\n    return ret\n\n\n",
+        "excerpt": true,
+        "start_line": 676,
+        "end_line": 690,
+        "total_lines": 691,
+        "full_file_sha256": "ce27102149f8160d6bc2476062b191c8c425aee7a7af0c44d90b881cc685b453"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Treat any non-zero retcode as failure",
+    "description": "Negative return codes are failures too.",
+    "diff": "--- a/salt/states/module.py\n+++ b/salt/states/module.py\n@@ -678,7 +678,7 @@\n def _get_dict_result(node):\n     ret = True\n     for key, val in node.items():\n-        if (key == \"result\" and val is False) or (key == \"retcode\" and val > 0):\n+        if (key == \"result\" and val is False) or (key == \"retcode\" and val != 0):\n             ret = False\n             break\n         elif isinstance(val, dict):\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c294.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c294.py::test_regression_negative_retcode"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c294.py::test_preservation_zero_and_positive"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert True is False$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c294.py::test_regression_negative_retcode"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.57,
+        "log": "data/evidence/salt-synthetic-000294/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c294.py::test_preservation_zero_and_positive"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000294/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c294.py::test_regression_negative_retcode"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000294/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c294.py::test_preservation_zero_and_positive"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000294/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c294.py::test_regression_negative_retcode"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000294/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c294.py::test_preservation_zero_and_positive"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000294/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000294/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000294/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000294/original_regression.log",
+      "data/evidence/salt-synthetic-000294/original_preservation.log",
+      "data/evidence/salt-synthetic-000294/buggy_regression.log",
+      "data/evidence/salt-synthetic-000294/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000294/patch_apply.log",
+      "data/evidence/salt-synthetic-000294/patched_regression.log",
+      "data/evidence/salt-synthetic-000294/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000294/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000294/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000294/test_synthetic_c294.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Second mutation of module._get_dict_result (family of C289). != 0 narrowed to > 0."
+    }
+  }
+}

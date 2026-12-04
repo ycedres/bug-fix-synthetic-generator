@@ -1,0 +1,11 @@
+--- a/salt/states/pkg.py
++++ b/salt/states/pkg.py
+@@ -157,7 +157,7 @@
+     version_conditions_string = version_conditions_string.strip()
+     if not version_conditions_string:
+         return result
+-    for version_condition in version_conditions_string.split(","):
++    for version_condition in version_conditions_string.split(";"):
+         operator_and_version = _get_comparison_spec(version_condition)
+         result.append(operator_and_version)
+     return result

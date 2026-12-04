@@ -1,0 +1,10 @@
+--- a/salt/beacons/btmp.py
++++ b/salt/beacons/btmp.py
+@@ -145,7 +145,6 @@
+ 
+     if not isinstance(trange, dict):
+         status = False
+-        msg = "The time_range parameter for btmp beacon must be a dictionary."
+ 
+     if not all(k in trange for k in ("start", "end")):
+         status = False

@@ -1,0 +1,11 @@
+--- a/salt/states/pkg.py
++++ b/salt/states/pkg.py
+@@ -130,7 +130,7 @@
+     comparison, and "==" will be the operator returned.
+     """
+     oper, verstr = salt.utils.pkg.split_comparison(pkgver.strip())
+-    if oper in ("=", ""):
++    if oper == "=":
+         oper = "=="
+     return oper, verstr
+ 

@@ -1,0 +1,11 @@
+--- a/salt/utils/roster_matcher.py
++++ b/salt/utils/roster_matcher.py
+@@ -33,7 +33,7 @@
+     """
+     try:
+         # A comma-delimited string
+-        return set(tgt.split(","))
++        return set(tgt.split(" "))
+     except AttributeError:
+         # Assume tgt is already a non-string iterable.
+         return set(tgt)

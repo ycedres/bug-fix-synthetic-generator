@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000222",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/pillar/stack.py",
+    "symbol": "_cleanup",
+    "source_symbol": "salt/pillar/stack.py::_cleanup",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261344,
+    "template_family": "salt.pillar.stack::_cleanup",
+    "candidate_id": "C222",
+    "mutation_type": "missing_branch",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "PillarStack leaves strategy markers in list pillars",
+    "description": "After merging, `salt.pillar.stack._cleanup()` removes the `__` strategy markers from the pillar data. In a list like `[{'__': 'overwrite'}, 'x']` the marker stays in the final pillar, so minions see an extra `{'__': 'overwrite'}` item. Markers in dicts are removed correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.pillar.stack import _cleanup",
+      ">>> _cleanup([{'__': 'overwrite'}, 'x'])"
+    ],
+    "expected_behavior": "['x']",
+    "actual_behavior": "[{'__': 'overwrite'}, 'x']"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/pillar/stack.py",
+        "content": "\n\ndef _cleanup(obj):\n    if obj:\n        if isinstance(obj, dict):\n            obj.pop(\"__\", None)\n            for k, v in obj.items():\n                obj[k] = _cleanup(v)\n    return obj\n\n\n",
+        "excerpt": true,
+        "start_line": 491,
+        "end_line": 501,
+        "total_lines": 563,
+        "full_file_sha256": "c5964532fd7cf67a6b4957efdeefa8b71c7520ab683ce338c32ef5970eae181f"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Remove strategy markers from lists in _cleanup()",
+    "description": "Lists carry their marker as the first item.",
+    "diff": "--- a/salt/pillar/stack.py\n+++ b/salt/pillar/stack.py\n@@ -496,6 +496,8 @@\n             obj.pop(\"__\", None)\n             for k, v in obj.items():\n                 obj[k] = _cleanup(v)\n+        elif isinstance(obj, list) and isinstance(obj[0], dict) and \"__\" in obj[0]:\n+            del obj[0]\n     return obj\n \n \n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c222.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c222.py::test_regression_list_strategy_marker_removed"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c222.py::test_preservation_dicts_and_plain_lists"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\[\\{'__': 'overwrite'\\}, 'x'\\] == \\['x'\\]$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c222.py::test_regression_list_strategy_marker_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000222/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c222.py::test_preservation_dicts_and_plain_lists"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000222/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c222.py::test_regression_list_strategy_marker_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000222/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c222.py::test_preservation_dicts_and_plain_lists"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000222/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c222.py::test_regression_list_strategy_marker_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000222/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c222.py::test_preservation_dicts_and_plain_lists"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000222/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000222/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000222/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000222/original_regression.log",
+      "data/evidence/salt-synthetic-000222/original_preservation.log",
+      "data/evidence/salt-synthetic-000222/buggy_regression.log",
+      "data/evidence/salt-synthetic-000222/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000222/patch_apply.log",
+      "data/evidence/salt-synthetic-000222/patched_regression.log",
+      "data/evidence/salt-synthetic-000222/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000222/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000222/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000222/test_synthetic_c222.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Pillar helper. Multi-line fix (+2/-0): restores the list branch (elif + del)."
+    }
+  }
+}

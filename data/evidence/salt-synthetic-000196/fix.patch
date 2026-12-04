@@ -1,0 +1,11 @@
+--- a/salt/modules/publish.py
++++ b/salt/modules/publish.py
+@@ -34,7 +34,7 @@
+     if yaml_args is None:
+         return []
+     elif not isinstance(yaml_args, list):
+-        return yaml_args
++        return [yaml_args]
+     else:
+         return yaml_args
+ 

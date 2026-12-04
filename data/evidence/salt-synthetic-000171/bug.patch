@@ -1,0 +1,11 @@
+--- a/salt/modules/dnsutil.py
++++ b/salt/modules/dnsutil.py
+@@ -204,7 +204,7 @@
+     if "H" in timestr:
+         seconds = int(timestr.replace("H", "")) * 3600
+     elif "D" in timestr:
+-        seconds = int(timestr.replace("D", "")) * 86400
++        seconds = int(timestr.replace("D", "")) * 3600
+     elif "W" in timestr:
+         seconds = 604800
+     else:

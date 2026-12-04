@@ -1,0 +1,11 @@
+--- a/salt/utils/immutabletypes.py
++++ b/salt/utils/immutabletypes.py
+@@ -115,7 +115,7 @@
+     if isinstance(obj, dict):
+         return ImmutableDict(obj)
+     if isinstance(obj, list):
+-        return ImmutableList(obj)
++        return ImmutableSet(obj)
+     if isinstance(obj, set):
+         return ImmutableSet(obj)
+     return obj

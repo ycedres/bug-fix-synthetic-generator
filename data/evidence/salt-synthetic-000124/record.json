@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000124",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/dns.py",
+    "symbol": "_data_clean",
+    "source_symbol": "salt/utils/dns.py::_data_clean",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261246,
+    "template_family": "salt.utils.dns::_data_clean",
+    "candidate_id": "C124",
+    "mutation_type": "off_by_one",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "Quoted TXT data keeps a trailing quote",
+    "description": "`salt.utils.dns._data_clean()` strips surrounding quotes from record data returned by lookups. For `\"v=spf1 -all\"` the leading quote is removed but the trailing one stays, so SPF parsing fails. Unquoted data is only stripped of whitespace, as expected.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.dns import _data_clean",
+      ">>> _data_clean('\"v=spf1 -all\"')"
+    ],
+    "expected_behavior": "'v=spf1 -all'",
+    "actual_behavior": "'v=spf1 -all\"'"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/dns.py",
+        "content": "\n\ndef _data_clean(data):\n    data = data.strip(string.whitespace)\n    if data.startswith(('\"', \"'\")) and data.endswith(('\"', \"'\")):\n        return data[1:]\n    else:\n        return data\n\n\n",
+        "excerpt": true,
+        "start_line": 260,
+        "end_line": 269,
+        "total_lines": 1245,
+        "full_file_sha256": "d62c35800d43153853475ee4b1a6abf0d3839cba70679b4c8a03d3da477f244b"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Strip the closing quote in _data_clean()",
+    "description": "Remove both surrounding quote characters.",
+    "diff": "--- a/salt/utils/dns.py\n+++ b/salt/utils/dns.py\n@@ -262,7 +262,7 @@\n def _data_clean(data):\n     data = data.strip(string.whitespace)\n     if data.startswith(('\"', \"'\")) and data.endswith(('\"', \"'\")):\n-        return data[1:]\n+        return data[1:-1]\n     else:\n         return data\n \n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c124.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c124.py::test_regression_quotes_removed_both_sides"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c124.py::test_preservation_unquoted_values"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 'v=spf1 -all\"' == 'v=spf1 -all'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c124.py::test_regression_quotes_removed_both_sides"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.58,
+        "log": "data/evidence/salt-synthetic-000124/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c124.py::test_preservation_unquoted_values"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.56,
+        "log": "data/evidence/salt-synthetic-000124/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c124.py::test_regression_quotes_removed_both_sides"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.56,
+        "log": "data/evidence/salt-synthetic-000124/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c124.py::test_preservation_unquoted_values"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.59,
+        "log": "data/evidence/salt-synthetic-000124/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c124.py::test_regression_quotes_removed_both_sides"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.56,
+        "log": "data/evidence/salt-synthetic-000124/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c124.py::test_preservation_unquoted_values"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.58,
+        "log": "data/evidence/salt-synthetic-000124/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000124/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000124/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000124/original_regression.log",
+      "data/evidence/salt-synthetic-000124/original_preservation.log",
+      "data/evidence/salt-synthetic-000124/buggy_regression.log",
+      "data/evidence/salt-synthetic-000124/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000124/patch_apply.log",
+      "data/evidence/salt-synthetic-000124/patched_regression.log",
+      "data/evidence/salt-synthetic-000124/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000124/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000124/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000124/test_synthetic_c124.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Slice drops only the leading quote."
+    }
+  }
+}

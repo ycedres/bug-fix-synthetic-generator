@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000236",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/modules/freebsdports.py",
+    "symbol": "_normalize",
+    "source_symbol": "salt/modules/freebsdports.py::_normalize",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261358,
+    "template_family": "salt.modules.freebsdports::_normalize",
+    "candidate_id": "C236",
+    "mutation_type": "missing_normalization",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "ports.config writes upper-case option values",
+    "description": "`salt.modules.freebsdports._normalize('ON')` should normalise option values to `on`/`off` for the port options file. It returns `'ON'`, so the options file contains values the ports framework does not read. Booleans and lower-case strings are normalised correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.modules.freebsdports import _normalize",
+      ">>> _normalize('ON')"
+    ],
+    "expected_behavior": "'on'",
+    "actual_behavior": "'ON'"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/modules/freebsdports.py",
+        "content": "\n\ndef _normalize(val):\n    \"\"\"\n    Fix Salt's yaml-ification of on/off, and otherwise normalize the on/off\n    values to be used in writing the options file\n    \"\"\"\n    if isinstance(val, bool):\n        return \"on\" if val else \"off\"\n    return str(val)\n\n\n",
+        "excerpt": true,
+        "start_line": 132,
+        "end_line": 143,
+        "total_lines": 471,
+        "full_file_sha256": "925e96552d8c09b1512bdc4c6472e45d37a78f78a56a0ab8096dca725b95951b"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Lower-case string option values in _normalize()",
+    "description": "Normalise strings as well as booleans.",
+    "diff": "--- a/salt/modules/freebsdports.py\n+++ b/salt/modules/freebsdports.py\n@@ -138,7 +138,7 @@\n     \"\"\"\n     if isinstance(val, bool):\n         return \"on\" if val else \"off\"\n-    return str(val)\n+    return str(val).lower()\n \n \n def install(name, clean=True):\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c236.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c236.py::test_regression_uppercase_string"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c236.py::test_preservation_bools_and_lowercase"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 'ON' == 'on'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c236.py::test_regression_uppercase_string"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000236/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c236.py::test_preservation_bools_and_lowercase"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000236/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c236.py::test_regression_uppercase_string"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000236/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c236.py::test_preservation_bools_and_lowercase"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000236/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c236.py::test_regression_uppercase_string"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000236/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c236.py::test_preservation_bools_and_lowercase"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000236/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000236/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000236/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000236/original_regression.log",
+      "data/evidence/salt-synthetic-000236/original_preservation.log",
+      "data/evidence/salt-synthetic-000236/buggy_regression.log",
+      "data/evidence/salt-synthetic-000236/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000236/patch_apply.log",
+      "data/evidence/salt-synthetic-000236/patched_regression.log",
+      "data/evidence/salt-synthetic-000236/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000236/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000236/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000236/test_synthetic_c236.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Module helper. Missing lower(); docstring states the intent."
+    }
+  }
+}

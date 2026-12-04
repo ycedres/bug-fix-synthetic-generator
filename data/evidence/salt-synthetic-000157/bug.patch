@@ -1,0 +1,11 @@
+--- a/salt/output/txt.py
++++ b/salt/output/txt.py
+@@ -31,7 +31,7 @@
+                 ret += f"{key}: {value}\n"
+     else:
+         try:
+-            ret += data + "\n"
++            ret += data
+         except TypeError:
+             # For non-dictionary, non-string data, just use print
+             ret += f"{pprint.pformat(data)}\n"

@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000199",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/modules/nxos.py",
+    "symbol": "_parse_config_result",
+    "source_symbol": "salt/modules/nxos.py::_parse_config_result",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261321,
+    "template_family": "salt.modules.nxos::_parse_config_result",
+    "candidate_id": "C199",
+    "mutation_type": "missing_normalization",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "nxos config results show doubled spaces around ';'",
+    "description": "`salt.modules.nxos._parse_config_result()` joins the sent commands with ` ; `. Commands that came with surrounding whitespace keep it, giving `interface Eth1/1  ;  shutdown`. The config result part is extracted correctly for list, dict and string replies.",
+    "steps_to_reproduce": [
+      ">>> from salt.modules.nxos import _parse_config_result",
+      ">>> _parse_config_result([['interface Eth1/1 ', ' shutdown'], ['ok']])"
+    ],
+    "expected_behavior": "['interface Eth1/1 ; shutdown', 'ok']",
+    "actual_behavior": "['interface Eth1/1  ;  shutdown', 'ok']"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/modules/nxos.py",
+        "content": "\n\ndef _parse_config_result(data):\n    command_list = \" ; \".join(data[0])\n    config_result = data[1]\n    if isinstance(config_result, list):\n        result = \"\"\n        if isinstance(config_result[0], dict):\n            for key in config_result[0]:\n                result += config_result[0][key]\n            config_result = result\n        else:\n            config_result = config_result[0]\n    return [command_list, config_result]\n\n\n",
+        "excerpt": true,
+        "start_line": 600,
+        "end_line": 615,
+        "total_lines": 878,
+        "full_file_sha256": "75e7b44c67adba4d355f1632fd9d7ba83cea35b60742f1673eccf6c6ddd7019e"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Strip commands before joining them",
+    "description": "Remove surrounding whitespace from each command.",
+    "diff": "--- a/salt/modules/nxos.py\n+++ b/salt/modules/nxos.py\n@@ -600,7 +600,7 @@\n \n \n def _parse_config_result(data):\n-    command_list = \" ; \".join(data[0])\n+    command_list = \" ; \".join([x.strip() for x in data[0]])\n     config_result = data[1]\n     if isinstance(config_result, list):\n         result = \"\"\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c199.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c199.py::test_regression_commands_stripped"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c199.py::test_preservation_result_shapes"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\['interface Eth1/1  ;  shutdown', 'ok'\\] == \\['interface Eth1/1 ; shutdown', 'ok'\\]$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c199.py::test_regression_commands_stripped"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000199/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c199.py::test_preservation_result_shapes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000199/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c199.py::test_regression_commands_stripped"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000199/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c199.py::test_preservation_result_shapes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000199/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c199.py::test_regression_commands_stripped"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000199/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c199.py::test_preservation_result_shapes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000199/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000199/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000199/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000199/original_regression.log",
+      "data/evidence/salt-synthetic-000199/original_preservation.log",
+      "data/evidence/salt-synthetic-000199/buggy_regression.log",
+      "data/evidence/salt-synthetic-000199/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000199/patch_apply.log",
+      "data/evidence/salt-synthetic-000199/patched_regression.log",
+      "data/evidence/salt-synthetic-000199/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000199/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000199/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000199/test_synthetic_c199.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Pure helper. Missing strip()."
+    }
+  }
+}

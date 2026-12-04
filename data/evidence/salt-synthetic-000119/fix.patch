@@ -1,0 +1,11 @@
+--- a/salt/utils/timeutil.py
++++ b/salt/utils/timeutil.py
+@@ -22,7 +22,7 @@
+             hours = 0
+             minutes = time_in
+         else:
+-            time_in = time_in.replace("h", "")
++            time_in = time_in.replace("h", ":")
+             time_in = time_in.replace("m", "")
+             try:
+                 hours, minutes = time_in.split(":")

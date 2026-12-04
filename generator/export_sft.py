@@ -6,6 +6,7 @@ Reads data/raw/examples.jsonl (verified records only) and writes:
   data/splits/manifest.json            persistent family -> split mapping
   data/splits/{train,validation,test}.jsonl   rich records
   data/sft/{train,validation,test}.jsonl      chat-format records
+  data/sft/train_augmented.jsonl       train rows plus training-only variants
   data/evaluation_manifest.jsonl       hidden tests + patch instructions
   data/splits/audit.json               split counts and cross-split audit
 """
@@ -13,7 +14,7 @@ Reads data/raw/examples.jsonl (verified records only) and writes:
 import json
 import sys
 
-from generator import config
+from generator import augment, config
 from generator.prompt import render_user_prompt
 from generator.schema import validate_example
 from generator.splits import (
@@ -130,6 +131,41 @@ def main():
                     sf.write(json.dumps(sft, ensure_ascii=False) + "\n")
                     ef.write(json.dumps(eval_entry(rec, split), sort_keys=True) + "\n")
 
+    # Training-only augmentation: train records plus their variants.
+    variants = augment.load_issue_variants()
+    train_ids = {r["id"] for r in split_map["train"]}
+    not_train = sorted(set(variants) - train_ids)
+    if not_train:
+        print(f"issue variants exist for non-train records: {not_train}", file=sys.stderr)
+        return 1
+
+    def read_original(path):
+        p = config.BASE_SNAPSHOT / path
+        return p.read_text() if p.exists() else None
+
+    def read_test(rec):
+        return (config.PROJECT_ROOT / rec["verification"]["hidden_test_file"]).read_text()
+
+    try:
+        extra, aug_stats = augment.augment_train(
+            split_map["train"], variants, read_original, read_test)
+    except augment.AugmentationError as exc:
+        print(f"augmentation failed: {exc}", file=sys.stderr)
+        return 1
+    if not config.BASE_SNAPSHOT.exists():
+        print("warning: work/base missing; wide-excerpt variants skipped "
+              "(run python3 -m generator.build preflight)", file=sys.stderr)
+    with open(config.SFT_TRAIN_AUGMENTED, "w") as af:
+        for rec in split_map["train"]:
+            af.write(json.dumps(to_sft(rec), ensure_ascii=False) + "\n")
+        for kind, rec in extra:
+            sft = to_sft(rec)
+            probs = leak_check_prompt(rec, sft["messages"][1]["content"])
+            if probs:
+                prompt_problems[f"{rec['id']}:{kind}"] = probs
+            af.write(json.dumps(sft, ensure_ascii=False) + "\n")
+    aug_stats["rows"] = len(split_map["train"]) + len(extra)
+
     audit = {
         "families_per_split": {
             s: sorted({r["provenance"]["template_family"] for r in split_map[s]}) for s in SPLITS
@@ -141,9 +177,11 @@ def main():
         ),
         "prompt_leakage": prompt_problems,
         "coverage": coverage,
+        "augmentation": aug_stats,
     }
     (config.SPLITS_DIR / "audit.json").write_text(json.dumps(audit, indent=2) + "\n")
-    print(json.dumps({k: audit[k] for k in ("examples_per_split", "prompt_leakage")}, indent=2))
+    print(json.dumps({k: audit[k] for k in ("examples_per_split", "prompt_leakage",
+                                             "augmentation")}, indent=2))
     print(f"near-duplicate findings: {len(audit['near_duplicates']['findings'])}")
     return 1 if prompt_problems else 0
 

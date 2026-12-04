@@ -1,0 +1,11 @@
+--- a/salt/utils/event.py
++++ b/salt/utils/event.py
+@@ -195,7 +195,7 @@
+     """
+     parts = [base, TAGS.get(prefix, prefix)]
+     if hasattr(suffix, "append"):  # list so extend parts
+-        parts.extend(suffix)
++        parts.append(suffix)
+     else:  # string so append
+         parts.append(suffix)
+ 

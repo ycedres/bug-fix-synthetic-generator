@@ -1,0 +1,247 @@
+{
+  "id": "salt-synthetic-000166",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/cache.py",
+    "symbol": "CacheDict.__setitem__",
+    "source_symbol": "salt/utils/cache.py::CacheDict.__setitem__",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261288,
+    "template_family": "salt.utils.cache::CacheDict.__setitem__",
+    "candidate_id": "C166",
+    "mutation_type": "missing_statement",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "CacheDict entries do not expire",
+    "description": "`salt.utils.cache.CacheDict(ttl)` should drop entries older than `ttl` seconds when they are accessed. Entries stored with `d[key] = value` do not expire: with a negative ttl, `key in d` is still True right after storing it. Lookups of fresh entries work.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.cache import CacheDict",
+      ">>> d = CacheDict(-1)",
+      ">>> d['a'] = 1",
+      ">>> 'a' in d"
+    ],
+    "expected_behavior": "False",
+    "actual_behavior": "True"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/cache.py",
+        "content": "        return dict.__getitem__(self, key)\n\n    def __setitem__(self, key, val):\n        \"\"\"\n        Make sure to update the key cache time\n        \"\"\"\n        dict.__setitem__(self, key, val)\n\n    def __contains__(self, key):\n",
+        "excerpt": true,
+        "start_line": 70,
+        "end_line": 78,
+        "total_lines": 427,
+        "full_file_sha256": "ee1a5eb4a0cd44dca7a9a3b868319f816c081929b5b064904012e39dc11944fb"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Record the store time in CacheDict.__setitem__",
+    "description": "Expiry needs the time each key was set.",
+    "diff": "--- a/salt/utils/cache.py\n+++ b/salt/utils/cache.py\n@@ -73,6 +73,7 @@\n         \"\"\"\n         Make sure to update the key cache time\n         \"\"\"\n+        self._key_cache_time[key] = time.time()\n         dict.__setitem__(self, key, val)\n \n     def __contains__(self, key):\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c166.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c166.py::test_regression_expired_item_removed"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c166.py::test_preservation_fresh_items"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert True is False$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c166.py::test_regression_expired_item_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.56,
+        "log": "data/evidence/salt-synthetic-000166/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c166.py::test_preservation_fresh_items"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000166/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c166.py::test_regression_expired_item_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000166/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c166.py::test_preservation_fresh_items"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000166/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c166.py::test_regression_expired_item_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000166/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c166.py::test_preservation_fresh_items"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000166/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000166/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000166/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000166/original_regression.log",
+      "data/evidence/salt-synthetic-000166/original_preservation.log",
+      "data/evidence/salt-synthetic-000166/buggy_regression.log",
+      "data/evidence/salt-synthetic-000166/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000166/patch_apply.log",
+      "data/evidence/salt-synthetic-000166/patched_regression.log",
+      "data/evidence/salt-synthetic-000166/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000166/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000166/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000166/test_synthetic_c166.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Method symbol. Deleted timestamp line (fix +1/-0). The same line exists in CacheDisk.__setitem__, outside the excerpt; gate leak check is clean. Test uses ttl=-1 for determinism."
+    }
+  }
+}

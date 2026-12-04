@@ -1,0 +1,11 @@
+--- a/salt/states/archive.py
++++ b/salt/states/archive.py
+@@ -33,7 +33,7 @@
+     optionally contain a file path.
+     """
+     if path is None:
+-        return False
++        return True
+     try:
+         return os.path.isabs(path)
+     except AttributeError:

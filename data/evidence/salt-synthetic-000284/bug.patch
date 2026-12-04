@@ -1,0 +1,11 @@
+--- a/salt/states/kmod.py
++++ b/salt/states/kmod.py
+@@ -45,7 +45,7 @@
+     append ``comment`` to ``ret['comment']``
+     """
+     if ret["comment"]:
+-        ret["comment"] = ret["comment"].rstrip() + "\n" + comment
++        ret["comment"] = ret["comment"] + "\n" + comment
+     else:
+         ret["comment"] = comment
+ 

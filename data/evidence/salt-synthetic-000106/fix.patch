@@ -1,0 +1,11 @@
+--- a/salt/utils/locales.py
++++ b/salt/utils/locales.py
+@@ -53,7 +53,7 @@
+     work_st, comps["charmap"] = split(loc, " ")
+     work_st, comps["modifier"] = split(work_st, "@")
+     work_st, comps["codeset"] = split(work_st, ".")
+-    comps["territory"], comps["language"] = split(work_st, "_")
++    comps["language"], comps["territory"] = split(work_st, "_")
+     return comps
+ 
+ 

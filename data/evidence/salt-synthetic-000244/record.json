@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000244",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/find.py",
+    "symbol": "_parse_interval",
+    "source_symbol": "salt/utils/find.py::_parse_interval",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261366,
+    "template_family": "salt.utils.find::_parse_interval",
+    "candidate_id": "C244",
+    "mutation_type": "wrong_assignment",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "file.find mtime=1h30m is read as one hour",
+    "description": "`salt.utils.find._parse_interval('1h30m')` returns `(3600.0, 60, '')`: the resolution is right but the minutes are lost, so the interval is one hour instead of 90 minutes. Intervals with a single unit, modifiers and invalid input are handled correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.find import _parse_interval",
+      ">>> _parse_interval('1h30m')"
+    ],
+    "expected_behavior": "(5400.0, 60, '')",
+    "actual_behavior": "(3600.0, 60, '')"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/find.py",
+        "content": "\n\ndef _parse_interval(value):\n    \"\"\"\n    Convert an interval string like 1w3d6h into the number of seconds, time\n    resolution (1 unit of the smallest specified time unit) and the modifier(\n    '+', '-', or '').\n        w = week\n        d = day\n        h = hour\n        m = minute\n        s = second\n    \"\"\"\n    match = _INTERVAL_REGEX.match(str(value))\n    if match is None:\n        raise ValueError(f\"invalid time interval: '{value}'\")\n\n    result = 0\n    resolution = None\n    for name, multiplier in [\n        (\"second\", 1),\n        (\"minute\", 60),\n        (\"hour\", 60 * 60),\n        (\"day\", 60 * 60 * 24),\n        (\"week\", 60 * 60 * 24 * 7),\n    ]:\n        if match.group(name) is not None:\n            result = float(match.group(name)) * multiplier\n            if resolution is None:\n                resolution = multiplier\n\n    return result, resolution, match.group(\"modifier\")\n\n\n",
+        "excerpt": true,
+        "start_line": 150,
+        "end_line": 183,
+        "total_lines": 744,
+        "full_file_sha256": "a62e0424172f480e019b415efdb7b3cb5def5c2ccd1dd100ed2f6c6bf4ca28ca"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Sum all units in _parse_interval()",
+    "description": "Each unit adds to the interval.",
+    "diff": "--- a/salt/utils/find.py\n+++ b/salt/utils/find.py\n@@ -174,7 +174,7 @@\n         (\"week\", 60 * 60 * 24 * 7),\n     ]:\n         if match.group(name) is not None:\n-            result = float(match.group(name)) * multiplier\n+            result += float(match.group(name)) * multiplier\n             if resolution is None:\n                 resolution = multiplier\n \n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c244.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c244.py::test_regression_units_are_summed"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c244.py::test_preservation_single_unit_and_modifier"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\(3600\\.0, 60, ''\\) == \\(5400\\.0, 60, ''\\)$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c244.py::test_regression_units_are_summed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000244/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c244.py::test_preservation_single_unit_and_modifier"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000244/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c244.py::test_regression_units_are_summed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000244/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c244.py::test_preservation_single_unit_and_modifier"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000244/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c244.py::test_regression_units_are_summed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000244/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c244.py::test_preservation_single_unit_and_modifier"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000244/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000244/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000244/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000244/original_regression.log",
+      "data/evidence/salt-synthetic-000244/original_preservation.log",
+      "data/evidence/salt-synthetic-000244/buggy_regression.log",
+      "data/evidence/salt-synthetic-000244/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000244/patch_apply.log",
+      "data/evidence/salt-synthetic-000244/patched_regression.log",
+      "data/evidence/salt-synthetic-000244/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000244/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000244/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000244/test_synthetic_c244.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Second mutation of _parse_interval (family of C108). = instead of +=."
+    }
+  }
+}

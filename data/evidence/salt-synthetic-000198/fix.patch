@@ -1,0 +1,11 @@
+--- a/salt/modules/openvswitch.py
++++ b/salt/modules/openvswitch.py
+@@ -114,7 +114,7 @@
+             for elem in second:
+                 if not isinstance(elem, list) or len(elem) != 2:
+                     return obj
+-            return {elem[0]: elem[1] for elem in second}
++            return {elem[0]: _convert_json(elem[1]) for elem in second}
+         else:
+             return obj
+     elif isinstance(obj, list):

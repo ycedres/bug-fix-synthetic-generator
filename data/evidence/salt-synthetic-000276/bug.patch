@@ -1,0 +1,11 @@
+--- a/salt/modules/zonecfg.py
++++ b/salt/modules/zonecfg.py
+@@ -139,8 +139,6 @@
+             rval = {}
+             for pair in listparser.split(value[1:-1])[1::2]:
+                 pair = pair.split("=")
+-                if '"' in pair[1]:
+-                    pair[1] = pair[1].replace('"', "")
+                 if pair[1].isdigit():
+                     rval[pair[0]] = int(pair[1])
+                 elif pair[1] == "true":

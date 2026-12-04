@@ -1,0 +1,11 @@
+--- a/salt/modules/btrfs.py
++++ b/salt/modules/btrfs.py
+@@ -667,7 +667,7 @@
+     """
+     out = {}
+     for line in data.split("\n"):
+-        line = re.split(r"\s+", line, 1)
++        line = re.split(r"\s+", line)
+         if len(line) == 2:
+             out[line[0]] = line[1]
+ 

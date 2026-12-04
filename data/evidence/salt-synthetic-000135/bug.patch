@@ -1,0 +1,11 @@
+--- a/salt/utils/aggregation.py
++++ b/salt/utils/aggregation.py
+@@ -220,7 +220,7 @@
+     if isinstance(obj_a, Sequence) and isinstance(obj_b, Sequence):
+         response = obj_a.__class__(obj_a[:])
+         for value in obj_b:
+-            if value not in obj_a:
++            if value in obj_a:
+                 response.append(value)
+         return response
+ 

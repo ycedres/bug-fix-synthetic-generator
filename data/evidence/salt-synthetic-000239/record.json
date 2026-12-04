@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000239",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/grains/core.py",
+    "symbol": "_derive_os_grain",
+    "source_symbol": "salt/grains/core.py::_derive_os_grain",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261361,
+    "template_family": "salt.grains.core::_derive_os_grain",
+    "candidate_id": "C239",
+    "mutation_type": "missing_normalization",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "os grain is the long name for Red Hat Enterprise Linux",
+    "description": "`salt.grains.core._derive_os_grain('Red Hat Enterprise Linux')` should map the full name to the traditional short `os` grain `RedHat`. It returns `'Red Hat Enterprise'`, so states that match on `os: RedHat` stop applying. Names that have no short form are returned without the `Linux` suffix as before.",
+    "steps_to_reproduce": [
+      ">>> from salt.grains.core import _derive_os_grain",
+      ">>> _derive_os_grain('Red Hat Enterprise Linux')"
+    ],
+    "expected_behavior": "'RedHat'",
+    "actual_behavior": "'Red Hat Enterprise'"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/grains/core.py",
+        "content": "\n\ndef _derive_os_grain(osfullname, os_id=None):\n    \"\"\"\n    Derive the 'os' grain from the 'osfullname' grain\n\n    For deriving the 'os' grain from the os-release data,\n    pass NAME as 'osfullname' and ID as 'os_id'.\n\n    The 'os' grain that Salt traditionally uses is a shortened\n    version of the 'osfullname' grain.\n    \"\"\"\n    if (os_id, osfullname) in _ID_AND_NAME_TO_OS_NAME_MAP:\n        return _ID_AND_NAME_TO_OS_NAME_MAP[(os_id, osfullname)]\n\n    distroname = _REPLACE_LINUX_RE.sub(\"\", osfullname).strip()\n    # return the first ten characters with no spaces, lowercased\n    shortname = distroname.replace(\" \", \"\")[:10]\n    # this maps the long names from the /etc/DISTRO-release files to the\n    # traditional short names that Salt has used.\n    return _OS_NAME_MAP.get(shortname, distroname)\n\n\n",
+        "excerpt": true,
+        "start_line": 1827,
+        "end_line": 1849,
+        "total_lines": 3608,
+        "full_file_sha256": "61763d3e91ac5c86bd6f9f58aa9ae4753026a31f1aaec1385baf45949b761365"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Lower-case the short name before the os map lookup",
+    "description": "The map keys are lower-case.",
+    "diff": "--- a/salt/grains/core.py\n+++ b/salt/grains/core.py\n@@ -1841,7 +1841,7 @@\n \n     distroname = _REPLACE_LINUX_RE.sub(\"\", osfullname).strip()\n     # return the first ten characters with no spaces, lowercased\n-    shortname = distroname.replace(\" \", \"\")[:10]\n+    shortname = distroname.replace(\" \", \"\").lower()[:10]\n     # this maps the long names from the /etc/DISTRO-release files to the\n     # traditional short names that Salt has used.\n     return _OS_NAME_MAP.get(shortname, distroname)\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c239.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c239.py::test_regression_long_name_mapped"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c239.py::test_preservation_unmapped_names"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 'Red Hat Enterprise' == 'RedHat'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c239.py::test_regression_long_name_mapped"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.62,
+        "log": "data/evidence/salt-synthetic-000239/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c239.py::test_preservation_unmapped_names"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.59,
+        "log": "data/evidence/salt-synthetic-000239/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c239.py::test_regression_long_name_mapped"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.58,
+        "log": "data/evidence/salt-synthetic-000239/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c239.py::test_preservation_unmapped_names"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.61,
+        "log": "data/evidence/salt-synthetic-000239/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c239.py::test_regression_long_name_mapped"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.59,
+        "log": "data/evidence/salt-synthetic-000239/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c239.py::test_preservation_unmapped_names"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.61,
+        "log": "data/evidence/salt-synthetic-000239/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000239/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000239/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000239/original_regression.log",
+      "data/evidence/salt-synthetic-000239/original_preservation.log",
+      "data/evidence/salt-synthetic-000239/buggy_regression.log",
+      "data/evidence/salt-synthetic-000239/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000239/patch_apply.log",
+      "data/evidence/salt-synthetic-000239/patched_regression.log",
+      "data/evidence/salt-synthetic-000239/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000239/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000239/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000239/test_synthetic_c239.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Grains helper. Missing lower() before the map lookup; the comment says lowercased (soft hint). _OS_NAME_MAP is outside the excerpt."
+    }
+  }
+}

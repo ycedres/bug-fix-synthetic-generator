@@ -1,0 +1,11 @@
+--- a/salt/utils/oset.py
++++ b/salt/utils/oset.py
+@@ -159,7 +159,7 @@
+         if not self.items:
+             raise KeyError("Set is empty")
+ 
+-        elem = self.items[-1]
++        elem = self.items[0]
+         del self.items[-1]
+         del self.map[elem]
+         return elem

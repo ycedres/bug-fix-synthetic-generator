@@ -1,0 +1,11 @@
+--- a/salt/utils/mine.py
++++ b/salt/utils/mine.py
+@@ -97,7 +97,7 @@
+                 function_kwargs.update(item)
+             else:
+                 function_args.append(item)
+-        function_name = function_kwargs.get("mine_function", None)
++        function_name = function_kwargs.pop("mine_function", None)
+ 
+     minion_acl = salt.utils.data.filter_falsey(
+         {

@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000158",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/serializers/python.py",
+    "symbol": "serialize",
+    "source_symbol": "salt/serializers/python.py::serialize",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261280,
+    "template_family": "salt.serializers.python::serialize",
+    "candidate_id": "C158",
+    "mutation_type": "missing_argument",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "python serializer ignores pprint options such as width",
+    "description": "`salt.serializers.python.serialize()` documents that extra options are given to `pprint.pformat`. `serialize({'k': list(range(10))}, width=20)` still returns everything on one line. Without options, data (including OrderedDicts) is formatted as expected.",
+    "steps_to_reproduce": [
+      ">>> from salt.serializers.python import serialize",
+      ">>> serialize({'k': list(range(10))}, width=20)"
+    ],
+    "expected_behavior": "The list wrapped over several lines.",
+    "actual_behavior": "\"{'k': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]}\""
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/serializers/python.py",
+        "content": "\n\ndef serialize(obj, **options):\n    \"\"\"\n    Serialize Python data to a Python string representation (via pprint.format)\n\n    :param obj: the data structure to serialize\n    :param options: options given to pprint.format\n    \"\"\"\n\n    # round-trip this through JSON to avoid OrderedDict types\n    # there's probably a more performant way to do this...\n    # TODO remove json round-trip when all dataset will use\n    # serializers\n    return pprint.pformat(\n        salt.utils.json.loads(\n            salt.utils.json.dumps(obj, _json_module=_json), _json_module=_json\n        ),\n    )\n",
+        "excerpt": true,
+        "start_line": 23,
+        "end_line": 41,
+        "total_lines": 41,
+        "full_file_sha256": "a563fd0e69bb6284f8fdfa030de52fcc163d1704e70f6861e0709718c2a3cf48"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Pass options to pprint.pformat in the python serializer",
+    "description": "Forward the serializer options as documented.",
+    "diff": "--- a/salt/serializers/python.py\n+++ b/salt/serializers/python.py\n@@ -38,4 +38,5 @@\n         salt.utils.json.loads(\n             salt.utils.json.dumps(obj, _json_module=_json), _json_module=_json\n         ),\n+        **options,\n     )\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c158.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c158.py::test_regression_width_option_applied"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c158.py::test_preservation_plain_and_ordered_data"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert '\\\\n' in \"\\{'k': \\[0, 1, 2, 3, 4, 5, 6, 7, 8, 9\\]\\}\"$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c158.py::test_regression_width_option_applied"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000158/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c158.py::test_preservation_plain_and_ordered_data"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000158/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c158.py::test_regression_width_option_applied"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000158/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c158.py::test_preservation_plain_and_ordered_data"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000158/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c158.py::test_regression_width_option_applied"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000158/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c158.py::test_preservation_plain_and_ordered_data"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000158/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000158/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000158/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000158/original_regression.log",
+      "data/evidence/salt-synthetic-000158/original_preservation.log",
+      "data/evidence/salt-synthetic-000158/buggy_regression.log",
+      "data/evidence/salt-synthetic-000158/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000158/patch_apply.log",
+      "data/evidence/salt-synthetic-000158/patched_regression.log",
+      "data/evidence/salt-synthetic-000158/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000158/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000158/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000158/test_synthetic_c158.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Deleted **options line (fix is +1/-0). Matcher is the 'in' assertion."
+    }
+  }
+}

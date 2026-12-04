@@ -1,0 +1,11 @@
+--- a/salt/utils/textformat.py
++++ b/salt/utils/textformat.py
+@@ -168,7 +168,7 @@
+             green_blink_text = TextFormat('blink', 'green')
+             'The answer is: {0}'.format(green_blink_text(42))
+         """
+-        end = TextFormat("reset") if not reset else ""
++        end = TextFormat("reset") if reset else ""
+         return f"{self.sequence}{text}{end}"
+ 
+     def __str__(self):

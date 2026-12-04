@@ -84,7 +84,7 @@ def verify_candidate(
         try:
             mutated = apply_mutation(
                 original, spec["symbol"], spec["find"], spec["replace"],
-                spec.get("occurrence", 1),
+                spec.get("occurrence", 1), spec.get("max_changed_lines", 1),
             )
             bug_diff = unified_diff(spec["source_file"], original, mutated)
             fix_diff = unified_diff(spec["source_file"], mutated, original)

@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000200",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/modules/selinux.py",
+    "symbol": "_parse_protocol_port",
+    "source_symbol": "salt/modules/selinux.py::_parse_protocol_port",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261322,
+    "template_family": "salt.modules.selinux::_parse_protocol_port",
+    "candidate_id": "C200",
+    "mutation_type": "wrong_index",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "selinux port policies lose the end of a port range",
+    "description": "`salt.modules.selinux._parse_protocol_port('udp/20-21', None, None)` parses a `protocol/port` name; the docstring gives `udp/20-21` as an example. The returned port is `'20'` instead of the range `'20-21'`, so `selinux.port_add_policy` labels only one port. Invalid names still raise SaltInvocationError.",
+    "steps_to_reproduce": [
+      ">>> from salt.modules.selinux import _parse_protocol_port",
+      ">>> _parse_protocol_port('udp/20-21', None, None)"
+    ],
+    "expected_behavior": "('udp', '20-21')",
+    "actual_behavior": "('udp', '20')"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/modules/selinux.py",
+        "content": "\n\ndef _parse_protocol_port(name, protocol, port):\n    \"\"\"\n    .. versionadded:: 2019.2.0\n\n    Validates and parses the protocol and port/port range from the name\n    if both protocol and port are not provided.\n\n    If the name is in a valid format, the protocol and port are ignored if provided\n\n    Examples: tcp/8080 or udp/20-21\n    \"\"\"\n    protocol_port_pattern = r\"^(tcp|udp)\\/(([\\d]+)\\-?[\\d]+)$\"\n    name_parts = re.match(protocol_port_pattern, name)\n    if not name_parts:\n        name_parts = re.match(protocol_port_pattern, f\"{protocol}/{port}\")\n    if not name_parts:\n        raise SaltInvocationError(\n            'Invalid name \"{}\" format and protocol and port not provided or invalid:'\n            ' \"{}\" \"{}\".'.format(name, protocol, port)\n        )\n    return name_parts.group(1), name_parts.group(3)\n\n\n",
+        "excerpt": true,
+        "start_line": 380,
+        "end_line": 404,
+        "total_lines": 869,
+        "full_file_sha256": "e2eafd6808039560d33b31c20054ad445e02de96205ac69589f4346911dbaad8"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Return the whole port or range from _parse_protocol_port()",
+    "description": "Use the group that spans the full port specification.",
+    "diff": "--- a/salt/modules/selinux.py\n+++ b/salt/modules/selinux.py\n@@ -399,7 +399,7 @@\n             'Invalid name \"{}\" format and protocol and port not provided or invalid:'\n             ' \"{}\" \"{}\".'.format(name, protocol, port)\n         )\n-    return name_parts.group(1), name_parts.group(3)\n+    return name_parts.group(1), name_parts.group(2)\n \n \n def _context_dict_to_string(context):\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c200.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c200.py::test_regression_port_range_kept"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c200.py::test_preservation_invalid_names"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\('udp', '20'\\) == \\('udp', '20-21'\\)$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c200.py::test_regression_port_range_kept"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000200/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c200.py::test_preservation_invalid_names"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000200/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c200.py::test_regression_port_range_kept"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000200/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c200.py::test_preservation_invalid_names"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000200/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c200.py::test_regression_port_range_kept"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000200/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c200.py::test_preservation_invalid_names"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000200/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000200/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000200/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000200/original_regression.log",
+      "data/evidence/salt-synthetic-000200/original_preservation.log",
+      "data/evidence/salt-synthetic-000200/buggy_regression.log",
+      "data/evidence/salt-synthetic-000200/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000200/patch_apply.log",
+      "data/evidence/salt-synthetic-000200/patched_regression.log",
+      "data/evidence/salt-synthetic-000200/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000200/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000200/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000200/test_synthetic_c200.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Pure helper. Wrong regex group. Replaced before preview: the first idea (_validate_filetype inversion) had no meaningful preservation test."
+    }
+  }
+}

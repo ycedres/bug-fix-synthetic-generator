@@ -1,0 +1,11 @@
+--- a/salt/modules/disk.py
++++ b/salt/modules/disk.py
+@@ -69,7 +69,7 @@
+     allowed = ("a", "B", "h", "H", "i", "k", "l", "P", "t", "T", "x", "v")
+     for flag in args:
+         if flag in allowed:
+-            flags += flag
++            flags = flag
+         else:
+             raise CommandExecutionError(f"Invalid flag passed to {caller}")
+     return flags

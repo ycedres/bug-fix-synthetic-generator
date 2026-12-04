@@ -1,0 +1,11 @@
+--- a/salt/utils/templates.py
++++ b/salt/utils/templates.py
+@@ -258,7 +258,7 @@
+             x
+             for x in tb_data
+             if x[2] in ("top-level template code", "template", "<module>")
+-        ][-1]
++        ][0]
+     except IndexError:
+         pass
+ 

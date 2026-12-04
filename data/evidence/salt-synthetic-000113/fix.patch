@@ -1,0 +1,11 @@
+--- a/salt/utils/doc.py
++++ b/salt/utils/doc.py
+@@ -34,7 +34,7 @@
+                     func,
+                     exc_info=True,
+                 )
+-        if docstring == docstring_new:
++        if docstring != docstring_new:
+             docs[func] = docstring_new
+     return docs
+ 

@@ -79,6 +79,18 @@ class MutateTests(unittest.TestCase):
         with self.assertRaises(MutationError):
             symbol_span(SRC, "missing")
 
+    def test_symbol_span_class_and_method(self):
+        src = "class Box:\n    size = 1\n\n    def grow(self, n):\n        return self.size + n\n\n\ndef free():\n    return 0\n"
+        self.assertEqual(symbol_span(src, "Box"), (1, 5))
+        self.assertEqual(symbol_span(src, "Box.grow"), (4, 5))
+        for bad in ("Box.shrink", "free.grow", "Nope.grow"):
+            with self.assertRaises(MutationError):
+                symbol_span(src, bad)
+        mutated = apply_mutation(src, "Box.grow", "self.size + n", "self.size - n")
+        self.assertIn("self.size - n", mutated)
+        with self.assertRaises(MutationError):
+            apply_mutation(src, "Box.grow", "return 0", "return 1")
+
     def test_apply_valid_mutation(self):
         out = apply_mutation(SRC, "target", "value > 0", "value >= 0")
         self.assertIn("value >= 0", out)
@@ -106,6 +118,20 @@ class MutateTests(unittest.TestCase):
         with self.assertRaises(MutationError):
             apply_mutation(SRC, "target", "        return True\n    return False\n",
                            "        return False\n    return True\n")
+
+    def test_multi_line_change_allowed_when_declared(self):
+        out = apply_mutation(SRC, "target", "        return True\n    return False\n",
+                             "        return False\n    return True\n", max_changed_lines=2)
+        self.assertEqual(changed_line_numbers(SRC, out), [11, 12])
+        fix = unified_diff("pkg/mod.py", out, SRC)
+        self.assertEqual(diff_stats(fix), {"hunks": 1, "added": 2, "removed": 2})
+
+    def test_multi_line_change_over_declared_limit_rejected(self):
+        with self.assertRaises(MutationError):
+            apply_mutation(SRC, "target", "        return True\n    return False\n",
+                           "        return False\n    return True\n", max_changed_lines=1)
+        with self.assertRaises(MutationError):
+            apply_mutation(SRC, "target", "value > 0", "value >= 0", max_changed_lines=9)
 
     def test_syntax_error_rejected(self):
         with self.assertRaises(MutationError):
@@ -548,12 +574,13 @@ class CandidateSpecTests(unittest.TestCase):
         cids, fams = set(), set()
         for spec in CANDIDATES:
             src = (config.BASE_SNAPSHOT / spec["source_file"]).read_text()
+            max_lines = spec.get("max_changed_lines", 1)
             buggy = apply_mutation(src, spec["symbol"], spec["find"], spec["replace"],
-                                   spec.get("occurrence", 1))
+                                   spec.get("occurrence", 1), max_lines)
             fix = unified_diff(spec["source_file"], buggy, src)
             st = diff_stats(fix)
             self.assertEqual(st["hunks"], 1, spec["cid"])
-            self.assertLessEqual(st["added"] + st["removed"], 2, spec["cid"])
+            self.assertLessEqual(st["added"] + st["removed"], 2 * max_lines, spec["cid"])
             self.assertEqual(check_leakage(spec["issue"], fix, spec["test_source"],
                                            spec["mutation_type"]), [], spec["cid"])
             self.assertTrue(spec["regression_tests"] and spec["preservation_tests"])
@@ -614,3 +641,113 @@ class RedactTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AugmentTests(unittest.TestCase):
+    ORIG = "".join(f"x{i} = {i}\n" for i in range(1, 41)) + (
+        "def f(v):\n"
+        "    if v > 0:\n"
+        "        return 1\n"
+        "    return 0\n"
+    ) + "".join(f"y{i} = {i}\n" for i in range(1, 41))
+
+    def _record(self, find, replace, max_lines=1):
+        import hashlib
+        from generator.mutate import excerpt
+        buggy = apply_mutation(self.ORIG, "f", find, replace, max_changed_lines=max_lines)
+        start, end, text = excerpt(buggy, ["f"], 2)
+        return {
+            "id": "salt-synthetic-999999",
+            "issue": {"title": "f() returns 1 for zero", "description": "f(0) gives 1.",
+                      "steps_to_reproduce": [">>> f(0)"], "expected_behavior": "0",
+                      "actual_behavior": "1"},
+            "provenance": {"mutation_type": "boundary_condition"},
+            "pull_request": {"diff": unified_diff("m.py", buggy, self.ORIG)},
+            "repository_before": {"files": [{
+                "path": "m.py", "content": text, "excerpt": True, "start_line": start,
+                "end_line": end, "total_lines": len(buggy.splitlines()),
+                "full_file_sha256": hashlib.sha256(buggy.encode()).hexdigest()}]},
+        }, buggy
+
+    def test_rebuild_matches_buggy_file(self):
+        from generator.augment import rebuild_buggy_file
+        rec, buggy = self._record("v > 0", "v >= 0")
+        self.assertEqual(rebuild_buggy_file(rec, self.ORIG), buggy)
+
+    def test_rebuild_handles_line_count_change(self):
+        from generator.augment import rebuild_buggy_file
+        rec, buggy = self._record("    if v > 0:\n        return 1\n", "    return 1\n", max_lines=2)
+        self.assertEqual(rebuild_buggy_file(rec, self.ORIG), buggy)
+
+    def test_rebuild_rejects_wrong_original(self):
+        from generator.augment import AugmentationError, rebuild_buggy_file
+        rec, _ = self._record("v > 0", "v >= 0")
+        with self.assertRaises(AugmentationError):
+            rebuild_buggy_file(rec, self.ORIG.replace("x1 = 1", "x1 = 2"))
+
+    def test_widen_adds_context_and_keeps_target(self):
+        from generator.augment import widen
+        rec, buggy = self._record("v > 0", "v >= 0")
+        wide = widen(rec, self.ORIG, padding=10)
+        f, w = rec["repository_before"]["files"][0], wide["repository_before"]["files"][0]
+        self.assertEqual(w["start_line"], f["start_line"] - 10)
+        self.assertEqual(w["end_line"], f["end_line"] + 10)
+        self.assertIn(f["content"], w["content"])
+        self.assertEqual(wide["pull_request"]["diff"], rec["pull_request"]["diff"])
+        self.assertEqual(f["start_line"], rec["repository_before"]["files"][0]["start_line"])
+
+    def test_issue_variant_leak_is_reported(self):
+        from generator.augment import check_issue_variant
+        rec, _ = self._record("v > 0", "v >= 0")
+        ok = {"title": "Zero input gives the wrong result", "description": "Calling f(0) yields 1.",
+              "steps_to_reproduce": [">>> f(0)"], "expected_behavior": "It yields 0.",
+              "actual_behavior": "It yields 1."}
+        ex = rec["repository_before"]["files"][0]["content"]
+        self.assertEqual(check_issue_variant(rec, ok, "", ex), [])
+        leaky = dict(ok, description="Calling f(0) yields 1 because of `if v > 0:`.")
+        self.assertTrue(check_issue_variant(rec, leaky, "", ex))
+        self.assertTrue(check_issue_variant(rec, dict(rec["issue"]), "", ex))
+
+    def test_augment_train_raises_on_bad_variant(self):
+        from generator.augment import AugmentationError, augment_train
+        rec, _ = self._record("v > 0", "v >= 0")
+        bad = {rec["id"]: [dict(rec["issue"])]}
+        with self.assertRaises(AugmentationError):
+            augment_train([rec], bad, lambda p: self.ORIG, lambda r: "")
+        out, stats = augment_train([rec], {}, lambda p: self.ORIG, lambda r: "")
+        self.assertEqual([k for k, _ in out], ["wide_excerpt"])
+        self.assertEqual(stats["wide_excerpt"], 1)
+
+    def test_widen_safely_avoids_fixed_line_in_neighbour(self):
+        import hashlib
+        from generator.augment import augment_train, widen_safely
+        from generator.mutate import excerpt
+
+        def build(gap):
+            twin = "def g(v):\n    if v > 0:\n        return 2\n    return 0\n"
+            orig = ("".join(f"x{i} = {i}\n" for i in range(1, 41)) + twin
+                    + "".join(f"z{i} = {i}\n" for i in range(gap))
+                    + "def f(v):\n    if v > 0:\n        return 1\n    return 0\n"
+                    + "".join(f"y{i} = {i}\n" for i in range(1, 41)))
+            buggy = apply_mutation(orig, "f", "v > 0", "v >= 0")
+            start, end, text = excerpt(buggy, ["f"], 2)
+            rec = {"id": "salt-synthetic-999998",
+                   "pull_request": {"diff": unified_diff("m.py", buggy, orig)},
+                   "repository_before": {"files": [{
+                       "path": "m.py", "content": text, "excerpt": True,
+                       "start_line": start, "end_line": end,
+                       "total_lines": len(buggy.splitlines()),
+                       "full_file_sha256": hashlib.sha256(buggy.encode()).hexdigest()}]}}
+            return rec, orig
+
+        rec, orig = build(15)
+        wide = widen_safely(rec, orig)
+        self.assertIsNotNone(wide)
+        self.assertNotIn("    if v > 0:", wide["repository_before"]["files"][0]["content"].splitlines())
+        self.assertGreater(len(wide["repository_before"]["files"][0]["content"]),
+                           len(rec["repository_before"]["files"][0]["content"]))
+        rec, orig = build(0)
+        self.assertIsNone(widen_safely(rec, orig))
+        out, stats = augment_train([rec], {}, lambda p: orig, lambda r: "")
+        self.assertEqual(out, [])
+        self.assertEqual(stats["wide_excerpt_skipped"], 1)

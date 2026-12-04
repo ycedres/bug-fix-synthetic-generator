@@ -1,0 +1,11 @@
+--- a/salt/states/module.py
++++ b/salt/states/module.py
+@@ -678,7 +678,7 @@
+ def _get_dict_result(node):
+     ret = True
+     for key, val in node.items():
+-        if (key == "result" and val is False) or (key == "retcode" and val != 0):
++        if (key == "result" and val is False) or (key == "retcode" and val > 0):
+             ret = False
+             break
+         elif isinstance(val, dict):

@@ -1,0 +1,11 @@
+--- a/salt/modules/mongodb.py
++++ b/salt/modules/mongodb.py
+@@ -79,7 +79,7 @@
+     Potentially interprets a string as JSON for usage with mongo
+     """
+     try:
+-        if isinstance(objects, bytes):
++        if isinstance(objects, str):
+             objects = salt.utils.json.loads(objects)
+     except ValueError as err:
+         log.error("Could not parse objects: %s", err)

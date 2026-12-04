@@ -1,0 +1,11 @@
+--- a/salt/modules/syslog_ng.py
++++ b/salt/modules/syslog_ng.py
+@@ -529,7 +529,7 @@
+     return (
+         isinstance(arg, dict)
+         and len(arg) == 1
+-        and isinstance(next(iter(arg.values())), str)
++        and isinstance(next(iter(arg.keys())), str)
+     )
+ 
+ 

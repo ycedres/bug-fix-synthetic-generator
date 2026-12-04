@@ -1,0 +1,11 @@
+--- a/salt/utils/dns.py
++++ b/salt/utils/dns.py
+@@ -152,7 +152,7 @@
+                 "Without tldextract, dns.util resolves the TLD of %s to %s", domain, tld
+             )
+ 
+-    res = []
++    res = [domain]
+     while True:
+         idx = domain.find(".")
+         if idx < 0:

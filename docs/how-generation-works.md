@@ -101,19 +101,24 @@ different checkout cannot silently produce records that claim this SHA.
 
 ## 4. Stage 1: candidate specification
 
-A candidate is a Python dict in `CANDIDATES` in `generator/candidates.py`.
-The first one is at `generator/candidates.py:23`. The fields:
+A candidate is a Python dict. C01–C100 are in `CANDIDATES` in
+`generator/candidates.py` (the first is at `generator/candidates.py:23`).
+C101 onwards are in `generator/candidate_batches/bNN.py`, one module per batch
+of 10; `generator/candidates.py` appends them with `load_batches()`. Batch
+modules are loaded in sorted order and are only ever appended, because a
+record's id comes from its position in the combined list. The fields:
 
 | Field | Meaning |
 |---|---|
 | `cid` | Short candidate ID (`C01`...), used in workspace and hidden test names. |
 | `family` | Source family, e.g. `salt.utils.data::is_true`. Drives splitting later. |
 | `source_file` | Relative path in the Salt tree. |
-| `symbol` | Top-level function to mutate. |
+| `symbol` | Function to mutate: a top-level function, or `Class.method` for a method of a top-level class. |
 | `context_symbols` | Functions included in the prompt excerpt. |
 | `mutation_type` | Bucket such as `boundary_condition`, `off_by_one`. Provenance only. |
 | `find` / `replace` | One textual replacement, applied only inside `symbol`. |
 | `occurrence` | Which occurrence of `find` inside the symbol (default 1). |
+| `max_changed_lines` | Optional, 1–4 (default 1). Allows a multi-line mutation; the changed lines must still form one contiguous block. |
 | `expected_failure` | Regex that must match the buggy regression failure log. |
 | `regression_tests` | Test function names that must pass originally and fail when buggy. |
 | `preservation_tests` | Test names that must pass in all three states. |
@@ -127,8 +132,13 @@ seed (`20261122`) is used for split assignment; per-record seed is
 `GLOBAL_SEED + index`.
 
 Candidate selection policy is stated at the top of `generator/candidates.py`:
-top-level, deterministic, side-effect-free helpers under `salt/utils/`, no
-loader dunders, I/O, network, crypto, credentials, or privileged operations.
+deterministic, side-effect-free helpers, no loader dunders, I/O, network,
+crypto, credentials, or privileged operations. C01–C100 are all under
+`salt/utils/`. From C101 the pool also includes pure helpers in `salt/modules/`,
+`salt/states/`, `salt/returners/`, `salt/serializers/`, `salt/output/`,
+`salt/pillar/`, `salt/grains/`, `salt/renderers/` and `salt/beacons/`: functions
+that do not use `__salt__`, `__opts__` (unless the hidden test injects it with
+`monkeypatch`), files outside `tmp_path`, subprocesses, or the network.
 
 The 10 pilot candidates target `salt/utils/data.py`, `stringutils.py`,
 `args.py`, and `dictupdate.py`.
@@ -163,12 +173,14 @@ A leakage hit becomes a `rejected` record with a reason. No tests are run.
 `generator/mutate.py:33` `apply_mutation` enforces all of:
 
 - `find` is non-empty and occurs at the requested occurrence **inside** the
-  target top-level function (`symbol_span` at `generator/mutate.py:11`).
+  target function or method (`symbol_span` in `generator/mutate.py`).
 - The mutated module still parses.
 - The AST actually changes, so formatting-only and comment-only edits are
   rejected (`ast.dump` comparison).
-- Exactly **one** line is changed, added, or removed.
-- That changed line is inside the target symbol.
+- Between 1 and `max_changed_lines` lines (default 1, at most 4) are changed,
+  added, or removed, and they form one contiguous block, so the fix is a
+  single hunk.
+- Every changed line is inside the target symbol.
 
 The result is used in two directions:
 
@@ -385,10 +397,33 @@ not contain:
 - any added (`+`) fixed line from the diff,
 - the mutation type string.
 
-### 10.4 Outputs
+### 10.4 Training-only augmentation
+
+`generator/augment.py` adds extra rows for **train** records only; validation
+and test are never augmented. Every extra row keeps the record's verified
+target diff and stays in its split.
+
+- **Wide excerpt.** The same record with up to 30 more lines of the buggy file
+  on each side of the excerpt. The buggy file is rebuilt from `work/base` plus
+  the record's excerpt and checked against `full_file_sha256`. If the extra
+  lines contain a line the fix adds (for example an identical line in a
+  neighbouring function), the padding is reduced to 20, 10, then 5 lines; if
+  none avoids it, the record gets no wide row (`wide_excerpt_skipped`).
+- **Issue variants.** Alternative issue texts from
+  `data/augmentation/issue_variants.json` (`{record_id: [issue, ...]}`). Each
+  must pass the leakage check and the issue lint, and differ from the original;
+  a bad variant fails the export. The file does not exist yet, so no issue
+  variants are produced.
+
+The rows go to `data/sft/train_augmented.jsonl` (the train records first, then
+their variants). `data/sft/train.jsonl` is unchanged. Every augmented row also
+goes through the prompt leakage check in 10.3.
+
+### 10.5 Outputs
 
 - `data/splits/<split>.jsonl`: rich family-split records.
 - `data/sft/<split>.jsonl`: chat-format records.
+- `data/sft/train_augmented.jsonl`: train records plus augmented rows.
 - `data/evaluation_manifest.jsonl`: per-record hidden test path/install path,
   bug patch, reference fix patch, regression/preservation node IDs, expected
   failure regex, test command, and patch/test instructions.
@@ -454,7 +489,11 @@ with context):
 candidate-spec test) covers:
 
 - mutation application, occurrence selection, rejection of formatting-only,
-  comment-only, multi-line, syntax-error, and out-of-symbol edits;
+  comment-only, syntax-error, and out-of-symbol edits; multi-line mutations
+  within `max_changed_lines` and rejection of larger ones;
+  method and class symbols;
+- augmentation: rebuilding the buggy file, wide excerpts, avoiding fixed lines
+  from neighbouring code, issue-variant checks;
 - diff round-trip through real `git apply`;
 - excerpt bounds;
 - leakage checker behavior;
@@ -466,8 +505,8 @@ candidate-spec test) covers:
   failing, preservation failing, original failing, timeout/blocked, invalid
   mutation;
 - SFT shape and no PR leakage;
-- all 10 candidate specs (when `work/base` exists): single one-line mutation,
-  one hunk, no leakage, named tests present, test file compiles.
+- every candidate spec (when `work/base` exists): valid mutation within its
+  line limit, one hunk, no leakage, named tests present, test file compiles.
 
 Run with:
 
@@ -505,8 +544,9 @@ the Ollama server was not running. Mutation sites are also agent-chosen.
 
 ## 14. Known limitations of the pilot
 
-- One mutation per family, and no family landed in `test`, so there is no
-  independent test split yet.
+- In the pilot: one mutation per family, and no family landed in `test`, so
+  there was no independent test split. (The current set has 54 families with
+  several mutations and a 40-record test split.)
 - Hidden tests are authored locally; upstream Salt test modules were not run
   against the buggy variants.
 - Leakage checks are verbatim/heuristic and cannot catch paraphrased hints.
@@ -525,9 +565,10 @@ the Ollama server was not running. Mutation sites are also agent-chosen.
 
 ## 15. Adding a candidate
 
-1. Pick a top-level, deterministic, side-effect-free function under
-   `salt/utils/`.
-2. Append a spec to `CANDIDATES` in `generator/candidates.py` with:
+1. Pick a deterministic, side-effect-free function or method in a file under
+   the per-file cap.
+2. Add a spec to a new `generator/candidate_batches/bNN.py` (next number,
+   10 specs per module) with:
    one `find`/`replace` inside `symbol`, a specific `expected_failure` regex,
    regression tests that fail only because of the mutation, preservation tests
    that pass in all three states, an issue text that describes observable
@@ -537,7 +578,7 @@ the Ollama server was not running. Mutation sites are also agent-chosen.
 ```bash
 python3 -m unittest discover -s tests -t . -v
 python3 -m generator.build preflight
-python3 -m generator.build run --only C11
+python3 -m generator.build run --only C301
 python3 -m generator.build assemble
 python3 -m generator.export_sft
 ```
@@ -718,18 +759,19 @@ split. Never rename one after it has been assigned.
 The manifest is the memory. Re-running export with the same seed and manifest keeps every
 family where it was.
 
-### A.7 Current state (2026-12-02)
+### A.7 Current state (2026-12-03)
 
-- **100 records, 56 families** (C01–C100), 23 source files.
-- **27 families have two or more variants**. Two families group several related symbols
+- **300 records, 228 families** (C01–C300), 151 source files.
+- **54 families have two or more variants.** Three families group several related symbols
   (`GROUPED_FAMILIES` in `generator/config.py`): `salt.utils.msgpack::kwargs_sanitizing_wrappers`
-  (train) and `salt.utils.yamldumper+json::dump_wrappers` (test).
-- **Splits:** train 31 families / 52 examples, validation 9 / 21, test 16 / 27.
-- **Test families:** `date_cast`, `total_seconds`, `update`, `guess_archive_type`,
-  `gzip_util.compress`, `gzip_util.uncompress`, `fnmatch_multiple`, `json.loads`,
-  `list_diff`, `sanitize_win_path`, `spawning_platform`, `url.parse`, `compare`,
-  `version_cmp`, `dump_wrappers`, `get_dumper`.
-- **File concentration:** the cap is 5; twelve files are at 5 and none exceeds it.
+  (train), `salt.utils.yamldumper+json::dump_wrappers` (test) and
+  `salt.utils.kickstart::line_parsers` (train, 3 records).
+- **Splits:** train 177 families / 222 examples, validation 23 / 38, test 28 / 40. The 16 test
+  families of the 100-record release are unchanged; new families were assigned by the hash.
+- **File concentration:** the cap is 5; eighteen files are at 5 and none exceeds it.
+- **Cross-family exposure:** a record's excerpt must not contain the fixed line of another
+  family's record. Nine such exposures exist from the first 100 records, all within one split;
+  none were added in C101–C300.
 - Split changes made after assignment are logged in `data/splits/manifest.json`
   under `corrections`.
 
@@ -744,7 +786,7 @@ family where it was.
 
 ### A.9 Adding a family: practical checklist
 
-1. Pick a top-level, deterministic, side-effect-free function.
+1. Pick a deterministic, side-effect-free function or method.
 2. Write the family ID as `<dotted.module>::<symbol>`.
 3. Check that the symbol is not already covered under another family name.
 4. Add the first candidate spec; let `update_manifest` assign the split.
@@ -755,9 +797,9 @@ family where it was.
 
 ### A.10 Limitations of the family model
 
-- **Top-level functions only.** `symbol_span` scans `tree.body` for
-  `FunctionDef`/`AsyncFunctionDef`; methods, classes, and nested functions are not
-  supported as families.
+- **Top-level functions and methods of top-level classes only.** `symbol_span`
+  accepts `name` (a top-level function or class) or `Class.method`; nested
+  functions and methods of nested classes are not supported.
 - **The family ID does not include the commit SHA.** The dataset is pinned to one
   revision, so this is acceptable, but a regeneration against a different revision should
   be treated as a new dataset or the family ID extended.

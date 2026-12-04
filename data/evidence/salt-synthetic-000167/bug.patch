@@ -1,0 +1,11 @@
+--- a/salt/utils/textformat.py
++++ b/salt/utils/textformat.py
+@@ -129,7 +129,7 @@
+         """
+         self.codes = [codes[attr.lower()] for attr in attrs if isinstance(attr, str)]
+ 
+-        if kwargs.get("reset", True):
++        if kwargs.get("reset", False):
+             self.codes[:0] = [codes["reset"]]
+ 
+         def qualify_int(i):

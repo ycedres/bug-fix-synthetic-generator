@@ -1,0 +1,100 @@
+nox > Running session test-3(coverage=False)
+nox > uv binary not found.
+nox > Reusing existing virtual environment at .nox/test-3-coverage-false.
+nox > Session test-3(coverage=False) was successful.
+nox > Running session test-parametrized-3(crypto=None, transport='zeromq', coverage=False)
+nox > Reusing existing virtual environment at .nox/test-parametrized-3-crypto-none-transport-zeromq-coverage-false.
+nox > Skipping Python Requirements because SKIP_REQUIREMENTS_INSTALL was found in the environ
+nox > python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261203210634.335539.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c250.py::test_regression_hour_with_am_pm
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.0.2, pluggy-1.6.0 -- $SALT_REF/.nox/test-parametrized-3-crypto-none-transport-zeromq-coverage-false/bin/python
+cachedir: .pytest_cache
+max open files: soft=524288; hard=524288
+salt-transport: zeromq
+rootdir: $SALT_REF
+configfile: pytest.ini
+plugins: pyfakefs-6.0.0, flaky-3.8.1, anyio-4.12.1, timeout-2.4.0, skip-markers-1.5.2, pytest_httpserver-1.1.3, helpers-namespace-2021.12.29, custom-exit-code-0.3.0, system-statistics-1.0.2, shell-utilities-1.9.7, salt-factories-1.0.5
+collecting ... collected 1 item
+
+tests/pytests/unit/utils/test_synthetic_c250.py::test_regression_hour_with_am_pm FAILED
+
+=================================== FAILURES ===================================
+_______________________ test_regression_hour_with_am_pm ________________________
+
+    def test_regression_hour_with_am_pm():
+>       assert get_timestamp_at(time_at="1pm") == _ts("1pm", "%I%p")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+
+tests/pytests/unit/utils/test_synthetic_c250.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+time_in = None, time_at = '1pm'
+
+    def get_timestamp_at(time_in=None, time_at=None):
+        """
+        Computes the timestamp for a future event that may occur in ``time_in`` time
+        or at ``time_at``.
+        """
+        if time_in:
+            if isinstance(time_in, int):
+                hours = 0
+                minutes = time_in
+            else:
+                time_in = time_in.replace("h", ":")
+                time_in = time_in.replace("m", "")
+                try:
+                    hours, minutes = time_in.split(":")
+                except ValueError:
+                    hours = 0
+                    minutes = time_in
+                if not minutes:
+                    minutes = 0
+                hours, minutes = int(hours), int(minutes)
+            dt = timedelta(hours=hours, minutes=minutes)
+            time_now = datetime.utcnow()
+            time_at = time_now + dt
+            return time.mktime(time_at.timetuple())
+        elif time_at:
+            log.debug("Predicted at specified as %s", time_at)
+            if isinstance(time_at, (int, float)):
+                # then it's a timestamp
+                return time_at
+            else:
+                fmts = ("%H%M", "%Hh%M", "%I:%M%p", "%I:%M %p")
+                # Support different formats for the timestamp
+                # The current formats accepted are the following:
+                #
+                #   - 18:30 (and 18h30)
+                #   - 1pm (no minutes, fixed hour)
+                #   - 1:20am (and 1:20am - with or without space)
+                for fmt in fmts:
+                    try:
+                        log.debug("Trying to match %s", fmt)
+                        dt = datetime.strptime(time_at, fmt)
+                        return time.mktime(dt.timetuple())
+                    except ValueError:
+                        log.debug("Did not match %s, continue searching", fmt)
+                        continue
+                msg = "{pat} does not match any of the accepted formats: {fmts}".format(
+                    pat=time_at, fmts=", ".join(fmts)
+                )
+                log.error(msg)
+>               raise ValueError(msg)
+E               ValueError: 1pm does not match any of the accepted formats: %H%M, %Hh%M, %I:%M%p, %I:%M %p
+
+fmt        = '%I:%M %p'
+fmts       = ('%H%M', '%Hh%M', '%I:%M%p', '%I:%M %p')
+msg        = '1pm does not match any of the accepted formats: %H%M, %Hh%M, %I:%M%p, %I:%M %p'
+time_at    = '1pm'
+time_in    = None
+
+salt/utils/timeutil.py:64: ValueError
+=========================== short test summary info ============================
+FAILED tests/pytests/unit/utils/test_synthetic_c250.py::test_regression_hour_with_am_pm - ValueError: 1pm does not match any of the accepted formats: %H%M, %Hh%M, %I:%M%p, %I:%M %p
+============================== 1 failed in 1.06s ===============================
+nox > Command python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261203210634.335539.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c250.py::test_regression_hour_with_am_pm failed with exit code 1
+nox > Session test-parametrized-3(crypto=None, transport='zeromq', coverage=False) failed.
+nox > Ran 2 sessions in 2 seconds:
+nox > * test-3(coverage=False): success
+nox > * test-parametrized-3(crypto=None, transport='zeromq', coverage=False): failed, took 2 seconds

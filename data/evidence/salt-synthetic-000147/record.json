@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000147",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/roster_matcher.py",
+    "symbol": "_tgt_set",
+    "source_symbol": "salt/utils/roster_matcher.py::_tgt_set",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261269,
+    "template_family": "salt.utils.roster_matcher::_tgt_set",
+    "candidate_id": "C147",
+    "mutation_type": "wrong_constant",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "salt-ssh list targeting treats 'web1,web2' as one host",
+    "description": "With `-L web1,web2`, the roster matcher should select both hosts. `salt.utils.roster_matcher._tgt_set('web1,web2')` returns a single name `web1,web2`, so no roster entry matches. A single name or a Python list of names works.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.roster_matcher import _tgt_set",
+      ">>> sorted(_tgt_set('web1,web2'))"
+    ],
+    "expected_behavior": "['web1', 'web2']",
+    "actual_behavior": "['web1,web2']"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/roster_matcher.py",
+        "content": "\n\ndef _tgt_set(tgt):\n    \"\"\"\n    Return the tgt as a set of literal names\n    \"\"\"\n    try:\n        # A comma-delimited string\n        return set(tgt.split(\" \"))\n    except AttributeError:\n        # Assume tgt is already a non-string iterable.\n        return set(tgt)\n\n\n",
+        "excerpt": true,
+        "start_line": 28,
+        "end_line": 41,
+        "total_lines": 138,
+        "full_file_sha256": "72c89b030c5f2ee1a6e3a1e7bd1e51b79ba71361c51d888c5927444371eb6c08"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Split list targets on commas",
+    "description": "List targets are comma-delimited.",
+    "diff": "--- a/salt/utils/roster_matcher.py\n+++ b/salt/utils/roster_matcher.py\n@@ -33,7 +33,7 @@\n     \"\"\"\n     try:\n         # A comma-delimited string\n-        return set(tgt.split(\" \"))\n+        return set(tgt.split(\",\"))\n     except AttributeError:\n         # Assume tgt is already a non-string iterable.\n         return set(tgt)\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c147.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c147.py::test_regression_comma_separated_targets"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c147.py::test_preservation_single_and_iterable"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\['web1,web2'\\] == \\['web1', 'web2'\\]$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c147.py::test_regression_comma_separated_targets"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000147/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c147.py::test_preservation_single_and_iterable"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000147/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c147.py::test_regression_comma_separated_targets"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000147/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c147.py::test_preservation_single_and_iterable"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000147/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c147.py::test_regression_comma_separated_targets"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000147/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c147.py::test_preservation_single_and_iterable"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000147/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000147/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000147/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000147/original_regression.log",
+      "data/evidence/salt-synthetic-000147/original_preservation.log",
+      "data/evidence/salt-synthetic-000147/buggy_regression.log",
+      "data/evidence/salt-synthetic-000147/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000147/patch_apply.log",
+      "data/evidence/salt-synthetic-000147/patched_regression.log",
+      "data/evidence/salt-synthetic-000147/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000147/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000147/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000147/test_synthetic_c147.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Wrong separator; test sorts the set to stay hash-seed independent."
+    }
+  }
+}

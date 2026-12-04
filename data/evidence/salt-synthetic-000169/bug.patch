@@ -1,0 +1,11 @@
+--- a/salt/utils/timeout.py
++++ b/salt/utils/timeout.py
+@@ -36,7 +36,7 @@
+     while time.time() <= max_time:
+         call_ret = func(*func_args, **func_kwargs)
+         if call_ret:
+-            ret = call_ret
++            ret = default
+             break
+         else:
+             time.sleep(step)

@@ -1,0 +1,11 @@
+--- a/salt/states/netsnmp.py
++++ b/salt/states/netsnmp.py
+@@ -78,7 +78,7 @@
+     # than crashing on ``None.update()`` (the netusers twin of #62170). deepcopy
+     # so the nested community detail dicts are not aliased into the caller's
+     # data -- ``_clear_community_details`` mutates them in place downstream.
+-    expected = copy.deepcopy(defaults) if defaults else {}
++    expected = defaults if defaults else {}
+     expected.update(copy.deepcopy(config) if config else {})
+     return expected
+ 

@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000202",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/states/firewalld.py",
+    "symbol": "_parse_forward",
+    "source_symbol": "salt/states/firewalld.py::_parse_forward",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261324,
+    "template_family": "salt.states.firewalld::_parse_forward",
+    "candidate_id": "C202",
+    "mutation_type": "boundary_condition",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "firewalld port_fwd without a destination address fails",
+    "description": "`salt.states.firewalld._parse_forward()` accepts `from_port:to_port:protocol[:destination]`. A mapping without the optional destination, such as `80:8080:tcp`, raises `ValueError: not enough values to unpack (expected 4, got 3)`. Mappings with a destination address are parsed correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.states.firewalld import _parse_forward",
+      ">>> _parse_forward('80:8080:tcp')"
+    ],
+    "expected_behavior": "A mapping with srcport '80', destport '8080', protocol 'tcp' and an empty destaddr.",
+    "actual_behavior": "ValueError: not enough values to unpack (expected 4, got 3)"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/states/firewalld.py",
+        "content": "\n\ndef _parse_forward(mapping):\n    \"\"\"\n    Parses a port forwarding statement in the form used by this state:\n\n    from_port:to_port:protocol[:destination]\n\n    and returns a ForwardingMapping object\n    \"\"\"\n    if len(mapping.split(\":\")) >= 3:\n        (srcport, destport, protocol, destaddr) = mapping.split(\":\")\n    else:\n        (srcport, destport, protocol) = mapping.split(\":\")\n        destaddr = \"\"\n    return ForwardingMapping(srcport, destport, protocol, destaddr)\n\n\n",
+        "excerpt": true,
+        "start_line": 156,
+        "end_line": 173,
+        "total_lines": 821,
+        "full_file_sha256": "555396eef2bc34d1860c7e6d2ce33da9b3d18c216ce960f7620821fdcf9922f8"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Treat the destination as optional in _parse_forward()",
+    "description": "Only four-part mappings carry a destination.",
+    "diff": "--- a/salt/states/firewalld.py\n+++ b/salt/states/firewalld.py\n@@ -163,7 +163,7 @@\n \n     and returns a ForwardingMapping object\n     \"\"\"\n-    if len(mapping.split(\":\")) >= 3:\n+    if len(mapping.split(\":\")) > 3:\n         (srcport, destport, protocol, destaddr) = mapping.split(\":\")\n     else:\n         (srcport, destport, protocol) = mapping.split(\":\")\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c202.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c202.py::test_regression_three_part_mapping"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c202.py::test_preservation_mapping_with_destination"
+    ],
+    "expected_failure_regex": "ValueError: not enough values to unpack \\(expected 4, got 3\\)",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c202.py::test_regression_three_part_mapping"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000202/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c202.py::test_preservation_mapping_with_destination"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000202/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c202.py::test_regression_three_part_mapping"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000202/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c202.py::test_preservation_mapping_with_destination"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000202/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c202.py::test_regression_three_part_mapping"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.56,
+        "log": "data/evidence/salt-synthetic-000202/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c202.py::test_preservation_mapping_with_destination"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000202/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000202/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000202/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000202/original_regression.log",
+      "data/evidence/salt-synthetic-000202/original_preservation.log",
+      "data/evidence/salt-synthetic-000202/buggy_regression.log",
+      "data/evidence/salt-synthetic-000202/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000202/patch_apply.log",
+      "data/evidence/salt-synthetic-000202/patched_regression.log",
+      "data/evidence/salt-synthetic-000202/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000202/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000202/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000202/test_synthetic_c202.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. State helper. Boundary > vs >=; matcher is the unpacking ValueError."
+    }
+  }
+}

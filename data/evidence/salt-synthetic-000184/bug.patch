@@ -1,0 +1,11 @@
+--- a/salt/modules/smartos_imgadm.py
++++ b/salt/modules/smartos_imgadm.py
+@@ -111,7 +111,7 @@
+     if uuid:
+         uuid = uuid.split(":")
+         if len(uuid) == 2:
+-            tag = uuid[1]
++            tag = uuid[0]
+             repo = uuid[0]
+             return repo, tag
+     return None, None

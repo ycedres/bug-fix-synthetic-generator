@@ -1,0 +1,11 @@
+--- a/salt/utils/zfs.py
++++ b/salt/utils/zfs.py
+@@ -80,7 +80,7 @@
+     if values.startswith("on | off"):
+         value_type = "bool"
+     elif values.startswith("yes | no"):
+-        value_type = "bool_alt"
++        value_type = "bool"
+     elif values in ["<size>", "<size> | none"]:
+         value_type = "size"
+     elif values in ["<count>", "<count> | none", "<guid>"]:

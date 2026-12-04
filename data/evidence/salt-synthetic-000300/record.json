@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000300",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/states/chef.py",
+    "symbol": "_has_changes",
+    "source_symbol": "salt/states/chef.py::_has_changes",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261422,
+    "template_family": "salt.states.chef::_has_changes",
+    "candidate_id": "C300",
+    "mutation_type": "boundary_condition",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "chef.client reports changes when no resources were updated",
+    "description": "`salt.states.chef._has_changes()` reads the summary line of a chef run. For `Chef Infra Client finished, 0/12 resources updated` it returns True, so the state reports changes for a run that changed nothing. Runs that updated resources are detected correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.states.chef import _has_changes",
+      ">>> _has_changes('Chef Infra Client finished, 0/12 resources updated in 05 seconds')"
+    ],
+    "expected_behavior": "False",
+    "actual_behavior": "True"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/states/chef.py",
+        "content": "\n\ndef _has_changes(stdout):\n    regex = re.search(\n        r\"(Chef Client finished|Chef Infra Client finished|Infra Phase complete), (\\d+)\",\n        _summary(stdout),\n        re.IGNORECASE,\n    )\n    return int(regex.group(2)) >= 0\n",
+        "excerpt": true,
+        "start_line": 160,
+        "end_line": 168,
+        "total_lines": 168,
+        "full_file_sha256": "6c3359c540bb21f2f1b91f0ebf62745d75d0915f857841f2693744500d3df11d"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Report changes only when resources were updated",
+    "description": "Zero updated resources means no changes.",
+    "diff": "--- a/salt/states/chef.py\n+++ b/salt/states/chef.py\n@@ -165,4 +165,4 @@\n         _summary(stdout),\n         re.IGNORECASE,\n     )\n-    return int(regex.group(2)) >= 0\n+    return int(regex.group(2)) > 0\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c300.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c300.py::test_regression_zero_updates"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c300.py::test_preservation_updates"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert True is False$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c300.py::test_regression_zero_updates"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.55,
+        "log": "data/evidence/salt-synthetic-000300/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c300.py::test_preservation_updates"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000300/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c300.py::test_regression_zero_updates"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000300/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c300.py::test_preservation_updates"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000300/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c300.py::test_regression_zero_updates"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000300/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c300.py::test_preservation_updates"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000300/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000300/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000300/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000300/original_regression.log",
+      "data/evidence/salt-synthetic-000300/original_preservation.log",
+      "data/evidence/salt-synthetic-000300/buggy_regression.log",
+      "data/evidence/salt-synthetic-000300/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000300/patch_apply.log",
+      "data/evidence/salt-synthetic-000300/patched_regression.log",
+      "data/evidence/salt-synthetic-000300/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000300/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000300/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000300/test_synthetic_c300.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. State helper. Boundary > vs >=."
+    }
+  }
+}

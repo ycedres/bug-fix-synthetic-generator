@@ -1,0 +1,67 @@
+nox > Running session test-3(coverage=False)
+nox > uv binary not found.
+nox > Reusing existing virtual environment at .nox/test-3-coverage-false.
+nox > Session test-3(coverage=False) was successful.
+nox > Running session test-parametrized-3(crypto=None, transport='zeromq', coverage=False)
+nox > Reusing existing virtual environment at .nox/test-parametrized-3-crypto-none-transport-zeromq-coverage-false.
+nox > Skipping Python Requirements because SKIP_REQUIREMENTS_INSTALL was found in the environ
+nox > python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261203204221.429857.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c218.py::test_regression_dots_become_underscores
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.0.2, pluggy-1.6.0 -- $SALT_REF/.nox/test-parametrized-3-crypto-none-transport-zeromq-coverage-false/bin/python
+cachedir: .pytest_cache
+max open files: soft=524288; hard=524288
+salt-transport: zeromq
+rootdir: $SALT_REF
+configfile: pytest.ini
+plugins: pyfakefs-6.0.0, flaky-3.8.1, anyio-4.12.1, timeout-2.4.0, skip-markers-1.5.2, pytest_httpserver-1.1.3, helpers-namespace-2021.12.29, custom-exit-code-0.3.0, system-statistics-1.0.2, shell-utilities-1.9.7, salt-factories-1.0.5
+collecting ... collected 1 item
+
+tests/pytests/unit/utils/test_synthetic_c218.py::test_regression_dots_become_underscores FAILED
+
+=================================== FAILURES ===================================
+___________________ test_regression_dots_become_underscores ____________________
+
+    def test_regression_dots_become_underscores():
+>       assert _convert_keys({"pkg.installed": 1}) == {"_orig_key": "pkg.installed", "pkg_installed": 1}
+E       AssertionError: assert {'_orig_key': 'pkg.installed', 'pkginstalled': 1} == {'_orig_key': 'pkg.installed', 'pkg_installed': 1}
+E         
+E         Common items:
+E         {'_orig_key': 'pkg.installed'}
+E         Left contains 1 more item:
+E         {'pkginstalled': 1}
+E         Right contains 1 more item:
+E         {'pkg_installed': 1}
+E         
+E         Full diff:
+E           {
+E               '_orig_key': 'pkg.installed',
+E         -     'pkg_installed': 1,
+E         ?         -
+E         +     'pkginstalled': 1,
+E           }
+
+
+tests/pytests/unit/utils/test_synthetic_c218.py:7: AssertionError
+=========================== short test summary info ============================
+FAILED tests/pytests/unit/utils/test_synthetic_c218.py::test_regression_dots_become_underscores - AssertionError: assert {'_orig_key': 'pkg.installed', 'pkginstalled': 1} == {'_orig_key': 'pkg.installed', 'pkg_installed': 1}
+  
+  Common items:
+  {'_orig_key': 'pkg.installed'}
+  Left contains 1 more item:
+  {'pkginstalled': 1}
+  Right contains 1 more item:
+  {'pkg_installed': 1}
+  
+  Full diff:
+    {
+        '_orig_key': 'pkg.installed',
+  -     'pkg_installed': 1,
+  ?         -
+  +     'pkginstalled': 1,
+    }
+============================== 1 failed in 1.06s ===============================
+nox > Command python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261203204221.429857.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c218.py::test_regression_dots_become_underscores failed with exit code 1
+nox > Session test-parametrized-3(crypto=None, transport='zeromq', coverage=False) failed.
+nox > Ran 2 sessions in 2 seconds:
+nox > * test-3(coverage=False): success
+nox > * test-parametrized-3(crypto=None, transport='zeromq', coverage=False): failed, took 2 seconds

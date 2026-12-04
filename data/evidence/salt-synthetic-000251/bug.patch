@@ -1,0 +1,11 @@
+--- a/salt/modules/glassfish.py
++++ b/salt/modules/glassfish.py
+@@ -87,7 +87,7 @@
+     Removes SaltStack params from **kwargs
+     """
+     for key in list(data):
+-        if key.startswith("__pub"):
++        if key.endswith("__pub"):
+             del data[key]
+     return data
+ 

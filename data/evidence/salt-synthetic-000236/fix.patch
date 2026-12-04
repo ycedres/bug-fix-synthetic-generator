@@ -1,0 +1,11 @@
+--- a/salt/modules/freebsdports.py
++++ b/salt/modules/freebsdports.py
+@@ -138,7 +138,7 @@
+     """
+     if isinstance(val, bool):
+         return "on" if val else "off"
+-    return str(val)
++    return str(val).lower()
+ 
+ 
+ def install(name, clean=True):

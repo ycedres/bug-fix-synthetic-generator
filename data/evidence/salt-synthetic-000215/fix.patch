@@ -1,0 +1,11 @@
+--- a/salt/states/statuspage.py
++++ b/salt/states/statuspage.py
+@@ -91,7 +91,7 @@
+     """
+     unique_list = []
+     for ele in list_of_dicts:
+-        if ele not in list_of_dicts:
++        if ele not in unique_list:
+             unique_list.append(ele)
+     return unique_list
+ 

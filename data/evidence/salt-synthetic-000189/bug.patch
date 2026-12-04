@@ -1,0 +1,11 @@
+--- a/salt/modules/yumpkg.py
++++ b/salt/modules/yumpkg.py
+@@ -100,7 +100,7 @@
+         args_lc = [x.lower() for x in args]
+     ret = ""
+     for line in salt.utils.itertools.split(output, "\n"):
+-        if line.lower() not in args_lc:
++        if line not in args_lc:
+             ret += line + "\n"
+     return ret
+ 

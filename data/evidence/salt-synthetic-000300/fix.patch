@@ -1,0 +1,8 @@
+--- a/salt/states/chef.py
++++ b/salt/states/chef.py
+@@ -165,4 +165,4 @@
+         _summary(stdout),
+         re.IGNORECASE,
+     )
+-    return int(regex.group(2)) >= 0
++    return int(regex.group(2)) > 0

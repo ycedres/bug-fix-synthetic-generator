@@ -33,10 +33,10 @@
     "files": [
       {
         "path": "salt/utils/network.py",
-        "content": "\n\ndef is_ip(ip_addr):\n    \"\"\"\n    Returns a bool telling if the passed IP is a valid IPv4 or IPv6 address.\n    \"\"\"\n    return is_ipv4(ip_addr)\n\n\n",
+        "content": "\n\ndef is_ip(ip_addr):\n    \"\"\"\n    Returns a bool telling if the passed IP is a valid IPv4 or IPv6 address.\n    \"\"\"\n    return is_ipv4(ip_addr)\n\n\ndef is_ipv4(ip_addr):\n    \"\"\"\n    Returns a bool telling if the value passed to it was a valid IPv4 address\n    \"\"\"\n    try:\n        return ipaddress.ip_address(ip_addr).version == 4\n    except ValueError:\n        return False\n\n\ndef is_ipv6(ip_addr):\n    \"\"\"\n    Returns a bool telling if the value passed to it was a valid IPv6 address\n    \"\"\"\n    try:\n        return ipaddress.ip_address(ip_addr).version == 6\n    except ValueError:\n        return False\n\n\n",
         "excerpt": true,
         "start_line": 311,
-        "end_line": 319,
+        "end_line": 339,
         "total_lines": 2402,
         "full_file_sha256": "75b95fb26d7d14d178349ebfcf723e88e896dd6786ca503f90a5b0829522705a"
       }
@@ -82,7 +82,7 @@
         "counts": {
           "passed": 1
         },
-        "duration_s": 2.49,
+        "duration_s": 2.52,
         "log": "data/evidence/salt-synthetic-000096/original_regression.log"
       },
       {
@@ -103,7 +103,7 @@
         "counts": {
           "passed": 1
         },
-        "duration_s": 2.42,
+        "duration_s": 2.51,
         "log": "data/evidence/salt-synthetic-000096/original_preservation.log"
       },
       {
@@ -124,7 +124,7 @@
         "counts": {
           "failed": 1
         },
-        "duration_s": 2.42,
+        "duration_s": 2.5,
         "log": "data/evidence/salt-synthetic-000096/buggy_regression.log"
       },
       {
@@ -145,7 +145,7 @@
         "counts": {
           "passed": 1
         },
-        "duration_s": 2.44,
+        "duration_s": 2.52,
         "log": "data/evidence/salt-synthetic-000096/buggy_preservation.log"
       },
       {
@@ -166,7 +166,7 @@
         "counts": {
           "passed": 1
         },
-        "duration_s": 2.46,
+        "duration_s": 2.52,
         "log": "data/evidence/salt-synthetic-000096/patched_regression.log"
       },
       {
@@ -187,7 +187,7 @@
         "counts": {
           "passed": 1
         },
-        "duration_s": 2.42,
+        "duration_s": 2.52,
         "log": "data/evidence/salt-synthetic-000096/patched_preservation.log"
       }
     ],
@@ -236,10 +236,10 @@
     },
     "review": {
       "decision": "approved",
-      "date": "2026-12-01",
+      "date": "2026-12-03",
       "reviewer": "agent checklist (owner authorized automated review)",
       "agent_performed_checks": true,
-      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. IPv6 support in is_ip(); the docstring says IPv4 or IPv6."
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Re-verified 2026-12-03 with is_ipv4 and is_ipv6 added to the excerpt; the docstring says IPv4 or IPv6."
     }
   }
 }

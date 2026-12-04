@@ -35,6 +35,9 @@ SPLITS_DIR = DATA_DIR / "splits"
 SPLIT_MANIFEST = SPLITS_DIR / "manifest.json"
 SFT_DIR = DATA_DIR / "sft"
 EVAL_MANIFEST = DATA_DIR / "evaluation_manifest.jsonl"
+# Training-only augmentation (generator/augment.py).
+ISSUE_VARIANTS = DATA_DIR / "augmentation" / "issue_variants.json"
+SFT_TRAIN_AUGMENTED = SFT_DIR / "train_augmented.jsonl"
 
 GLOBAL_SEED = 20261122
 
@@ -74,6 +77,12 @@ GROUPED_FAMILIES = {
         "salt/utils/yamldumper.py::dump",
         "salt/utils/yamldumper.py::safe_dump",
         "salt/utils/json.py::dumps",
+    ),
+    # The kickstart parse_* helpers are one argparse boilerplate per command;
+    # their prompts are near-identical, so they form one family (2026-12-03).
+    "salt.utils.kickstart::line_parsers": (
+        "salt/utils/kickstart.py::clean_args",
+        "salt/utils/kickstart.py::parse_*",
     ),
 }
 

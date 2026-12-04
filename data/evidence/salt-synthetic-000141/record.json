@@ -1,0 +1,247 @@
+{
+  "id": "salt-synthetic-000141",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/oset.py",
+    "symbol": "OrderedSet.discard",
+    "source_symbol": "salt/utils/oset.py::OrderedSet.discard",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261263,
+    "template_family": "salt.utils.oset::OrderedSet.discard",
+    "candidate_id": "C141",
+    "mutation_type": "wrong_operator",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "OrderedSet.index() is wrong after discarding an element",
+    "description": "After `discard()` removes an element from a `salt.utils.oset.OrderedSet`, `index()` returns stale positions for the elements that came after it: with `a, b, c, d`, discarding `b` leaves `index('d')` at 3 although the set now has three items. The iteration order and membership are correct.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.oset import OrderedSet",
+      ">>> s = OrderedSet(['a', 'b', 'c', 'd'])",
+      ">>> s.discard('b')",
+      ">>> s.index('d')"
+    ],
+    "expected_behavior": "2",
+    "actual_behavior": "3"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/oset.py",
+        "content": "        return elem\n\n    def discard(self, key):  # pylint: disable=arguments-differ,arguments-renamed\n        \"\"\"\n        Remove an element.  Do not raise an exception if absent.\n\n        The MutableSet mixin uses this to implement the .remove() method, which\n        *does* raise an error when asked to remove a non-existent item.\n        \"\"\"\n        if key in self:\n            i = self.map[key]\n            del self.items[i]\n            del self.map[key]\n            for k, v in self.map.items():\n                if v < i:\n                    self.map[k] = v - 1\n\n    def clear(self):\n",
+        "excerpt": true,
+        "start_line": 165,
+        "end_line": 182,
+        "total_lines": 209,
+        "full_file_sha256": "3b79fbd18128ae1787e2dd31e70e0e42fc5409b5a515de2a968560efd4e36e1c"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Shift later indexes in OrderedSet.discard()",
+    "description": "Elements after the removed one move down by one position.",
+    "diff": "--- a/salt/utils/oset.py\n+++ b/salt/utils/oset.py\n@@ -176,7 +176,7 @@\n             del self.items[i]\n             del self.map[key]\n             for k, v in self.map.items():\n-                if v < i:\n+                if v >= i:\n                     self.map[k] = v - 1\n \n     def clear(self):\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c141.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c141.py::test_regression_later_indexes_shift_down"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c141.py::test_preservation_items_and_missing_keys"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 3 == 2$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c141.py::test_regression_later_indexes_shift_down"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000141/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c141.py::test_preservation_items_and_missing_keys"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000141/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c141.py::test_regression_later_indexes_shift_down"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000141/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c141.py::test_preservation_items_and_missing_keys"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000141/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c141.py::test_regression_later_indexes_shift_down"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000141/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c141.py::test_preservation_items_and_missing_keys"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000141/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000141/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000141/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000141/original_regression.log",
+      "data/evidence/salt-synthetic-000141/original_preservation.log",
+      "data/evidence/salt-synthetic-000141/buggy_regression.log",
+      "data/evidence/salt-synthetic-000141/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000141/patch_apply.log",
+      "data/evidence/salt-synthetic-000141/patched_regression.log",
+      "data/evidence/salt-synthetic-000141/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000141/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000141/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000141/test_synthetic_c141.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Method symbol (OrderedSet.discard). Wrong comparison in the index shift. Excerpt is the method plus padding, without the class line; the issue names the class."
+    }
+  }
+}

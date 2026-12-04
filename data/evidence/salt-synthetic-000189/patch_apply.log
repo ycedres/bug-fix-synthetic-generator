@@ -1,0 +1,7 @@
+$ git apply --check --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000189/fix.patch  (cwd=<workspace>)
+Checking patch salt/modules/yumpkg.py...
+[exit 0]
+$ git apply --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000189/fix.patch  (cwd=<workspace>)
+Checking patch salt/modules/yumpkg.py...
+Applied patch salt/modules/yumpkg.py cleanly.
+[exit 0]

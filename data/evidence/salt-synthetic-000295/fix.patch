@@ -1,0 +1,11 @@
+--- a/salt/states/heat.py
++++ b/salt/states/heat.py
+@@ -88,7 +88,7 @@
+             raise ValueError(str(exc))
+         else:
+             if tpl is None:
+-                pass
++                tpl = {}
+     if not (
+         "HeatTemplateFormatVersion" in tpl
+         or "heat_template_version" in tpl

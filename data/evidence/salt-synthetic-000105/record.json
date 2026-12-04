@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000105",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/locales.py",
+    "symbol": "normalize_locale",
+    "source_symbol": "salt/utils/locales.py::normalize_locale",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261227,
+    "template_family": "salt.utils.locales::normalize_locale",
+    "candidate_id": "C105",
+    "mutation_type": "missing_normalization",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "normalize_locale() keeps hyphens in the codeset",
+    "description": "`salt.utils.locales.normalize_locale()` formats a locale the way `locale -a` lists it, where `UTF-8` appears as `utf8`. A locale given as `en_us.UTF-8` comes back as `en_US.utf-8`, which does not match the system's list. The territory is upper-cased and the charmap dropped correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.locales import normalize_locale",
+      ">>> normalize_locale('en_us.UTF-8')"
+    ],
+    "expected_behavior": "'en_US.utf8'",
+    "actual_behavior": "'en_US.utf-8'"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/locales.py",
+        "content": "\n\ndef normalize_locale(loc):\n    \"\"\"\n    Format a locale specifier according to the format returned by `locale -a`.\n    \"\"\"\n    comps = split_locale(loc)\n    comps[\"territory\"] = comps[\"territory\"].upper()\n    comps[\"codeset\"] = comps[\"codeset\"].lower()\n    comps[\"charmap\"] = \"\"\n    return join_locale(comps)\n",
+        "excerpt": true,
+        "start_line": 74,
+        "end_line": 84,
+        "total_lines": 84,
+        "full_file_sha256": "324b1717c8d7f9b8d634648d5c45516071eb7b92eb1ce3b5b2be7f534b3e99cf"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Strip hyphens from the codeset in normalize_locale()",
+    "description": "`locale -a` lists codesets lower-case without hyphens.",
+    "diff": "--- a/salt/utils/locales.py\n+++ b/salt/utils/locales.py\n@@ -79,6 +79,6 @@\n     \"\"\"\n     comps = split_locale(loc)\n     comps[\"territory\"] = comps[\"territory\"].upper()\n-    comps[\"codeset\"] = comps[\"codeset\"].lower()\n+    comps[\"codeset\"] = comps[\"codeset\"].lower().replace(\"-\", \"\")\n     comps[\"charmap\"] = \"\"\n     return join_locale(comps)\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c105.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c105.py::test_regression_codeset_hyphen_removed"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c105.py::test_preservation_territory_and_charmap"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 'en_US\\.utf-8' == 'en_US\\.utf8'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c105.py::test_regression_codeset_hyphen_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.65,
+        "log": "data/evidence/salt-synthetic-000105/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c105.py::test_preservation_territory_and_charmap"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.61,
+        "log": "data/evidence/salt-synthetic-000105/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c105.py::test_regression_codeset_hyphen_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.55,
+        "log": "data/evidence/salt-synthetic-000105/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c105.py::test_preservation_territory_and_charmap"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000105/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c105.py::test_regression_codeset_hyphen_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000105/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c105.py::test_preservation_territory_and_charmap"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000105/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000105/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000105/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000105/original_regression.log",
+      "data/evidence/salt-synthetic-000105/original_preservation.log",
+      "data/evidence/salt-synthetic-000105/buggy_regression.log",
+      "data/evidence/salt-synthetic-000105/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000105/patch_apply.log",
+      "data/evidence/salt-synthetic-000105/patched_regression.log",
+      "data/evidence/salt-synthetic-000105/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000105/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000105/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000105/test_synthetic_c105.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Single normalization step; the issue states the expected form."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+--- a/salt/modules/pkgin.py
++++ b/salt/modules/pkgin.py
+@@ -104,7 +104,7 @@
+     """
+     # name is in the format foobar-1.0nb1, already space-splitted
+     if name[0].isalnum() and name != "No":  # avoid < > = and 'No result'
+-        return name.split(";", 1)[0].rsplit("-", 1)
++        return name.split(";", 1)[0].split("-", 1)
+ 
+ 
+ def search(pkg_name, **kwargs):

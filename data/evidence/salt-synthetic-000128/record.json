@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000128",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/zfs.py",
+    "symbol": "_property_normalize_name",
+    "source_symbol": "salt/utils/zfs.py::_property_normalize_name",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261250,
+    "template_family": "salt.utils.zfs::_property_normalize_name",
+    "candidate_id": "C128",
+    "mutation_type": "off_by_one",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "zfs per-user property names lose their '@'",
+    "description": "`salt.utils.zfs._property_normalize_name('userquota@bob')` normalizes per-user properties to their generic name, which in the property table is `userquota@`. The result is `userquota`, which is not found, so the property's type is unknown. Plain property names are returned unchanged.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.zfs import _property_normalize_name",
+      ">>> _property_normalize_name('userquota@bob')"
+    ],
+    "expected_behavior": "'userquota@'",
+    "actual_behavior": "'userquota'"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/zfs.py",
+        "content": "\n\ndef _property_normalize_name(name):\n    \"\"\"\n    Normalizes property names\n    \"\"\"\n    if \"@\" in name:\n        name = name[: name.index(\"@\")]\n    return name\n\n\n",
+        "excerpt": true,
+        "start_line": 64,
+        "end_line": 74,
+        "total_lines": 756,
+        "full_file_sha256": "316bb94076153dd5cd32ba1ab1cc35a3a48646c8e87b1e274b68b56f2f45f8c8"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Keep the '@' in normalized zfs property names",
+    "description": "Generic per-user property names end in '@'.",
+    "diff": "--- a/salt/utils/zfs.py\n+++ b/salt/utils/zfs.py\n@@ -68,7 +68,7 @@\n     Normalizes property names\n     \"\"\"\n     if \"@\" in name:\n-        name = name[: name.index(\"@\")]\n+        name = name[: name.index(\"@\") + 1]\n     return name\n \n \n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c128.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c128.py::test_regression_user_property_keeps_at_sign"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c128.py::test_preservation_plain_names"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 'userquota' == 'userquota@'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c128.py::test_regression_user_property_keeps_at_sign"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000128/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c128.py::test_preservation_plain_names"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000128/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c128.py::test_regression_user_property_keeps_at_sign"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000128/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c128.py::test_preservation_plain_names"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000128/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c128.py::test_regression_user_property_keeps_at_sign"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000128/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c128.py::test_preservation_plain_names"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000128/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000128/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000128/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000128/original_regression.log",
+      "data/evidence/salt-synthetic-000128/original_preservation.log",
+      "data/evidence/salt-synthetic-000128/buggy_regression.log",
+      "data/evidence/salt-synthetic-000128/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000128/patch_apply.log",
+      "data/evidence/salt-synthetic-000128/patched_regression.log",
+      "data/evidence/salt-synthetic-000128/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000128/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000128/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000128/test_synthetic_c128.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Slice excludes the '@'."
+    }
+  }
+}

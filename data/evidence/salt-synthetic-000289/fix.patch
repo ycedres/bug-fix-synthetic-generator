@@ -1,0 +1,11 @@
+--- a/salt/states/module.py
++++ b/salt/states/module.py
+@@ -683,6 +683,8 @@
+             break
+         elif isinstance(val, dict):
+             ret = _get_dict_result(val)
++            if ret is False:
++                break
+     return ret
+ 
+ 

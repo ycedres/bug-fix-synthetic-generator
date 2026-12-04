@@ -1,0 +1,11 @@
+--- a/salt/modules/puppet.py
++++ b/salt/modules/puppet.py
+@@ -37,7 +37,7 @@
+ 
+ def _format_fact(output):
+     try:
+-        fact, value = output.split(" => ")
++        fact, value = output.split(" => ", 1)
+         value = value.strip()
+     except ValueError:
+         fact = None

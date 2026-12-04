@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000214",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/states/statuspage.py",
+    "symbol": "_clear_dict",
+    "source_symbol": "salt/states/statuspage.py::_clear_dict",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261336,
+    "template_family": "salt.states.statuspage::_clear_dict",
+    "candidate_id": "C214",
+    "mutation_type": "wrong_condition",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "statuspage drops position 0 and false flags",
+    "description": "`salt.states.statuspage._clear_dict()` removes unset (None) properties before comparing components. Properties set to `0` or `False`, such as `position: 0` or `showcase: False`, are removed too, so they are not applied. None values are removed as expected.",
+    "steps_to_reproduce": [
+      ">>> from salt.states.statuspage import _clear_dict",
+      ">>> _clear_dict({'name': 'api', 'position': 0, 'showcase': False, 'description': None})"
+    ],
+    "expected_behavior": "{'name': 'api', 'position': 0, 'showcase': False}",
+    "actual_behavior": "{'name': 'api'}"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/states/statuspage.py",
+        "content": "\n\ndef _clear_dict(endpoint_props):\n    \"\"\"\n    Eliminates None entries from the features of the endpoint dict.\n    \"\"\"\n    return {\n        prop_name: prop_val\n        for prop_name, prop_val in endpoint_props.items()\n        if prop_val\n    }\n\n\n",
+        "excerpt": true,
+        "start_line": 63,
+        "end_line": 75,
+        "total_lines": 592,
+        "full_file_sha256": "c475e8622547fbabd0be25d0795b22b79440e28472a8e5ba27bb8d900e405ccf"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Only drop None values in _clear_dict()",
+    "description": "Falsy values other than None are real settings.",
+    "diff": "--- a/salt/states/statuspage.py\n+++ b/salt/states/statuspage.py\n@@ -69,7 +69,7 @@\n     return {\n         prop_name: prop_val\n         for prop_name, prop_val in endpoint_props.items()\n-        if prop_val\n+        if prop_val is not None\n     }\n \n \n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c214.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c214.py::test_regression_falsy_values_kept"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c214.py::test_preservation_none_removed"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\{'name': 'api'\\} == \\{'name': 'api', 'position': 0, 'showcase': False\\}$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c214.py::test_regression_falsy_values_kept"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000214/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c214.py::test_preservation_none_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000214/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c214.py::test_regression_falsy_values_kept"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000214/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c214.py::test_preservation_none_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000214/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c214.py::test_regression_falsy_values_kept"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000214/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c214.py::test_preservation_none_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000214/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000214/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000214/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000214/original_regression.log",
+      "data/evidence/salt-synthetic-000214/original_preservation.log",
+      "data/evidence/salt-synthetic-000214/buggy_regression.log",
+      "data/evidence/salt-synthetic-000214/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000214/patch_apply.log",
+      "data/evidence/salt-synthetic-000214/patched_regression.log",
+      "data/evidence/salt-synthetic-000214/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000214/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000214/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000214/test_synthetic_c214.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. State helper. Truthiness instead of an is-not-None check."
+    }
+  }
+}

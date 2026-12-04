@@ -1,0 +1,11 @@
+--- a/salt/modules/solaris_fmadm.py
++++ b/salt/modules/solaris_fmadm.py
+@@ -126,7 +126,7 @@
+     # parse entries
+     for entry in output:
+         entry = [item for item in entry.split(" ") if item]
+-        entry = entry[0:3] + entry[3:4]
++        entry = entry[0:3] + [" ".join(entry[3:])]
+ 
+         # prepare component
+         component = OrderedDict()

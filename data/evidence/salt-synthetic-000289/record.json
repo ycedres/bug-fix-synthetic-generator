@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000289",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/states/module.py",
+    "symbol": "_get_dict_result",
+    "source_symbol": "salt/states/module.py::_get_dict_result",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261411,
+    "template_family": "salt.states.module::_get_dict_result",
+    "candidate_id": "C289",
+    "mutation_type": "missing_statement",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "module.run reports success when an earlier nested result failed",
+    "description": "`salt.states.module._get_dict_result()` decides whether a function result means failure. For `{'first': {'result': False}, 'second': {'result': True}}` it returns True: the failure in the first entry is hidden by the success of the second. When the failing entry comes last, or the failure is at the top level, False is returned.",
+    "steps_to_reproduce": [
+      ">>> from salt.states.module import _get_dict_result",
+      ">>> _get_dict_result({'first': {'result': False}, 'second': {'result': True}})"
+    ],
+    "expected_behavior": "False",
+    "actual_behavior": "True"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/states/module.py",
+        "content": "\n\ndef _get_dict_result(node):\n    ret = True\n    for key, val in node.items():\n        if (key == \"result\" and val is False) or (key == \"retcode\" and val != 0):\n            ret = False\n            break\n        elif isinstance(val, dict):\n            ret = _get_dict_result(val)\n    return ret\n\n\n",
+        "excerpt": true,
+        "start_line": 676,
+        "end_line": 688,
+        "total_lines": 689,
+        "full_file_sha256": "4d4331290839bdb0665cc80478b466968016b12cf013d85a5b5dcdcbf253f05f"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Stop at the first nested failure in _get_dict_result()",
+    "description": "A later success must not overwrite an earlier failure.",
+    "diff": "--- a/salt/states/module.py\n+++ b/salt/states/module.py\n@@ -683,6 +683,8 @@\n             break\n         elif isinstance(val, dict):\n             ret = _get_dict_result(val)\n+            if ret is False:\n+                break\n     return ret\n \n \n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c289.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c289.py::test_regression_later_success_does_not_hide_failure"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c289.py::test_preservation_simple_cases"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert True is False$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c289.py::test_regression_later_success_does_not_hide_failure"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.63,
+        "log": "data/evidence/salt-synthetic-000289/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c289.py::test_preservation_simple_cases"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.56,
+        "log": "data/evidence/salt-synthetic-000289/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c289.py::test_regression_later_success_does_not_hide_failure"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.55,
+        "log": "data/evidence/salt-synthetic-000289/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c289.py::test_preservation_simple_cases"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000289/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c289.py::test_regression_later_success_does_not_hide_failure"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.65,
+        "log": "data/evidence/salt-synthetic-000289/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c289.py::test_preservation_simple_cases"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.56,
+        "log": "data/evidence/salt-synthetic-000289/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000289/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000289/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000289/original_regression.log",
+      "data/evidence/salt-synthetic-000289/original_preservation.log",
+      "data/evidence/salt-synthetic-000289/buggy_regression.log",
+      "data/evidence/salt-synthetic-000289/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000289/patch_apply.log",
+      "data/evidence/salt-synthetic-000289/patched_regression.log",
+      "data/evidence/salt-synthetic-000289/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000289/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000289/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000289/test_synthetic_c289.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. State helper. Multi-line fix (+2): early exit on nested failure removed."
+    }
+  }
+}

@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000154",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/serializers/keyvalue.py",
+    "symbol": "serialize",
+    "source_symbol": "salt/serializers/keyvalue.py::serialize",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261276,
+    "template_family": "salt.serializers.keyvalue::serialize",
+    "candidate_id": "C154",
+    "mutation_type": "wrong_type_check",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "keyvalue serialize() rejects a tuple of pairs",
+    "description": "`salt.serializers.keyvalue.serialize()` accepts dicts and lists of key/value pairs, but a tuple of pairs raises `SerializationError: Input validation failed. Iterable required.` even though a tuple is iterable. Strings are still rejected as expected.",
+    "steps_to_reproduce": [
+      ">>> from salt.serializers.keyvalue import serialize",
+      ">>> serialize((('A', '1'), ('B', '2')), line_ending='\\n')"
+    ],
+    "expected_behavior": "'A=1\\nB=2'",
+    "actual_behavior": "SerializationError: Input validation failed. Iterable required."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/serializers/keyvalue.py",
+        "content": "\n\ndef serialize(obj, **options):\n    \"\"\"\n    Serialize Python data to environment file.\n\n    :param obj: the data structure to serialize\n    :param options: options given to the function\n    \"\"\"\n    if not isinstance(obj, (dict, list, set)):\n        raise SerializationError(\"Input validation failed. Iterable required.\")\n\n    linend = options.get(\"line_ending\", \"\\n\")\n\n    if not options.get(\"line_ending\") and salt.utils.platform.is_windows():\n        linend = \"\\r\\n\"\n\n    separator = options.get(\"separator\", \"=\")\n\n    lines = []\n\n    try:\n        if isinstance(obj, dict):\n            for key, val in obj.items():\n                if options.get(\"quoting\"):\n                    val = quote(val)\n                lines.append(f\"{key}{separator}{val}\")\n        else:\n            for item in obj:\n                key, val = item\n                if options.get(\"quoting\"):\n                    val = quote(val)\n                lines.append(f\"{key}{separator}{val}\")\n    except Exception as error:  # pylint: disable=broad-except\n        raise SerializationError(error)\n\n    return linend.join(lines)\n",
+        "excerpt": true,
+        "start_line": 85,
+        "end_line": 121,
+        "total_lines": 121,
+        "full_file_sha256": "262ddd7ee22212256ebdc8562a5775bb64eee9d70c61c1cdf9e1fbbe5fbb9caf"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Accept tuples in keyvalue serialize()",
+    "description": "Tuples of pairs are valid input, like lists.",
+    "diff": "--- a/salt/serializers/keyvalue.py\n+++ b/salt/serializers/keyvalue.py\n@@ -91,7 +91,7 @@\n     :param obj: the data structure to serialize\n     :param options: options given to the function\n     \"\"\"\n-    if not isinstance(obj, (dict, list, set)):\n+    if not isinstance(obj, (dict, list, tuple, set)):\n         raise SerializationError(\"Input validation failed. Iterable required.\")\n \n     linend = options.get(\"line_ending\", \"\\n\")\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c154.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c154.py::test_regression_tuple_of_pairs"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c154.py::test_preservation_lists_dicts_and_scalars"
+    ],
+    "expected_failure_regex": "SerializationError: Input validation failed\\. Iterable required\\.",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c154.py::test_regression_tuple_of_pairs"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.55,
+        "log": "data/evidence/salt-synthetic-000154/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c154.py::test_preservation_lists_dicts_and_scalars"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000154/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c154.py::test_regression_tuple_of_pairs"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000154/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c154.py::test_preservation_lists_dicts_and_scalars"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000154/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c154.py::test_regression_tuple_of_pairs"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000154/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c154.py::test_preservation_lists_dicts_and_scalars"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000154/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000154/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000154/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000154/original_regression.log",
+      "data/evidence/salt-synthetic-000154/original_preservation.log",
+      "data/evidence/salt-synthetic-000154/buggy_regression.log",
+      "data/evidence/salt-synthetic-000154/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000154/patch_apply.log",
+      "data/evidence/salt-synthetic-000154/patched_regression.log",
+      "data/evidence/salt-synthetic-000154/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000154/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000154/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000154/test_synthetic_c154.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Same family as C153. Tuple missing from the accepted types; matcher is the SerializationError message."
+    }
+  }
+}

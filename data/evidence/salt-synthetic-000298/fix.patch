@@ -1,0 +1,11 @@
+--- a/salt/states/github.py
++++ b/salt/states/github.py
+@@ -441,7 +441,7 @@
+     enforce_mfa_from = datetime.datetime.strptime(
+         member_info.get("enforce_mfa_from", "1970/01/01"), "%Y/%m/%d"
+     )
+-    return member.lower() in members_without_mfa and (mfa_deadline < enforce_mfa_from)
++    return member.lower() in members_without_mfa and (mfa_deadline > enforce_mfa_from)
+ 
+ 
+ def team_absent(name, profile="github", **kwargs):

@@ -1,0 +1,11 @@
+--- a/salt/modules/udev.py
++++ b/salt/modules/udev.py
+@@ -75,7 +75,7 @@
+     :return:
+     """
+     for sect, val in dev.items():
+-        if len(val) > 1:
++        if len(val) == 1:
+             dev[sect] = val[0]
+ 
+     return dev

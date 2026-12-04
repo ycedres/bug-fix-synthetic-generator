@@ -1,0 +1,11 @@
+--- a/salt/utils/aggregation.py
++++ b/salt/utils/aggregation.py
+@@ -184,7 +184,7 @@
+         return obj
+     if isinstance(obj, dict):
+         return map_class(obj)
+-    if isinstance(obj, (list, tuple, set)):
++    if isinstance(obj, (list, set)):
+         return sequence_class(obj)
+     else:
+         return sequence_class([obj])

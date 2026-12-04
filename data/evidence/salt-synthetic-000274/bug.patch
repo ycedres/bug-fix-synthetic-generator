@@ -1,0 +1,11 @@
+--- a/salt/returners/highstate_return.py
++++ b/salt/returners/highstate_return.py
+@@ -274,7 +274,7 @@
+         result = []
+         for name, value in sorted_data:
+             if isinstance(value, dict):
+-                result.append({name: _dict_to_name_value(value)})
++                result.append({name: value})
+             else:
+                 result.append({name: value})
+     else:

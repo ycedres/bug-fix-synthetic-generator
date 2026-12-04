@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000211",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/states/selinux.py",
+    "symbol": "_refine_mode",
+    "source_symbol": "salt/states/selinux.py::_refine_mode",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261333,
+    "template_family": "salt.states.selinux::_refine_mode",
+    "candidate_id": "C211",
+    "mutation_type": "wrong_constant",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "selinux.mode: 0 is not recognised as permissive",
+    "description": "`salt.states.selinux._refine_mode(0)` returns `'unknown'`, so `selinux.mode: name: 0` fails instead of setting permissive mode, matching `setenforce 0`. `1`, `off` and the mode names are recognised correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.states.selinux import _refine_mode",
+      ">>> _refine_mode(0)"
+    ],
+    "expected_behavior": "'Permissive'",
+    "actual_behavior": "'unknown'"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/states/selinux.py",
+        "content": "\n\ndef _refine_mode(mode):\n    \"\"\"\n    Return a mode value that is predictable\n    \"\"\"\n    mode = str(mode).lower()\n    if any([mode.startswith(\"e\"), mode == \"1\", mode == \"on\"]):\n        return \"Enforcing\"\n    if any([mode.startswith(\"p\"), mode == \"1\", mode == \"off\"]):\n        return \"Permissive\"\n    if any([mode.startswith(\"d\")]):\n        return \"Disabled\"\n    return \"unknown\"\n\n\n",
+        "excerpt": true,
+        "start_line": 35,
+        "end_line": 50,
+        "total_lines": 606,
+        "full_file_sha256": "509ce2bfb6ebe67ddd1d1c30df9b6fe5617fbcbc410c2b79559fefdf1cdd56e8"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Map 0 to Permissive in _refine_mode()",
+    "description": "Numeric 0 is the permissive value.",
+    "diff": "--- a/salt/states/selinux.py\n+++ b/salt/states/selinux.py\n@@ -41,7 +41,7 @@\n     mode = str(mode).lower()\n     if any([mode.startswith(\"e\"), mode == \"1\", mode == \"on\"]):\n         return \"Enforcing\"\n-    if any([mode.startswith(\"p\"), mode == \"1\", mode == \"off\"]):\n+    if any([mode.startswith(\"p\"), mode == \"0\", mode == \"off\"]):\n         return \"Permissive\"\n     if any([mode.startswith(\"d\")]):\n         return \"Disabled\"\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c211.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c211.py::test_regression_zero_is_permissive"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c211.py::test_preservation_named_modes"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 'unknown' == 'Permissive'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c211.py::test_regression_zero_is_permissive"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.55,
+        "log": "data/evidence/salt-synthetic-000211/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c211.py::test_preservation_named_modes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000211/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c211.py::test_regression_zero_is_permissive"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000211/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c211.py::test_preservation_named_modes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000211/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c211.py::test_regression_zero_is_permissive"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000211/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c211.py::test_preservation_named_modes"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000211/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000211/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000211/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000211/original_regression.log",
+      "data/evidence/salt-synthetic-000211/original_preservation.log",
+      "data/evidence/salt-synthetic-000211/buggy_regression.log",
+      "data/evidence/salt-synthetic-000211/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000211/patch_apply.log",
+      "data/evidence/salt-synthetic-000211/patched_regression.log",
+      "data/evidence/salt-synthetic-000211/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000211/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000211/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000211/test_synthetic_c211.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. State helper. Wrong constant in the permissive branch (the enforcing branch shows '1'; soft hint)."
+    }
+  }
+}

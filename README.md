@@ -7,8 +7,10 @@ small code model. None of the examples is a real GitHub issue or PR.
 The task, rules, current state and how to continue generating are in
 `AGENTS.md`.
 
-Current state: **100 verified records, 56 families, 23 source files**, split
-**52 train / 21 validation / 27 test** with 16 held-out test families.
+Current state: **300 verified records, 228 families, 151 source files**, split
+**222 train / 38 validation / 40 test** (177 / 23 / 28 families). The 27 test
+records of the first 100-record release are unchanged, so earlier evaluations
+remain comparable.
 
 ## Documentation
 
@@ -26,14 +28,17 @@ and not part of the public repo.
 ```
 $SALT_REF                 read-only Salt checkout (v3006.30), outside this repo, never modified
 docs/                     how generation works, how to review candidates
-generator/                candidate specs, mutation, leakage, schema, splits, build CLI, SFT export
+generator/                mutation, leakage, schema, splits, build CLI, SFT export, augmentation
+generator/candidates.py   candidate specs C01-C100 (and loader for the batches below)
+generator/candidate_batches/  candidate specs C101 onwards, one module per batch of 10
 validation/               bwrap sandbox runner, pytest/Nox log parsing, verifier
 tests/                    tests for the pipeline itself (stdlib unittest)
 work/                     disposable: pristine snapshot + per-candidate workspaces
 data/raw/examples.jsonl   verified records only
 data/rejected.jsonl       rejected/blocked candidates with reasons
 data/splits/              manifest.json, {train,validation,test}.jsonl, audit.json
-data/sft/                 chat-format {train,validation,test}.jsonl
+data/sft/                 chat-format {train,validation,test}.jsonl, plus
+                          train_augmented.jsonl (train + training-only variants)
 data/evaluation_manifest.jsonl   hidden-test references (keep out of training input)
 data/hidden_tests/        hidden regression/preservation tests per record
 data/evidence/            logs, commands, exit codes, bug/fix patches, environment
@@ -87,14 +92,22 @@ python3 -m unittest discover -s tests -t . -v
 python3 -m generator.build preflight
 
 # 3. Re-verify individual candidates as needed (records are already assembled)
-python3 -m generator.build run --only C91
+python3 -m generator.build run --only C291
 
 # 4. Collect per-candidate records into JSONL
 python3 -m generator.build assemble
 
 # 5. Family-level split, SFT export, evaluation manifest, leakage audit
+#    (slow: the near-duplicate audit compares every cross-split pair)
 python3 -m generator.export_sft
 ```
+
+For training, use `data/sft/train_augmented.jsonl` or `data/sft/train.jsonl`.
+The augmented file has each train record twice: as is, and with a wider
+excerpt of the buggy file (up to 30 extra lines on each side), so the model
+has to find the bug in more code. Wider excerpts never contain a line the fix
+adds. Validation and test are never augmented. See
+`docs/how-generation-works.md` section 10.4.
 
 Each verification step runs inside bubblewrap:
 
@@ -116,11 +129,14 @@ See `validation/sandbox.py`.
 ## Agent-neutral use
 
 Any agent or person with shell access can run the steps above. Model-drafted
-text lives only in `generator/candidates.py`, in the `issue` and `pr` fields.
-To add candidates:
+text lives only in the candidate specs (`generator/candidates.py` and
+`generator/candidate_batches/`), in the `issue` and `pr` fields. To add
+candidates:
 
-1. Append a spec. Give it a single `find`/`replace` mutation inside `symbol`,
-   hidden tests, and a specific `expected_failure` regex.
+1. Add a spec in a new `generator/candidate_batches/bNN.py`. Give it a single
+   `find`/`replace` mutation inside `symbol` (a function, or `Class.method`),
+   hidden tests, and a specific `expected_failure` regex. A mutation may change
+   up to 4 contiguous lines if the spec sets `max_changed_lines`.
 2. Re-run steps 1–5.
 
 Verification status comes **only** from executed tests and `git apply`, never

@@ -1,0 +1,11 @@
+--- a/salt/returners/highstate_return.py
++++ b/salt/returners/highstate_return.py
+@@ -152,7 +152,7 @@
+     """
+     Lookup style by either element name or the list of classes
+     """
+-    return _STYLES.get("_" + element, "") + "".join(
++    return _STYLES.get(element, "") + "".join(
+         [_STYLES.get(name, "") for name in names]
+     )
+ 

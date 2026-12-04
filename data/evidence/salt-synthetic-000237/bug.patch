@@ -1,0 +1,11 @@
+--- a/salt/modules/csf.py
++++ b/salt/modules/csf.py
+@@ -644,7 +644,7 @@
+ def _validate_direction_and_proto(direction, proto):
+     if direction.upper() not in ["IN", "OUT", "BOTH"]:
+         raise SaltInvocationError("You must supply a direction of in, out, or both")
+-    if proto.upper() not in ["TCP", "UDP", "TCP6", "UDP6"]:
++    if proto.upper() not in ["TCP", "UDP", "TCP6"]:
+         raise SaltInvocationError(
+             "You must supply tcp, udp, tcp6, or udp6 for the proto keyword"
+         )

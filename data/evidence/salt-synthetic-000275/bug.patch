@@ -1,0 +1,11 @@
+--- a/salt/states/firewalld.py
++++ b/salt/states/firewalld.py
+@@ -168,7 +168,7 @@
+     else:
+         (srcport, destport, protocol) = mapping.split(":")
+         destaddr = ""
+-    return ForwardingMapping(srcport, destport, protocol, destaddr)
++    return ForwardingMapping(destport, srcport, protocol, destaddr)
+ 
+ 
+ def __virtual__():

@@ -1,0 +1,11 @@
+--- a/salt/utils/roster_matcher.py
++++ b/salt/utils/roster_matcher.py
+@@ -116,7 +116,7 @@
+         """
+         Return the configured ip
+         """
+-        ret = copy.deepcopy(__opts__.get("roster_defaults", {}))
++        ret = __opts__.get("roster_defaults", {})
+         if isinstance(self.raw[minion], str):
+             ret.update({"host": self.raw[minion]})
+             return ret

@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000176",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/modules/system.py",
+    "symbol": "_strip_quotes",
+    "source_symbol": "salt/modules/system.py::_strip_quotes",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261298,
+    "template_family": "salt.modules.system::_strip_quotes",
+    "candidate_id": "C176",
+    "mutation_type": "wrong_operator",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "_strip_quotes() strips characters from unbalanced quoted strings",
+    "description": "`salt.modules.system._strip_quotes()` removes a matching pair of quotes around a value read from a config file. A value that only starts with a quote, such as `'OK`, loses its first and last characters. Balanced quotes are removed and unquoted values are kept as expected.",
+    "steps_to_reproduce": [
+      ">>> from salt.modules.system import _strip_quotes",
+      ">>> _strip_quotes(\"'OK\")"
+    ],
+    "expected_behavior": "\"'OK\"",
+    "actual_behavior": "'O'"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/modules/system.py",
+        "content": "\n\ndef _strip_quotes(str_q):\n    \"\"\"\n    Helper function to strip off the ' or \" off of a string\n    \"\"\"\n    if str_q[0] == str_q[-1] or str_q.startswith((\"'\", '\"')):\n        return str_q[1:-1]\n    return str_q\n\n\n",
+        "excerpt": true,
+        "start_line": 507,
+        "end_line": 517,
+        "total_lines": 699,
+        "full_file_sha256": "f4af6909b53e72ce0070ae8741472383126d701f712bb197bff86b8cd0fd50ec"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Strip quotes only when both ends match",
+    "description": "Require a quote at the start and the same character at the end.",
+    "diff": "--- a/salt/modules/system.py\n+++ b/salt/modules/system.py\n@@ -510,7 +510,7 @@\n     \"\"\"\n     Helper function to strip off the ' or \" off of a string\n     \"\"\"\n-    if str_q[0] == str_q[-1] or str_q.startswith((\"'\", '\"')):\n+    if str_q[0] == str_q[-1] and str_q.startswith((\"'\", '\"')):\n         return str_q[1:-1]\n     return str_q\n \n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c176.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c176.py::test_regression_unbalanced_quote_kept"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c176.py::test_preservation_quoted_and_plain"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 'O' == \"'OK\"$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c176.py::test_regression_unbalanced_quote_kept"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000176/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c176.py::test_preservation_quoted_and_plain"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000176/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c176.py::test_regression_unbalanced_quote_kept"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000176/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c176.py::test_preservation_quoted_and_plain"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000176/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c176.py::test_regression_unbalanced_quote_kept"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000176/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c176.py::test_preservation_quoted_and_plain"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000176/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000176/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000176/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000176/original_regression.log",
+      "data/evidence/salt-synthetic-000176/original_preservation.log",
+      "data/evidence/salt-synthetic-000176/buggy_regression.log",
+      "data/evidence/salt-synthetic-000176/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000176/patch_apply.log",
+      "data/evidence/salt-synthetic-000176/patched_regression.log",
+      "data/evidence/salt-synthetic-000176/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000176/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000176/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000176/test_synthetic_c176.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Pure helper. Wrong boolean operator. A test typo ('OK'[:2]) was caught and fixed before the preview."
+    }
+  }
+}

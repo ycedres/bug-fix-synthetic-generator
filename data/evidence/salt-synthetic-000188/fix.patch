@@ -1,0 +1,11 @@
+--- a/salt/modules/netplan_ip.py
++++ b/salt/modules/netplan_ip.py
+@@ -128,7 +128,7 @@
+     if ipaddress is None:
+         raise CommandExecutionError("ipaddress module unavailable; cannot build CIDR")
+     try:
+-        return str(ipaddress.ip_interface(f"{addr}/{netmask}").with_netmask)
++        return str(ipaddress.ip_interface(f"{addr}/{netmask}").with_prefixlen)
+     except ValueError as exc:
+         raise CommandExecutionError(f"Invalid address/netmask {addr}/{netmask}: {exc}")
+ 

@@ -1,0 +1,11 @@
+--- a/salt/pillar/stack.py
++++ b/salt/pillar/stack.py
+@@ -536,7 +536,7 @@
+ 
+ 
+ def _merge_list(stack, obj):
+-    strategy = "merge-first"
++    strategy = "merge-last"
+     if obj and isinstance(obj[0], dict) and "__" in obj[0]:
+         strategy = obj[0]["__"]
+         del obj[0]

@@ -1,0 +1,11 @@
+--- a/salt/utils/zfs.py
++++ b/salt/utils/zfs.py
+@@ -486,7 +486,7 @@
+     """
+     value = from_bool(value)
+     if isinstance(value, bool):
+-        value = "on" if value else "off"
++        value = "off" if value else "on"
+     elif value is None:
+         value = "none"
+ 

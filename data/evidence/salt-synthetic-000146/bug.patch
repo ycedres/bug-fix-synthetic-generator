@@ -1,0 +1,11 @@
+--- a/salt/utils/functools.py
++++ b/salt/utils/functools.py
+@@ -102,7 +102,7 @@
+     function_args = []
+     function_kwargs = {}
+     for item in function_arguments:
+-        if isinstance(item, dict):
++        if isinstance(item, list):
+             function_kwargs.update(item)
+         else:
+             function_args.append(item)

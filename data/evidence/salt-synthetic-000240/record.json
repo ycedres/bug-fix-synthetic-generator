@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000240",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/grains/core.py",
+    "symbol": "_os_release_quirks_for_osrelease",
+    "source_symbol": "salt/grains/core.py::_os_release_quirks_for_osrelease",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261362,
+    "template_family": "salt.grains.core::_os_release_quirks_for_osrelease",
+    "candidate_id": "C240",
+    "mutation_type": "boundary_condition",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "osrelease grain missing on Mendel without a codename",
+    "description": "Mendel Linux has no VERSION_ID, so `salt.grains.core._os_release_quirks_for_osrelease()` takes the release from PRETTY_NAME. For `Mendel GNU/Linux 5` it returns None; only `Mendel GNU/Linux 5 (Eagle)` yields `'5'`. Other distributions are left alone as expected.",
+    "steps_to_reproduce": [
+      ">>> from salt.grains.core import _os_release_quirks_for_osrelease",
+      ">>> _os_release_quirks_for_osrelease({'ID': 'mendel', 'PRETTY_NAME': 'Mendel GNU/Linux 5'})"
+    ],
+    "expected_behavior": "'5'",
+    "actual_behavior": "None"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/grains/core.py",
+        "content": "\n\ndef _os_release_quirks_for_osrelease(os_release):\n    \"\"\"\n    Apply quirks for 'osrelease' grain for faulty os-release files\n\n    Some distributions do not (fully) follow the os-release\n    specification. This function bundles all required quirks\n    for the 'osrelease' grain. To be on the safe side, only\n    apply the quirks for allow-listed distributions. Better\n    not set the release instead of setting it wrong.\n    \"\"\"\n    if os_release[\"ID\"] in (\"mendel\",):\n        # Mendel sets VERSION_CODENAME but not VERSION_ID.\n        # Only PRETTY_NAME mentions the version number.\n        # for example: Mendel GNU/Linux 5 (Eagle)\n        test_strg = os_release[\"PRETTY_NAME\"].split()\n        if len(test_strg) > 3:\n            return test_strg[2]\n\n    return None\n\n\n",
+        "excerpt": true,
+        "start_line": 2182,
+        "end_line": 2204,
+        "total_lines": 3608,
+        "full_file_sha256": "b5eb4cbc2d7eeac55aeb691ea9aadd15f9cc4c566406a8b8410c4768e4b32e02"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Accept a three-word PRETTY_NAME for Mendel",
+    "description": "The release is the third word; a codename is optional.",
+    "diff": "--- a/salt/grains/core.py\n+++ b/salt/grains/core.py\n@@ -2196,7 +2196,7 @@\n         # Only PRETTY_NAME mentions the version number.\n         # for example: Mendel GNU/Linux 5 (Eagle)\n         test_strg = os_release[\"PRETTY_NAME\"].split()\n-        if len(test_strg) > 3:\n+        if len(test_strg) >= 3:\n             return test_strg[2]\n \n     return None\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c240.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c240.py::test_regression_pretty_name_without_codename"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c240.py::test_preservation_codename_and_other_distros"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert None == '5'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c240.py::test_regression_pretty_name_without_codename"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.63,
+        "log": "data/evidence/salt-synthetic-000240/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c240.py::test_preservation_codename_and_other_distros"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.58,
+        "log": "data/evidence/salt-synthetic-000240/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c240.py::test_regression_pretty_name_without_codename"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.57,
+        "log": "data/evidence/salt-synthetic-000240/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c240.py::test_preservation_codename_and_other_distros"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.61,
+        "log": "data/evidence/salt-synthetic-000240/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c240.py::test_regression_pretty_name_without_codename"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.58,
+        "log": "data/evidence/salt-synthetic-000240/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c240.py::test_preservation_codename_and_other_distros"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.61,
+        "log": "data/evidence/salt-synthetic-000240/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000240/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000240/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000240/original_regression.log",
+      "data/evidence/salt-synthetic-000240/original_preservation.log",
+      "data/evidence/salt-synthetic-000240/buggy_regression.log",
+      "data/evidence/salt-synthetic-000240/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000240/patch_apply.log",
+      "data/evidence/salt-synthetic-000240/patched_regression.log",
+      "data/evidence/salt-synthetic-000240/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000240/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000240/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000240/test_synthetic_c240.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Grains helper. Boundary >= vs >; comment shows a 4-word example."
+    }
+  }
+}

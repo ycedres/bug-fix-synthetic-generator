@@ -1,0 +1,11 @@
+--- a/salt/serializers/keyvalue.py
++++ b/salt/serializers/keyvalue.py
+@@ -74,7 +74,7 @@
+             stream_or_string = stream_or_string.decode("utf-8")
+ 
+         for line in stream_or_string.splitlines():
+-            key, val = line.split(separator, maxsplit=1)
++            key, val = line.split(separator)
+             if options.get("quoting") is False:
+                 val = dequote(val)
+             obj[key] = val

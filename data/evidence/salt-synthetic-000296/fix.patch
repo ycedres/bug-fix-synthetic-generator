@@ -1,0 +1,11 @@
+--- a/salt/states/panos.py
++++ b/salt/states/panos.py
+@@ -108,7 +108,7 @@
+             return "<member>any</member>"
+         response = ""
+         for m in members:
+-            response = f"<member>{m}</member>"
++            response += f"<member>{m}</member>"
+         return response
+     else:
+         return f"<member>{members}</member>"

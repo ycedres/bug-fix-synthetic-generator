@@ -1,0 +1,11 @@
+--- a/salt/modules/ipset.py
++++ b/salt/modules/ipset.py
+@@ -737,7 +737,7 @@
+         if subtype in ["ip", "net"]:
+             try:
+                 if "/" in part:
+-                    part = ipaddress.ip_network(part, strict=strict)
++                    part = ipaddress.ip_network(part, strict=True)
+                 elif "-" in part:
+                     start, end = list(map(ipaddress.ip_address, part.split("-")))
+ 

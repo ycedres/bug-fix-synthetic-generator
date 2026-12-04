@@ -1,0 +1,11 @@
+--- a/salt/states/rsync.py
++++ b/salt/states/rsync.py
+@@ -69,7 +69,7 @@
+ 
+     for line in rsync_out.split("\n\n")[0].split("\n")[1:]:
+         if line.startswith("deleting "):
+-            deleted.append(line.split(" ", 1)[-1])
++            deleted.append(line.split(" ")[-1])
+         else:
+             copied.append(line)
+ 

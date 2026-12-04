@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000209",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/states/pkg.py",
+    "symbol": "_parse_version_string",
+    "source_symbol": "salt/states/pkg.py::_parse_version_string",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261331,
+    "template_family": "salt.states.pkg::_parse_version_string",
+    "candidate_id": "C209",
+    "mutation_type": "wrong_constant",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "pkg.installed treats '>=1.0,<2.0' as one condition",
+    "description": "`salt.states.pkg._parse_version_string('>=1.0,<2.0')` returns a single condition `('==', '>=1.0,<2.0')` instead of two, so version ranges are not honoured. Single conditions and empty strings are parsed correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.states.pkg import _parse_version_string",
+      ">>> _parse_version_string('>=1.0,<2.0')"
+    ],
+    "expected_behavior": "[('>=', '1.0'), ('<', '2.0')]",
+    "actual_behavior": "[('==', '>=1.0,<2.0')]"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/states/pkg.py",
+        "content": "\n\ndef _parse_version_string(version_conditions_string):\n    \"\"\"\n    Returns a list of two-tuples containing (operator, version).\n    \"\"\"\n    result = []\n    version_conditions_string = version_conditions_string.strip()\n    if not version_conditions_string:\n        return result\n    for version_condition in version_conditions_string.split(\";\"):\n        operator_and_version = _get_comparison_spec(version_condition)\n        result.append(operator_and_version)\n    return result\n\n\n",
+        "excerpt": true,
+        "start_line": 150,
+        "end_line": 165,
+        "total_lines": 4016,
+        "full_file_sha256": "714f1aab2eb4766c501289c5458681882ab4b08489818bf0a4e01f30b00721ae"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Split version conditions on commas",
+    "description": "Conditions in a version string are comma-separated.",
+    "diff": "--- a/salt/states/pkg.py\n+++ b/salt/states/pkg.py\n@@ -157,7 +157,7 @@\n     version_conditions_string = version_conditions_string.strip()\n     if not version_conditions_string:\n         return result\n-    for version_condition in version_conditions_string.split(\";\"):\n+    for version_condition in version_conditions_string.split(\",\"):\n         operator_and_version = _get_comparison_spec(version_condition)\n         result.append(operator_and_version)\n     return result\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c209.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c209.py::test_regression_multiple_conditions"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c209.py::test_preservation_single_and_empty"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\[\\('==', '>=1\\.0,<2\\.0'\\)\\] == \\[\\('>=', '1\\.0'\\), \\('<', '2\\.0'\\)\\]$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c209.py::test_regression_multiple_conditions"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.57,
+        "log": "data/evidence/salt-synthetic-000209/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c209.py::test_preservation_single_and_empty"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000209/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c209.py::test_regression_multiple_conditions"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000209/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c209.py::test_preservation_single_and_empty"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.55,
+        "log": "data/evidence/salt-synthetic-000209/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c209.py::test_regression_multiple_conditions"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000209/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c209.py::test_preservation_single_and_empty"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000209/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000209/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000209/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000209/original_regression.log",
+      "data/evidence/salt-synthetic-000209/original_preservation.log",
+      "data/evidence/salt-synthetic-000209/buggy_regression.log",
+      "data/evidence/salt-synthetic-000209/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000209/patch_apply.log",
+      "data/evidence/salt-synthetic-000209/patched_regression.log",
+      "data/evidence/salt-synthetic-000209/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000209/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000209/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000209/test_synthetic_c209.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. State helper. Wrong separator. Buggy output corrected after preview: split_comparison returns '==' for the joined string."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+--- a/salt/states/git.py
++++ b/salt/states/git.py
+@@ -49,7 +49,7 @@
+     elif rev1 is rev2 is None:
+         return True
+     elif rev_type == "sha1":
+-        return rev2.startswith(rev1)
++        return rev1.startswith(rev2)
+     else:
+         return rev1 == rev2
+ 

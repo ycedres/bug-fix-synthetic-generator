@@ -1,0 +1,11 @@
+--- a/salt/utils/fsutils.py
++++ b/salt/utils/fsutils.py
+@@ -69,7 +69,7 @@
+             key, val = items.split("=", 1)
+             dev[key.lower()] = val
+         if fs_type and dev.get("type", "") == fs_type or not fs_type:
+-            if "type" in dev and fs_type:
++            if "type" in dev or fs_type:
+                 dev.pop("type")
+             data[dev.pop("devname")] = dev
+ 

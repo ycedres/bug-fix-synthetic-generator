@@ -1,0 +1,249 @@
+{
+  "id": "salt-synthetic-000101",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/utils/jid.py",
+    "symbol": "is_jid",
+    "source_symbol": "salt/utils/jid.py::is_jid",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261223,
+    "template_family": "salt.utils.jid::is_jid",
+    "candidate_id": "C101",
+    "mutation_type": "missing_normalization",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "is_jid() rejects job ids that carry a suffix",
+    "description": "Job ids can carry a suffix after an underscore, for example `20240315103000123456_minion-a`. `salt.utils.jid.is_jid()` reports such ids as not being job ids, so code that filters on it drops them. Plain 20-digit ids are still recognized.",
+    "steps_to_reproduce": [
+      ">>> from salt.utils.jid import is_jid",
+      ">>> is_jid('20240315103000123456_minion-a')"
+    ],
+    "expected_behavior": "The call returns True.",
+    "actual_behavior": "The call returns False."
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/utils/jid.py",
+        "content": "\n\ndef is_jid(jid):\n    \"\"\"\n    Returns True if the passed in value is a job id\n    \"\"\"\n    if not isinstance(jid, str):\n        return False\n    if len(jid) != 20 and (len(jid) <= 21 or jid[20] != \"_\"):\n        return False\n    try:\n        int(jid)\n        return True\n    except ValueError:\n        return False\n\n\n",
+        "excerpt": true,
+        "start_line": 35,
+        "end_line": 51,
+        "total_lines": 139,
+        "full_file_sha256": "8d9a60d6cfbe97c47436a567c792ebcbbe645aa2fbf315f815053e6adf70f1d8"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Accept suffixed job ids in is_jid()",
+    "description": "Only the 20-digit prefix of a job id is numeric; validate that part.",
+    "diff": "--- a/salt/utils/jid.py\n+++ b/salt/utils/jid.py\n@@ -43,7 +43,7 @@\n     if len(jid) != 20 and (len(jid) <= 21 or jid[20] != \"_\"):\n         return False\n     try:\n-        int(jid)\n+        int(jid[:20])\n         return True\n     except ValueError:\n         return False\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c101.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c101.py::test_regression_suffixed_jid_is_recognized"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c101.py::test_preservation_plain_jid",
+      "tests/pytests/unit/utils/test_synthetic_c101.py::test_preservation_non_jids_rejected"
+    ],
+    "expected_failure_regex": "where False = is_jid\\('20240315103000123456_minion-a'\\)",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c101.py::test_regression_suffixed_jid_is_recognized"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000101/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c101.py::test_preservation_plain_jid",
+          "tests/pytests/unit/utils/test_synthetic_c101.py::test_preservation_non_jids_rejected"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000101/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c101.py::test_regression_suffixed_jid_is_recognized"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000101/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c101.py::test_preservation_plain_jid",
+          "tests/pytests/unit/utils/test_synthetic_c101.py::test_preservation_non_jids_rejected"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000101/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c101.py::test_regression_suffixed_jid_is_recognized"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000101/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c101.py::test_preservation_plain_jid",
+          "tests/pytests/unit/utils/test_synthetic_c101.py::test_preservation_non_jids_rejected"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 2
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000101/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000101/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000101/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000101/original_regression.log",
+      "data/evidence/salt-synthetic-000101/original_preservation.log",
+      "data/evidence/salt-synthetic-000101/buggy_regression.log",
+      "data/evidence/salt-synthetic-000101/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000101/patch_apply.log",
+      "data/evidence/salt-synthetic-000101/patched_regression.log",
+      "data/evidence/salt-synthetic-000101/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000101/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000101/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000101/test_synthetic_c101.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Contract inferred from the length check that allows an underscore suffix. Test uses a non-numeric suffix because int() accepts underscores in digits."
+    }
+  }
+}

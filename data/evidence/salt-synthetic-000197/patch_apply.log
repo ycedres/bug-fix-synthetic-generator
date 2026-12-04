@@ -1,0 +1,7 @@
+$ git apply --check --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000197/fix.patch  (cwd=<workspace>)
+Checking patch salt/modules/parallels.py...
+[exit 0]
+$ git apply --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000197/fix.patch  (cwd=<workspace>)
+Checking patch salt/modules/parallels.py...
+Applied patch salt/modules/parallels.py cleanly.
+[exit 0]

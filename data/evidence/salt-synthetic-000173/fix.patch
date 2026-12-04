@@ -1,0 +1,11 @@
+--- a/salt/modules/kmod.py
++++ b/salt/modules/kmod.py
+@@ -67,7 +67,7 @@
+     """
+     if mod.strip() == "":
+         return False
+-    return mod.split()[-1]
++    return mod.split()[0]
+ 
+ 
+ def _set_persistent_module(mod):

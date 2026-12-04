@@ -1,0 +1,11 @@
+--- a/salt/utils/dns.py
++++ b/salt/utils/dns.py
+@@ -954,7 +954,7 @@
+     :return:
+     """
+     proto = RFC.validate(proto, RFC.SRV_PROTO)
+-    if isinstance(svc, int) or svc.isdigit():
++    if isinstance(svc, int) and svc.isdigit():
+         svc = _to_port(svc)
+ 
+     if domain:

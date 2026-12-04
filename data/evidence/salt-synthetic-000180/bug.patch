@@ -1,0 +1,11 @@
+--- a/salt/modules/debconfmod.py
++++ b/salt/modules/debconfmod.py
+@@ -46,7 +46,7 @@
+     """
+     rexp = (
+         "(?ms)"
+-        "^(?P<package>[^#]\\S+)[\t ]+"
++        "^(?P<package>\\S+)[\t ]+"
+         "(?P<question>\\S+)[\t ]+"
+         "(?P<type>\\S+)[\t ]+"
+         "(?P<value>[^\n]*)$"

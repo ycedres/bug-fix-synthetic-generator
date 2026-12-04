@@ -1,0 +1,11 @@
+--- a/salt/states/statuspage.py
++++ b/salt/states/statuspage.py
+@@ -69,7 +69,7 @@
+     return {
+         prop_name: prop_val
+         for prop_name, prop_val in endpoint_props.items()
+-        if prop_val
++        if prop_val is not None
+     }
+ 
+ 

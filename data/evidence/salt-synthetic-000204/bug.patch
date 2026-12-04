@@ -1,0 +1,11 @@
+--- a/salt/states/influxdb_retention_policy.py
++++ b/salt/states/influxdb_retention_policy.py
+@@ -35,7 +35,7 @@
+ 
+     elif duration.endswith("d"):
+         days = duration.split("d")
+-        hours = int(days[0]) * 24
++        hours = int(days[0]) * 7
+ 
+     elif duration.endswith("w"):
+         weeks = duration.split("w")

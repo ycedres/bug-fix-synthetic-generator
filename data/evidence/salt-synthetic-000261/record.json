@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000261",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/states/archive.py",
+    "symbol": "_path_is_abs",
+    "source_symbol": "salt/states/archive.py::_path_is_abs",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261383,
+    "template_family": "salt.states.archive::_path_is_abs",
+    "candidate_id": "C261",
+    "mutation_type": "wrong_return_value",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "archive.extracted rejects an omitted optional path",
+    "description": "`salt.states.archive._path_is_abs()` validates optional path arguments. When the argument is not given (None) it returns False, so `archive.extracted` reports that the path is not absolute even though no path was set. Absolute and relative paths are classified correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.states.archive import _path_is_abs",
+      ">>> _path_is_abs(None)"
+    ],
+    "expected_behavior": "True",
+    "actual_behavior": "False"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/states/archive.py",
+        "content": "\n\ndef _path_is_abs(path):\n    \"\"\"\n    Return a bool telling whether or ``path`` is absolute. If ``path`` is None,\n    return ``True``. This function is designed to validate variables which\n    optionally contain a file path.\n    \"\"\"\n    if path is None:\n        return False\n    try:\n        return os.path.isabs(path)\n    except AttributeError:\n        # Non-string data passed\n        return False\n\n\n",
+        "excerpt": true,
+        "start_line": 27,
+        "end_line": 43,
+        "total_lines": 1709,
+        "full_file_sha256": "9b0a05ecb9df5d4edb8f04307534895e83b794028584cc9ae36fccf8fe8b04d4"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Accept None in archive._path_is_abs()",
+    "description": "An unset optional path is valid.",
+    "diff": "--- a/salt/states/archive.py\n+++ b/salt/states/archive.py\n@@ -33,7 +33,7 @@\n     optionally contain a file path.\n     \"\"\"\n     if path is None:\n-        return False\n+        return True\n     try:\n         return os.path.isabs(path)\n     except AttributeError:\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c261.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c261.py::test_regression_none_is_accepted"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c261.py::test_preservation_paths"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert False is True$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c261.py::test_regression_none_is_accepted"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000261/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c261.py::test_preservation_paths"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.48,
+        "log": "data/evidence/salt-synthetic-000261/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c261.py::test_regression_none_is_accepted"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000261/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c261.py::test_preservation_paths"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000261/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c261.py::test_regression_none_is_accepted"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000261/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c261.py::test_preservation_paths"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000261/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000261/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000261/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000261/original_regression.log",
+      "data/evidence/salt-synthetic-000261/original_preservation.log",
+      "data/evidence/salt-synthetic-000261/buggy_regression.log",
+      "data/evidence/salt-synthetic-000261/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000261/patch_apply.log",
+      "data/evidence/salt-synthetic-000261/patched_regression.log",
+      "data/evidence/salt-synthetic-000261/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000261/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000261/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000261/test_synthetic_c261.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. State helper. Wrong return for None; docstring states it. First draft's preservation asserted _path_is_abs(5) is False, which raises TypeError upstream (os.path.isabs on Python 3); assertion removed rather than encoding upstream behavior."
+    }
+  }
+}

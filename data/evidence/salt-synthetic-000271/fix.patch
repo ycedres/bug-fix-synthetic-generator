@@ -1,0 +1,11 @@
+--- a/salt/states/lvm.py
++++ b/salt/states/lvm.py
+@@ -53,7 +53,7 @@
+         raise salt.exceptions.ArgumentValueError(f"Size {size} is invalid.")
+ 
+     if unit == "s":
+-        target_size = size / 1024
++        target_size = size / 2048
+     elif unit == "m":
+         target_size = size
+     elif unit == "g":

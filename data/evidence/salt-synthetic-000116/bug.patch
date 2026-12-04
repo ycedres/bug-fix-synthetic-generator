@@ -1,0 +1,11 @@
+--- a/salt/utils/sanitizers.py
++++ b/salt/utils/sanitizers.py
+@@ -84,7 +84,7 @@
+ 
+     out = []
+     for line in data.split(os.linesep):
+-        if fnmatch.fnmatch(line.strip(), mask) and ":" in line:
++        if fnmatch.fnmatch(line.strip(), mask) or ":" in line:
+             key, value = line.split(":", 1)
+             out.append(
+                 "{}: {}".format(

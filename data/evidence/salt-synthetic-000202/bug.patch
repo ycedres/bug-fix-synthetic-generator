@@ -1,0 +1,11 @@
+--- a/salt/states/firewalld.py
++++ b/salt/states/firewalld.py
+@@ -163,7 +163,7 @@
+ 
+     and returns a ForwardingMapping object
+     """
+-    if len(mapping.split(":")) > 3:
++    if len(mapping.split(":")) >= 3:
+         (srcport, destport, protocol, destaddr) = mapping.split(":")
+     else:
+         (srcport, destport, protocol) = mapping.split(":")

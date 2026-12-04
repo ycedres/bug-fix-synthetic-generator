@@ -1,0 +1,11 @@
+--- a/salt/states/idem.py
++++ b/salt/states/idem.py
+@@ -34,7 +34,7 @@
+     for sls in sources:
+         path = pathlib.Path(sls)
+         if path.is_file():
+-            ref = str(path.name)
++            ref = str(path.stem if path.suffix == ".sls" else path.name)
+             SLSs.append(ref)
+             implied = f"file://{path.parent}"
+             if implied not in sls_sources:

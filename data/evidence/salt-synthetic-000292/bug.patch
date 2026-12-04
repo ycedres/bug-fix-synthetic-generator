@@ -1,0 +1,11 @@
+--- a/salt/states/dvs.py
++++ b/salt/states/dvs.py
+@@ -514,7 +514,7 @@
+             if isinstance(diff_dict[p]["val1"], str):
+                 from_str = "'{}'".format(diff_dict[p]["val1"])
+             elif isinstance(diff_dict[p]["val1"], list):
+-                from_str = "'{}'".format(", ".join(diff_dict[p]["val1"]))
++                from_str = "'{}'".format(diff_dict[p]["val1"])
+             to_str = diff_dict[p]["val2"]
+             if isinstance(diff_dict[p]["val2"], str):
+                 to_str = "'{}'".format(diff_dict[p]["val2"])

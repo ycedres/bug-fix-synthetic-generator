@@ -1,0 +1,11 @@
+--- a/salt/utils/thin.py
++++ b/salt/utils/thin.py
+@@ -227,7 +227,7 @@
+     # This list is subject to change
+     shareable = ["salt", "jinja2", "msgpack", "certifi"]
+ 
+-    return mod in shareable
++    return os.path.basename(mod) in shareable
+ 
+ 
+ def _add_dependency(container, obj):

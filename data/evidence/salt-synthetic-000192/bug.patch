@@ -1,0 +1,11 @@
+--- a/salt/modules/opkg.py
++++ b/salt/modules/opkg.py
+@@ -633,7 +633,7 @@
+     for line in salt.utils.itertools.split(output, "\n"):
+         match = remove_pattern.match(line)
+         if match:
+-            reported_pkgs[match.group("package")] = ""
++            reported_pkgs[match.group("target")] = ""
+ 
+     return reported_pkgs
+ 

@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000297",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/states/pkgbuild.py",
+    "symbol": "_get_missing_results",
+    "source_symbol": "salt/states/pkgbuild.py::_get_missing_results",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261419,
+    "template_family": "salt.states.pkgbuild::_get_missing_results",
+    "candidate_id": "C297",
+    "mutation_type": "missing_statement",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "pkgbuild.built fails when dest_dir does not exist yet",
+    "description": "`salt.states.pkgbuild._get_missing_results()` should report all results as missing when the destination directory does not exist (the first build). Instead it raises UnboundLocalError for `present`. With an existing directory, the missing files are reported correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.states.pkgbuild import _get_missing_results",
+      ">>> _get_missing_results(['a.rpm'], '/nonexistent/dir')"
+    ],
+    "expected_behavior": "['a.rpm']",
+    "actual_behavior": "UnboundLocalError (local variable 'present')"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/states/pkgbuild.py",
+        "content": "\n\ndef _get_missing_results(results, dest_dir):\n    \"\"\"\n    Return a list of the filenames specified in the ``results`` argument, which\n    are not present in the dest_dir.\n    \"\"\"\n    try:\n        present = set(os.listdir(dest_dir))\n    except OSError as exc:\n        if exc.errno == errno.ENOENT:\n            log.debug(\"pkgbuild.built: dest_dir '%s' does not exist\", dest_dir)\n        elif exc.errno == errno.EACCES:\n            log.error(\"pkgbuilt.built: cannot access dest_dir '%s'\", dest_dir)\n    return sorted(set(results).difference(present))\n\n\n",
+        "excerpt": true,
+        "start_line": 50,
+        "end_line": 66,
+        "total_lines": 362,
+        "full_file_sha256": "0ae600a9e43f3fa2ae8f5fa5cbd9ebb81c4ecae826f21a0d216601bf83aca30a"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Treat a missing dest_dir as empty",
+    "description": "Initialise the set of present files on error.",
+    "diff": "--- a/salt/states/pkgbuild.py\n+++ b/salt/states/pkgbuild.py\n@@ -61,6 +61,7 @@\n             log.debug(\"pkgbuild.built: dest_dir '%s' does not exist\", dest_dir)\n         elif exc.errno == errno.EACCES:\n             log.error(\"pkgbuilt.built: cannot access dest_dir '%s'\", dest_dir)\n+        present = set()\n     return sorted(set(results).difference(present))\n \n \n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c297.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c297.py::test_regression_missing_dest_dir"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c297.py::test_preservation_existing_dir"
+    ],
+    "expected_failure_regex": "UnboundLocalError: cannot access local variable 'present'|UnboundLocalError: local variable 'present' referenced before assignment",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c297.py::test_regression_missing_dest_dir"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000297/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c297.py::test_preservation_existing_dir"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000297/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c297.py::test_regression_missing_dest_dir"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000297/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c297.py::test_preservation_existing_dir"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000297/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c297.py::test_regression_missing_dest_dir"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000297/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c297.py::test_preservation_existing_dir"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000297/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000297/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000297/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000297/original_regression.log",
+      "data/evidence/salt-synthetic-000297/original_preservation.log",
+      "data/evidence/salt-synthetic-000297/buggy_regression.log",
+      "data/evidence/salt-synthetic-000297/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000297/patch_apply.log",
+      "data/evidence/salt-synthetic-000297/patched_regression.log",
+      "data/evidence/salt-synthetic-000297/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000297/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000297/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000297/test_synthetic_c297.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. State helper. Missing fallback assignment in the except block (+1/-0); matcher accepts both Python 3.10 and 3.11+ wording of UnboundLocalError."
+    }
+  }
+}

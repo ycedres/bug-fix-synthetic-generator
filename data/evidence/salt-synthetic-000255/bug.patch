@@ -1,0 +1,9 @@
+--- a/salt/modules/aws_sqs.py
++++ b/salt/modules/aws_sqs.py
+@@ -292,5 +292,5 @@
+     """
+     Parse the queue to get a dict of name -> URL
+     """
+-    queues = {q.split("/")[-1]: q for q in list_output["stdout"]}
++    queues = {q.split("/")[4]: q for q in list_output["stdout"]}
+     return queues

@@ -1,0 +1,11 @@
+--- a/salt/states/selinux.py
++++ b/salt/states/selinux.py
+@@ -52,7 +52,7 @@
+     """
+     Return a yes/no value, or None if the input is invalid
+     """
+-    value = str(value).lower()
++    value = str(value)
+     if value in ("1", "on", "yes", "true"):
+         return "on"
+     if value in ("0", "off", "no", "false"):

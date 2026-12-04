@@ -1,0 +1,9 @@
+--- a/salt/pillar/git_pillar.py
++++ b/salt/pillar/git_pillar.py
+@@ -541,5 +541,5 @@
+     """
+     pieces = kv.split(delimiter)
+     key = pieces[0]
+-    val = delimiter.join(pieces[1:])
++    val = pieces[1]
+     return key, val

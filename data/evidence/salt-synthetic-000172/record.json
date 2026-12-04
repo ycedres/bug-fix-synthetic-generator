@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000172",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/modules/disk.py",
+    "symbol": "_clean_flags",
+    "source_symbol": "salt/modules/disk.py::_clean_flags",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261294,
+    "template_family": "salt.modules.disk::_clean_flags",
+    "candidate_id": "C172",
+    "mutation_type": "wrong_assignment",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "disk.usage keeps only the last df flag",
+    "description": "`salt.modules.disk._clean_flags('hT', 'disk.usage')` validates the flags passed to `df`. It returns `'T'`, so `disk.usage args=hT` runs `df -T` without human-readable sizes. A single flag, no flags and invalid flags are handled correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.modules.disk import _clean_flags",
+      ">>> _clean_flags('hT', 'disk.usage')"
+    ],
+    "expected_behavior": "'hT'",
+    "actual_behavior": "'T'"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/modules/disk.py",
+        "content": "\n\ndef _clean_flags(args, caller):\n    \"\"\"\n    Sanitize flags passed into df\n    \"\"\"\n    flags = \"\"\n    if args is None:\n        return flags\n    allowed = (\"a\", \"B\", \"h\", \"H\", \"i\", \"k\", \"l\", \"P\", \"t\", \"T\", \"x\", \"v\")\n    for flag in args:\n        if flag in allowed:\n            flags = flag\n        else:\n            raise CommandExecutionError(f\"Invalid flag passed to {caller}\")\n    return flags\n\n\n",
+        "excerpt": true,
+        "start_line": 60,
+        "end_line": 77,
+        "total_lines": 1060,
+        "full_file_sha256": "46da1fd48e6584d1b87e8577f27b2052a95c18d72a3c2a456d4d7231c76915dc"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Accumulate allowed flags in _clean_flags()",
+    "description": "Keep every allowed flag, in order.",
+    "diff": "--- a/salt/modules/disk.py\n+++ b/salt/modules/disk.py\n@@ -69,7 +69,7 @@\n     allowed = (\"a\", \"B\", \"h\", \"H\", \"i\", \"k\", \"l\", \"P\", \"t\", \"T\", \"x\", \"v\")\n     for flag in args:\n         if flag in allowed:\n-            flags = flag\n+            flags += flag\n         else:\n             raise CommandExecutionError(f\"Invalid flag passed to {caller}\")\n     return flags\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c172.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c172.py::test_regression_several_flags_kept"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c172.py::test_preservation_none_single_and_invalid"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 'T' == 'hT'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c172.py::test_regression_several_flags_kept"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000172/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c172.py::test_preservation_none_single_and_invalid"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000172/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c172.py::test_regression_several_flags_kept"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000172/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c172.py::test_preservation_none_single_and_invalid"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000172/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c172.py::test_regression_several_flags_kept"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000172/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c172.py::test_preservation_none_single_and_invalid"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000172/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000172/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000172/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000172/original_regression.log",
+      "data/evidence/salt-synthetic-000172/original_preservation.log",
+      "data/evidence/salt-synthetic-000172/buggy_regression.log",
+      "data/evidence/salt-synthetic-000172/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000172/patch_apply.log",
+      "data/evidence/salt-synthetic-000172/patched_regression.log",
+      "data/evidence/salt-synthetic-000172/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000172/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000172/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000172/test_synthetic_c172.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Pure helper. = instead of +=."
+    }
+  }
+}

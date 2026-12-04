@@ -1,0 +1,11 @@
+--- a/salt/modules/opkg.py
++++ b/salt/modules/opkg.py
+@@ -1077,7 +1077,7 @@
+     ret_attr = ATTR_MAP.get(attr, None)
+     if ret_attr is None:
+         # All others convert to lowercase
+-        return attr.lower()
++        return attr
+     return ret_attr
+ 
+ 

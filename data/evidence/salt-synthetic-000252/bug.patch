@@ -1,0 +1,11 @@
+--- a/salt/modules/zonecfg.py
++++ b/salt/modules/zonecfg.py
+@@ -116,7 +116,7 @@
+ 
+ def _clean_message(message):
+     """Internal helper to sanitize message output"""
+-    message = message.replace("zonecfg: ", "")
++    message = message.replace("zonecfg:", "")
+     message = message.splitlines()
+     for line in message:
+         if line.startswith("On line"):

@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000185",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/modules/smartos_imgadm.py",
+    "symbol": "_is_uuid",
+    "source_symbol": "salt/modules/smartos_imgadm.py::_is_uuid",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261307,
+    "template_family": "salt.modules.smartos_imgadm::_is_uuid",
+    "candidate_id": "C185",
+    "mutation_type": "wrong_constant",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "imgadm does not recognise image UUIDs",
+    "description": "`salt.modules.smartos_imgadm._is_uuid()` returns False for a standard UUID such as the one in its own docstring, `e69a0918-055d-11e5-8912-e3ceb6df4cf8`. Image UUIDs are then treated as docker names. Docker names and empty values are rejected as expected.",
+    "steps_to_reproduce": [
+      ">>> from salt.modules.smartos_imgadm import _is_uuid",
+      ">>> _is_uuid('e69a0918-055d-11e5-8912-e3ceb6df4cf8')"
+    ],
+    "expected_behavior": "True",
+    "actual_behavior": "False"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/modules/smartos_imgadm.py",
+        "content": "\n\ndef _is_uuid(uuid):\n    \"\"\"\n    Check if uuid is a valid smartos uuid\n\n    Example: e69a0918-055d-11e5-8912-e3ceb6df4cf8\n    \"\"\"\n    if uuid and list(len(x) for x in uuid.split(\"-\")) == [8, 4, 4, 12]:\n        return True\n    return False\n\n\n",
+        "excerpt": true,
+        "start_line": 118,
+        "end_line": 130,
+        "total_lines": 513,
+        "full_file_sha256": "d6a299bfaaa8f5aaad3230129d77299d98cff0af658b89e76aeab7e9b4fc09e9"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Match the UUID group lengths in _is_uuid()",
+    "description": "A UUID has five groups of 8, 4, 4, 4 and 12 characters.",
+    "diff": "--- a/salt/modules/smartos_imgadm.py\n+++ b/salt/modules/smartos_imgadm.py\n@@ -123,7 +123,7 @@\n \n     Example: e69a0918-055d-11e5-8912-e3ceb6df4cf8\n     \"\"\"\n-    if uuid and list(len(x) for x in uuid.split(\"-\")) == [8, 4, 4, 12]:\n+    if uuid and list(len(x) for x in uuid.split(\"-\")) == [8, 4, 4, 4, 12]:\n         return True\n     return False\n \n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c185.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c185.py::test_regression_standard_uuid"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c185.py::test_preservation_non_uuids"
+    ],
+    "expected_failure_regex": "where False = _is_uuid\\('e69a0918-055d-11e5-8912-e3ceb6df4cf8'\\)",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c185.py::test_regression_standard_uuid"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000185/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c185.py::test_preservation_non_uuids"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000185/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c185.py::test_regression_standard_uuid"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000185/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c185.py::test_preservation_non_uuids"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000185/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c185.py::test_regression_standard_uuid"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000185/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c185.py::test_preservation_non_uuids"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000185/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000185/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000185/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000185/original_regression.log",
+      "data/evidence/salt-synthetic-000185/original_preservation.log",
+      "data/evidence/salt-synthetic-000185/buggy_regression.log",
+      "data/evidence/salt-synthetic-000185/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000185/patch_apply.log",
+      "data/evidence/salt-synthetic-000185/patched_regression.log",
+      "data/evidence/salt-synthetic-000185/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000185/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000185/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000185/test_synthetic_c185.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Pure helper. Wrong group-length list; docstring example is the test input."
+    }
+  }
+}

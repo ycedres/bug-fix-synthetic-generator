@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000233",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/modules/puppet.py",
+    "symbol": "_format_fact",
+    "source_symbol": "salt/modules/puppet.py::_format_fact",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261355,
+    "template_family": "salt.modules.puppet::_format_fact",
+    "candidate_id": "C233",
+    "mutation_type": "missing_argument",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "puppet.facts drops facts whose value contains '=>'",
+    "description": "`salt.modules.puppet._format_fact()` parses `facter` lines of the form `name => value`. A fact whose value itself contains ` => ` is returned as `(None, None)` and is missing from `puppet.facts`. Ordinary facts and unparsable lines are handled correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.modules.puppet import _format_fact",
+      ">>> _format_fact('motd => Welcome => admin')"
+    ],
+    "expected_behavior": "('motd', 'Welcome => admin')",
+    "actual_behavior": "(None, None)"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/modules/puppet.py",
+        "content": "\n\ndef _format_fact(output):\n    try:\n        fact, value = output.split(\" => \")\n        value = value.strip()\n    except ValueError:\n        fact = None\n        value = None\n    return (fact, value)\n\n\n",
+        "excerpt": true,
+        "start_line": 36,
+        "end_line": 47,
+        "total_lines": 396,
+        "full_file_sha256": "6981c33470f01498af2b4105e9b6dd35410d747164bb80cc7dd5591ec843cb27"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Split facter lines on the first arrow",
+    "description": "Values may contain the separator.",
+    "diff": "--- a/salt/modules/puppet.py\n+++ b/salt/modules/puppet.py\n@@ -37,7 +37,7 @@\n \n def _format_fact(output):\n     try:\n-        fact, value = output.split(\" => \")\n+        fact, value = output.split(\" => \", 1)\n         value = value.strip()\n     except ValueError:\n         fact = None\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c233.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c233.py::test_regression_value_containing_arrow"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c233.py::test_preservation_simple_and_invalid"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\(None, None\\) == \\('motd', 'Welcome => admin'\\)$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c233.py::test_regression_value_containing_arrow"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000233/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c233.py::test_preservation_simple_and_invalid"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000233/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c233.py::test_regression_value_containing_arrow"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000233/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c233.py::test_preservation_simple_and_invalid"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000233/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c233.py::test_regression_value_containing_arrow"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000233/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c233.py::test_preservation_simple_and_invalid"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000233/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000233/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000233/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000233/original_regression.log",
+      "data/evidence/salt-synthetic-000233/original_preservation.log",
+      "data/evidence/salt-synthetic-000233/buggy_regression.log",
+      "data/evidence/salt-synthetic-000233/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000233/patch_apply.log",
+      "data/evidence/salt-synthetic-000233/patched_regression.log",
+      "data/evidence/salt-synthetic-000233/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000233/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000233/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000233/test_synthetic_c233.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Module helper. Missing maxsplit."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+--- a/salt/modules/mac_shadow.py
++++ b/salt/modules/mac_shadow.py
+@@ -132,7 +132,7 @@
+     :rtype: str
+     """
+     try:
+-        unix_timestamp = int(unix_timestamp)
++        unix_timestamp = float(unix_timestamp)
+         return datetime.fromtimestamp(unix_timestamp).strftime("%Y-%m-%d %H:%M:%S")
+     except (ValueError, TypeError):
+         return "Invalid Timestamp"

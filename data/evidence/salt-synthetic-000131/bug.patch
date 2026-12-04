@@ -1,0 +1,11 @@
+--- a/salt/utils/kickstart.py
++++ b/salt/utils/kickstart.py
+@@ -16,7 +16,7 @@
+     Cleans up the args that weren't passed in
+     """
+     for arg in list(args):
+-        if not args[arg]:
++        if args[arg] is None:
+             del args[arg]
+     return args
+ 

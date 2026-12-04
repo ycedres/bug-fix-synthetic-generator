@@ -1,0 +1,246 @@
+{
+  "id": "salt-synthetic-000298",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/states/github.py",
+    "symbol": "_member_violates_mfa",
+    "source_symbol": "salt/states/github.py::_member_violates_mfa",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261420,
+    "template_family": "salt.states.github::_member_violates_mfa",
+    "candidate_id": "C298",
+    "mutation_type": "wrong_operator",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "github.team_present does not flag members without MFA",
+    "description": "`salt.states.github._member_violates_mfa()` should return True for a member who has no MFA when MFA enforcement for them started before the deadline (by default it starts in 1970). For such a member it returns False, so they are not removed. Exempt members and members with MFA are handled correctly.",
+    "steps_to_reproduce": [
+      ">>> import datetime",
+      ">>> from salt.states.github import _member_violates_mfa",
+      ">>> _member_violates_mfa('Octo', {}, datetime.datetime(2024, 1, 1), {'octo'})"
+    ],
+    "expected_behavior": "True",
+    "actual_behavior": "False"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/states/github.py",
+        "content": "\n\ndef _member_violates_mfa(member, member_info, mfa_deadline, members_without_mfa):\n    if member_info.get(\"mfa_exempt\", False):\n        return False\n    enforce_mfa_from = datetime.datetime.strptime(\n        member_info.get(\"enforce_mfa_from\", \"1970/01/01\"), \"%Y/%m/%d\"\n    )\n    return member.lower() in members_without_mfa and (mfa_deadline < enforce_mfa_from)\n\n\n",
+        "excerpt": true,
+        "start_line": 436,
+        "end_line": 446,
+        "total_lines": 804,
+        "full_file_sha256": "7dedd30f6d93df84996f024c19fe47f62cb17fc10477b1b37345b1938cb987eb"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Fix the deadline comparison in _member_violates_mfa()",
+    "description": "Compare the deadline with the enforcement start correctly.",
+    "diff": "--- a/salt/states/github.py\n+++ b/salt/states/github.py\n@@ -441,7 +441,7 @@\n     enforce_mfa_from = datetime.datetime.strptime(\n         member_info.get(\"enforce_mfa_from\", \"1970/01/01\"), \"%Y/%m/%d\"\n     )\n-    return member.lower() in members_without_mfa and (mfa_deadline < enforce_mfa_from)\n+    return member.lower() in members_without_mfa and (mfa_deadline > enforce_mfa_from)\n \n \n def team_absent(name, profile=\"github\", **kwargs):\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c298.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c298.py::test_regression_member_past_deadline"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c298.py::test_preservation_exempt_and_compliant"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert False is True$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c298.py::test_regression_member_past_deadline"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000298/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c298.py::test_preservation_exempt_and_compliant"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000298/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c298.py::test_regression_member_past_deadline"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000298/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c298.py::test_preservation_exempt_and_compliant"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000298/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c298.py::test_regression_member_past_deadline"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000298/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c298.py::test_preservation_exempt_and_compliant"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000298/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000298/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000298/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000298/original_regression.log",
+      "data/evidence/salt-synthetic-000298/original_preservation.log",
+      "data/evidence/salt-synthetic-000298/buggy_regression.log",
+      "data/evidence/salt-synthetic-000298/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000298/patch_apply.log",
+      "data/evidence/salt-synthetic-000298/patched_regression.log",
+      "data/evidence/salt-synthetic-000298/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000298/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000298/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000298/test_synthetic_c298.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. State helper. Inverted date comparison. No real GitHub identities; 'octo'/'hubot' are placeholders."
+    }
+  }
+}

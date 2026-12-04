@@ -1,0 +1,11 @@
+--- a/salt/modules/github.py
++++ b/salt/modules/github.py
+@@ -1764,7 +1764,7 @@
+     """
+     ret = {
+         "id": pr_.get("id"),
+-        "pr_number": pr_.get("number"),
++        "pr_number": pr_.get("id"),
+         "state": pr_.get("state"),
+         "title": pr_.get("title"),
+         "user": pr_.get("user").get("login"),

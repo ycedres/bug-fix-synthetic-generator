@@ -1,0 +1,11 @@
+--- a/salt/states/panos.py
++++ b/salt/states/panos.py
+@@ -104,7 +104,7 @@
+     if isinstance(members, list):
+ 
+         # This check will strip down members to a single any statement
+-        if anycheck and "any" in members:
++        if anycheck and members == ["any"]:
+             return "<member>any</member>"
+         response = ""
+         for m in members:

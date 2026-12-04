@@ -1,0 +1,11 @@
+--- a/salt/utils/dicttrim.py
++++ b/salt/utils/dicttrim.py
+@@ -77,7 +77,7 @@
+                     if isinstance(data[key], dict):
+                         _trim_dict_in_dict(data[key], max_val_size, replace_with)
+                     else:
+-                        if sys.getsizeof(data[key]) < max_val_size:
++                        if sys.getsizeof(data[key]) > max_val_size:
+                             data[key] = replace_with
+                 percent = percent - stepper_size
+                 max_val_size = float(max_dict_bytes * (percent / 100))

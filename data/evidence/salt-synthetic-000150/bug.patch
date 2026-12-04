@@ -1,0 +1,11 @@
+--- a/salt/utils/datastructures.py
++++ b/salt/utils/datastructures.py
+@@ -50,7 +50,7 @@
+     def __deepcopy__(self, memo):
+         return type(self)(
+             self.default_factory,
+-            copy.deepcopy(list(self.items()), memo),
++            list(self.items()),
+         )
+ 
+     def __repr__(self, _repr_running={}):  # pylint: disable=dangerous-default-value

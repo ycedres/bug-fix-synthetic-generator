@@ -1,0 +1,11 @@
+--- a/salt/states/lvm.py
++++ b/salt/states/lvm.py
+@@ -57,7 +57,7 @@
+     elif unit == "m":
+         target_size = size
+     elif unit == "g":
+-        target_size = size * 1000
++        target_size = size * 1024
+     elif unit == "t":
+         target_size = size * 1024 * 1024
+     elif unit == "p":

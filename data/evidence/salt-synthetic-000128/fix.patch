@@ -1,0 +1,11 @@
+--- a/salt/utils/zfs.py
++++ b/salt/utils/zfs.py
+@@ -68,7 +68,7 @@
+     Normalizes property names
+     """
+     if "@" in name:
+-        name = name[: name.index("@")]
++        name = name[: name.index("@") + 1]
+     return name
+ 
+ 

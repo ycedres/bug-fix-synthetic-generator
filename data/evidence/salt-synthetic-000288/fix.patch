@@ -1,0 +1,11 @@
+--- a/salt/states/smartos.py
++++ b/salt/states/smartos.py
+@@ -167,7 +167,7 @@
+ 
+     Example: e69a0918-055d-11e5-8912-e3ceb6df4cf8
+     """
+-    if list(len(x) for x in uuid.split("-")) == [8, 4, 4, 4, 12]:
++    if uuid and list(len(x) for x in uuid.split("-")) == [8, 4, 4, 4, 12]:
+         return True
+     return False
+ 

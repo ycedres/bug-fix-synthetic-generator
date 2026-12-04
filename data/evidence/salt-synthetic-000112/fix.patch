@@ -1,0 +1,9 @@
+--- a/salt/utils/beacons.py
++++ b/salt/utils/beacons.py
+@@ -22,5 +22,5 @@
+     into a dictionary.
+     """
+     _config = {}
+-    list(map(_config.update, config[1:]))
++    list(map(_config.update, config))
+     return _config

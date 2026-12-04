@@ -1,0 +1,11 @@
+--- a/salt/utils/find.py
++++ b/salt/utils/find.py
+@@ -705,7 +705,7 @@
+         head, tail = os.path.split(head)
+         if not tail and (not head or head in _PATH_DEPTH_IGNORED):
+             break
+-        if tail and tail not in _PATH_DEPTH_IGNORED:
++        if tail:
+             depth += 1
+     return depth
+ 

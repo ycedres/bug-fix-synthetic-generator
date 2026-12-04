@@ -1,0 +1,11 @@
+--- a/salt/utils/yamlencoding.py
++++ b/salt/utils/yamlencoding.py
+@@ -51,7 +51,7 @@
+             )
+         )
+ 
+-    tag = ynode.tag.rsplit(":", 1)[-1]
++    tag = ynode.tag.rsplit(":", 1)[0]
+     ret = ynode.value
+ 
+     if tag == "str":

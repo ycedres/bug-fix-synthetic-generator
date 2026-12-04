@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000189",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/modules/yumpkg.py",
+    "symbol": "_strip_headers",
+    "source_symbol": "salt/modules/yumpkg.py::_strip_headers",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261311,
+    "template_family": "salt.modules.yumpkg::_strip_headers",
+    "candidate_id": "C189",
+    "mutation_type": "missing_normalization",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "yum output keeps the 'Installed Packages' header",
+    "description": "`salt.modules.yumpkg._strip_headers()` removes section headers such as `Installed Packages` from yum output before it is parsed. Headers are only removed when written in lower case; yum prints them capitalised, so the header is parsed as a package. Custom headers passed as arguments are matched case-insensitively.",
+    "steps_to_reproduce": [
+      ">>> from salt.modules.yumpkg import _strip_headers",
+      ">>> _strip_headers('Installed Packages\\nvim.x86_64 9.0')"
+    ],
+    "expected_behavior": "'vim.x86_64 9.0\\n'",
+    "actual_behavior": "'Installed Packages\\nvim.x86_64 9.0\\n'"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/modules/yumpkg.py",
+        "content": "\n\ndef _strip_headers(output, *args):\n    if not args:\n        args_lc = (\n            \"installed packages\",\n            \"available packages\",\n            \"available upgrades\",\n            \"updated packages\",\n            \"upgraded packages\",\n        )\n    else:\n        args_lc = [x.lower() for x in args]\n    ret = \"\"\n    for line in salt.utils.itertools.split(output, \"\\n\"):\n        if line not in args_lc:\n            ret += line + \"\\n\"\n    return ret\n\n\n",
+        "excerpt": true,
+        "start_line": 88,
+        "end_line": 107,
+        "total_lines": 3767,
+        "full_file_sha256": "cf5322309dafc5c0b5b8fca4c2672679fde0342e2a32a62b4ca965558a1504c9"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Compare yum headers case-insensitively",
+    "description": "Lower-case each output line before the lookup.",
+    "diff": "--- a/salt/modules/yumpkg.py\n+++ b/salt/modules/yumpkg.py\n@@ -100,7 +100,7 @@\n         args_lc = [x.lower() for x in args]\n     ret = \"\"\n     for line in salt.utils.itertools.split(output, \"\\n\"):\n-        if line not in args_lc:\n+        if line.lower() not in args_lc:\n             ret += line + \"\\n\"\n     return ret\n \n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c189.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c189.py::test_regression_capitalised_header_removed"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c189.py::test_preservation_lowercase_and_custom_headers"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 'Installed Packages\\\\nvim\\.x86_64 9\\.0\\\\n' == 'vim\\.x86_64 9\\.0\\\\n'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c189.py::test_regression_capitalised_header_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.55,
+        "log": "data/evidence/salt-synthetic-000189/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c189.py::test_preservation_lowercase_and_custom_headers"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000189/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c189.py::test_regression_capitalised_header_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.55,
+        "log": "data/evidence/salt-synthetic-000189/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c189.py::test_preservation_lowercase_and_custom_headers"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000189/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c189.py::test_regression_capitalised_header_removed"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.53,
+        "log": "data/evidence/salt-synthetic-000189/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c189.py::test_preservation_lowercase_and_custom_headers"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000189/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000189/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000189/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000189/original_regression.log",
+      "data/evidence/salt-synthetic-000189/original_preservation.log",
+      "data/evidence/salt-synthetic-000189/buggy_regression.log",
+      "data/evidence/salt-synthetic-000189/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000189/patch_apply.log",
+      "data/evidence/salt-synthetic-000189/patched_regression.log",
+      "data/evidence/salt-synthetic-000189/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000189/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000189/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000189/test_synthetic_c189.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Pure helper. Missing lower() on the compared line; the else branch shows lower-casing of args (soft hint)."
+    }
+  }
+}

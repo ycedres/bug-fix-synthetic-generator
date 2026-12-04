@@ -1,0 +1,11 @@
+--- a/salt/renderers/stateconf.py
++++ b/salt/renderers/stateconf.py
+@@ -291,7 +291,7 @@
+         return _relative_to_abs_sls(sid, sls)
+     else:
+         abs_sls = _relative_to_abs_sls(sid, sls + ".")
+-        return "::".join(abs_sls.rsplit(".", 1))
++        return "::".join(abs_sls.split(".", 1))
+ 
+ 
+ def _relative_to_abs_sls(relative, sls):

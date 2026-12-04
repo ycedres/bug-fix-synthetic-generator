@@ -1,0 +1,245 @@
+{
+  "id": "salt-synthetic-000218",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/returners/elasticsearch_return.py",
+    "symbol": "_convert_keys",
+    "source_symbol": "salt/returners/elasticsearch_return.py::_convert_keys",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261340,
+    "template_family": "salt.returners.elasticsearch_return::_convert_keys",
+    "candidate_id": "C218",
+    "mutation_type": "wrong_constant",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "Elasticsearch returner merges words in dotted keys",
+    "description": "Elasticsearch does not accept dots in field names, so `salt.returners.elasticsearch_return._convert_keys()` rewrites them. `pkg.installed` becomes `pkginstalled` instead of `pkg_installed`, which makes keys such as `a.bc` and `ab.c` collide. Keys without dots, lists and scalars are unchanged.",
+    "steps_to_reproduce": [
+      ">>> from salt.returners.elasticsearch_return import _convert_keys",
+      ">>> _convert_keys({'pkg.installed': 1})"
+    ],
+    "expected_behavior": "{'_orig_key': 'pkg.installed', 'pkg_installed': 1}",
+    "actual_behavior": "{'_orig_key': 'pkg.installed', 'pkginstalled': 1}"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/returners/elasticsearch_return.py",
+        "content": "\n\ndef _convert_keys(data):\n    if isinstance(data, dict):\n        new_data = {}\n        for k, sub_data in data.items():\n            if \".\" in k:\n                new_data[\"_orig_key\"] = k\n                k = k.replace(\".\", \"\")\n            new_data[k] = _convert_keys(sub_data)\n    elif isinstance(data, list):\n        new_data = []\n        for item in data:\n            new_data.append(_convert_keys(item))\n    else:\n        return data\n\n    return new_data\n\n\n",
+        "excerpt": true,
+        "start_line": 187,
+        "end_line": 206,
+        "total_lines": 406,
+        "full_file_sha256": "de0a7e4490a862418683087807f2f2727ef6a6797d98c9e2099d184b6c38a848"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Replace dots with underscores in returner keys",
+    "description": "Keep word boundaries when rewriting dotted keys.",
+    "diff": "--- a/salt/returners/elasticsearch_return.py\n+++ b/salt/returners/elasticsearch_return.py\n@@ -192,7 +192,7 @@\n         for k, sub_data in data.items():\n             if \".\" in k:\n                 new_data[\"_orig_key\"] = k\n-                k = k.replace(\".\", \"\")\n+                k = k.replace(\".\", \"_\")\n             new_data[k] = _convert_keys(sub_data)\n     elif isinstance(data, list):\n         new_data = []\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c218.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c218.py::test_regression_dots_become_underscores"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c218.py::test_preservation_plain_keys_lists_scalars"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert \\{'_orig_key': 'pkg\\.installed', 'pkginstalled': 1\\} == \\{'_orig_key': 'pkg\\.installed', 'pkg_installed': 1\\}$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c218.py::test_regression_dots_become_underscores"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.54,
+        "log": "data/evidence/salt-synthetic-000218/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c218.py::test_preservation_plain_keys_lists_scalars"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000218/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c218.py::test_regression_dots_become_underscores"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000218/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c218.py::test_preservation_plain_keys_lists_scalars"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000218/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c218.py::test_regression_dots_become_underscores"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.5,
+        "log": "data/evidence/salt-synthetic-000218/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c218.py::test_preservation_plain_keys_lists_scalars"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.51,
+        "log": "data/evidence/salt-synthetic-000218/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000218/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000218/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000218/original_regression.log",
+      "data/evidence/salt-synthetic-000218/original_preservation.log",
+      "data/evidence/salt-synthetic-000218/buggy_regression.log",
+      "data/evidence/salt-synthetic-000218/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000218/patch_apply.log",
+      "data/evidence/salt-synthetic-000218/patched_regression.log",
+      "data/evidence/salt-synthetic-000218/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000218/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000218/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000218/test_synthetic_c218.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Returner helper. Wrong replacement string."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+--- a/salt/modules/logrotate.py
++++ b/salt/modules/logrotate.py
+@@ -69,7 +69,7 @@
+     are bare keywords, so this lets the parser tell the two apart when either
+     can appear alone on a line.
+     """
+-    return token.startswith(("/", "~", '"', "'")) or all(c in token for c in "*?[")
++    return token.startswith(("/", "~", '"', "'")) or any(c in token for c in "*?[")
+ 
+ 
+ def _parse_conf(conf_file=_DEFAULT_CONF):

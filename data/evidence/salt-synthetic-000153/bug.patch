@@ -1,0 +1,11 @@
+--- a/salt/serializers/keyvalue.py
++++ b/salt/serializers/keyvalue.py
+@@ -96,7 +96,7 @@
+ 
+     linend = options.get("line_ending", "\n")
+ 
+-    if not options.get("line_ending") and salt.utils.platform.is_windows():
++    if not options.get("line_ending") or salt.utils.platform.is_windows():
+         linend = "\r\n"
+ 
+     separator = options.get("separator", "=")

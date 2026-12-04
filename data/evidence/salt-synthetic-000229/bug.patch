@@ -1,0 +1,11 @@
+--- a/salt/grains/junos.py
++++ b/salt/grains/junos.py
+@@ -30,7 +30,7 @@
+     """
+     for k, v in dictionary.items():
+         if isinstance(v, dict):
+-            dictionary[k] = _remove_complex_types(v)
++            dictionary[k] = v
+         elif hasattr(v, "to_eng_string"):
+             dictionary[k] = v.to_eng_string()
+ 

@@ -1,0 +1,11 @@
+--- a/salt/states/smartos.py
++++ b/salt/states/smartos.py
+@@ -156,7 +156,7 @@
+         uuid = uuid.split(":")
+         if len(uuid) == 2:
+             tag = uuid[1]
+-            repo = uuid[0]
++            repo = uuid[-1]
+             return repo, tag
+     return None, None
+ 

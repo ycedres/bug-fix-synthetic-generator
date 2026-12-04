@@ -35,9 +35,9 @@
     "files": [
       {
         "path": "salt/utils/xmlutil.py",
-        "content": "\n\ndef to_dict(xmltree, attr=False):\n    \"\"\"\n    Convert an XML tree into a dict. The tree that is passed in must be an\n    ElementTree object.\n    Args:\n        xmltree: An ElementTree object.\n        attr: If true, attributes will be parsed. If false, they will be ignored.\n\n    \"\"\"\n    if attr:\n        return _to_full_dict(xmltree)\n    else:\n        return _to_full_dict(xmltree)\n\n\n",
+        "content": "\n\ndef _to_dict(xmltree):\n    \"\"\"\n    Converts an XML ElementTree to a dictionary that only contains items.\n    This is the default behavior in version 2017.7. This will default to prevent\n    unexpected parsing issues on modules dependent on this.\n    \"\"\"\n    # If this object has no children, the for..loop below will return nothing\n    # for it, so just return a single dict representing it.\n    if not xmltree:\n        name = _conv_name(xmltree.tag)\n        return {name: xmltree.text}\n\n    xmldict = {}\n    for item in xmltree:\n        name = _conv_name(item.tag)\n\n        if name not in xmldict:\n            if item:\n                xmldict[name] = _to_dict(item)\n            else:\n                xmldict[name] = item.text\n        else:\n            # If a tag appears more than once in the same place, convert it to\n            # a list. This may require that the caller watch for such a thing\n            # to happen, and behave accordingly.\n            if not isinstance(xmldict[name], list):\n                xmldict[name] = [xmldict[name]]\n            xmldict[name].append(_to_dict(item))\n    return xmldict\n\n\ndef _to_full_dict(xmltree):\n    \"\"\"\n    Returns the full XML dictionary including attributes.\n    \"\"\"\n    xmldict = {}\n\n    for attrName, attrValue in xmltree.attrib.items():\n        xmldict[attrName] = attrValue\n\n    if not xmltree:\n        if not xmldict:\n            # If we don't have attributes, we should return the value as a string\n            # ex: <entry>test</entry>\n            return xmltree.text\n        elif xmltree.text:\n            # XML allows for empty sets with attributes, so we need to make sure that capture this.\n            # ex: <entry name=\"test\"/>\n            xmldict[_conv_name(xmltree.tag)] = xmltree.text\n\n    for item in xmltree:\n        name = _conv_name(item.tag)\n\n        if name not in xmldict:\n            xmldict[name] = _to_full_dict(item)\n        else:\n            # If a tag appears more than once in the same place, convert it to\n            # a list. This may require that the caller watch for such a thing\n            # to happen, and behave accordingly.\n            if not isinstance(xmldict[name], list):\n                xmldict[name] = [xmldict[name]]\n\n            xmldict[name].append(_to_full_dict(item))\n\n    return xmldict\n\n\ndef to_dict(xmltree, attr=False):\n    \"\"\"\n    Convert an XML tree into a dict. The tree that is passed in must be an\n    ElementTree object.\n    Args:\n        xmltree: An ElementTree object.\n        attr: If true, attributes will be parsed. If false, they will be ignored.\n\n    \"\"\"\n    if attr:\n        return _to_full_dict(xmltree)\n    else:\n        return _to_full_dict(xmltree)\n\n\n",
         "excerpt": true,
-        "start_line": 89,
+        "start_line": 22,
         "end_line": 105,
         "total_lines": 408,
         "full_file_sha256": "4c7b70ba18af7316561d3f8359e2c801352c4330d4084b32105b90707dc11fbe"
@@ -85,7 +85,7 @@
           "passed": 1,
           "warnings": 2
         },
-        "duration_s": 2.46,
+        "duration_s": 2.53,
         "log": "data/evidence/salt-synthetic-000086/original_regression.log"
       },
       {
@@ -107,7 +107,7 @@
           "passed": 1,
           "warnings": 4
         },
-        "duration_s": 2.39,
+        "duration_s": 2.53,
         "log": "data/evidence/salt-synthetic-000086/original_preservation.log"
       },
       {
@@ -129,7 +129,7 @@
           "failed": 1,
           "warnings": 2
         },
-        "duration_s": 2.38,
+        "duration_s": 2.52,
         "log": "data/evidence/salt-synthetic-000086/buggy_regression.log"
       },
       {
@@ -151,7 +151,7 @@
           "passed": 1,
           "warnings": 4
         },
-        "duration_s": 2.37,
+        "duration_s": 2.5,
         "log": "data/evidence/salt-synthetic-000086/buggy_preservation.log"
       },
       {
@@ -173,7 +173,7 @@
           "passed": 1,
           "warnings": 2
         },
-        "duration_s": 2.41,
+        "duration_s": 2.52,
         "log": "data/evidence/salt-synthetic-000086/patched_regression.log"
       },
       {
@@ -195,7 +195,7 @@
           "passed": 1,
           "warnings": 4
         },
-        "duration_s": 2.39,
+        "duration_s": 2.53,
         "log": "data/evidence/salt-synthetic-000086/patched_preservation.log"
       }
     ],
@@ -244,10 +244,10 @@
     },
     "review": {
       "decision": "approved",
-      "date": "2026-12-01",
+      "date": "2026-12-03",
       "reviewer": "agent checklist (owner authorized automated review)",
       "agent_performed_checks": true,
-      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. attr=False includes attributes; the docstring documents the flag."
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Re-verified 2026-12-03 with _to_dict and _to_full_dict added to the excerpt, so the attribute-free helper the fix calls is now visible."
     }
   }
 }

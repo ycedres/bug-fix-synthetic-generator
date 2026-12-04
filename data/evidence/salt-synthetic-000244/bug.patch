@@ -1,0 +1,11 @@
+--- a/salt/utils/find.py
++++ b/salt/utils/find.py
+@@ -174,7 +174,7 @@
+         ("week", 60 * 60 * 24 * 7),
+     ]:
+         if match.group(name) is not None:
+-            result += float(match.group(name)) * multiplier
++            result = float(match.group(name)) * multiplier
+             if resolution is None:
+                 resolution = multiplier
+ 

@@ -1,0 +1,11 @@
+--- a/salt/utils/locales.py
++++ b/salt/utils/locales.py
+@@ -64,6 +64,8 @@
+     loc = comps["language"]
+     if comps.get("territory"):
+         loc += "_" + comps["territory"]
++    if comps.get("codeset"):
++        loc += "." + comps["codeset"]
+     if comps.get("modifier"):
+         loc += "@" + comps["modifier"]
+     if comps.get("charmap"):

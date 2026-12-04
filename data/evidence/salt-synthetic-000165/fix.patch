@@ -1,0 +1,11 @@
+--- a/salt/utils/fsutils.py
++++ b/salt/utils/fsutils.py
+@@ -20,7 +20,7 @@
+     """
+     Crash to the log if command execution was not successful.
+     """
+-    if out.get("retcode", 0) or out["stderr"]:
++    if out.get("retcode", 0) and out["stderr"]:
+         if cmd:
+             log.debug("Command: '%s'", cmd)
+ 

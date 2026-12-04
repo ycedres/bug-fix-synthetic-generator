@@ -1,0 +1,7 @@
+$ git apply --check --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000211/fix.patch  (cwd=<workspace>)
+Checking patch salt/states/selinux.py...
+[exit 0]
+$ git apply --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000211/fix.patch  (cwd=<workspace>)
+Checking patch salt/states/selinux.py...
+Applied patch salt/states/selinux.py cleanly.
+[exit 0]

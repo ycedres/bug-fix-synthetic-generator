@@ -1,0 +1,11 @@
+--- a/salt/pillar/stack.py
++++ b/salt/pillar/stack.py
+@@ -496,8 +496,6 @@
+             obj.pop("__", None)
+             for k, v in obj.items():
+                 obj[k] = _cleanup(v)
+-        elif isinstance(obj, list) and isinstance(obj[0], dict) and "__" in obj[0]:
+-            del obj[0]
+     return obj
+ 
+ 

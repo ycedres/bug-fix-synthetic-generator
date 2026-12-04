@@ -1,0 +1,11 @@
+--- a/salt/utils/jid.py
++++ b/salt/utils/jid.py
+@@ -43,7 +43,7 @@
+     if len(jid) != 20 and (len(jid) <= 21 or jid[20] != "_"):
+         return False
+     try:
+-        int(jid[:20])
++        int(jid)
+         return True
+     except ValueError:
+         return False

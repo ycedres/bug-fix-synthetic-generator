@@ -1,0 +1,11 @@
+--- a/salt/grains/core.py
++++ b/salt/grains/core.py
+@@ -2196,7 +2196,7 @@
+         # Only PRETTY_NAME mentions the version number.
+         # for example: Mendel GNU/Linux 5 (Eagle)
+         test_strg = os_release["PRETTY_NAME"].split()
+-        if len(test_strg) >= 3:
++        if len(test_strg) > 3:
+             return test_strg[2]
+ 
+     return None

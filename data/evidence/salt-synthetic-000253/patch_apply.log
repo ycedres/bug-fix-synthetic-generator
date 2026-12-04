@@ -1,0 +1,7 @@
+$ git apply --check --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000253/fix.patch  (cwd=<workspace>)
+Checking patch salt/modules/zonecfg.py...
+[exit 0]
+$ git apply --verbose $PROJECT_ROOT/data/evidence/salt-synthetic-000253/fix.patch  (cwd=<workspace>)
+Checking patch salt/modules/zonecfg.py...
+Applied patch salt/modules/zonecfg.py cleanly.
+[exit 0]

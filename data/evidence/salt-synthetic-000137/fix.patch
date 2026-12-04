@@ -1,0 +1,11 @@
+--- a/salt/utils/zfs.py
++++ b/salt/utils/zfs.py
+@@ -463,7 +463,7 @@
+     """
+     Convert zfs bool to python bool
+     """
+-    if value in ["on"]:
++    if value in ["on", "yes"]:
+         value = True
+     elif value in ["off", "no"]:
+         value = False

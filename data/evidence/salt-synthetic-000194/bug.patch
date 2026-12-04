@@ -1,0 +1,11 @@
+--- a/salt/modules/zpool.py
++++ b/salt/modules/zpool.py
+@@ -46,7 +46,7 @@
+     """
+     cln_config = OrderedDict()
+     for label, sub_config in config.items():
+-        if label not in ["state", "read", "write", "cksum"]:
++        if label not in ["state", "read", "write"]:
+             sub_config = _clean_vdev_config(sub_config)
+ 
+             if sub_config and isinstance(cln_config, list):

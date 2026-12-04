@@ -1,0 +1,11 @@
+--- a/salt/utils/configcomparer.py
++++ b/salt/utils/configcomparer.py
+@@ -32,7 +32,7 @@
+             for key, value in config.items():
+                 _namespace = key
+                 if namespace:
+-                    _namespace = f"{namespace}{_namespace}"
++                    _namespace = f"{namespace}.{_namespace}"
+                 update_config[key] = compare_and_update_config(
+                     value,
+                     update_config.get(key, None),

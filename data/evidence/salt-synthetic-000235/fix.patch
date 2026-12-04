@@ -1,0 +1,11 @@
+--- a/salt/modules/pip.py
++++ b/salt/modules/pip.py
+@@ -406,7 +406,7 @@
+                     key = str(key)
+                 if not isinstance(val, str):
+                     val = str(val)
+-                ret[key] = env_vars[key]
++                ret[key] = val
+         else:
+             raise CommandExecutionError(f"env_vars {env_vars} is not a dictionary")
+     return ret

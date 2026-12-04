@@ -1,0 +1,13 @@
+--- a/salt/states/bigip.py
++++ b/salt/states/bigip.py
+@@ -58,10 +58,6 @@
+             dictionary[key] = None
+         elif isinstance(value, dict):
+             _strip_key(value, keyword)
+-        elif isinstance(value, list):
+-            for item in value:
+-                if isinstance(item, dict):
+-                    _strip_key(item, keyword)
+ 
+     return dictionary
+ 

@@ -5,7 +5,7 @@ nox > Session test-3(coverage=False) was successful.
 nox > Running session test-parametrized-3(crypto=None, transport='zeromq', coverage=False)
 nox > Reusing existing virtual environment at .nox/test-parametrized-3-crypto-none-transport-zeromq-coverage-false.
 nox > Skipping Python Requirements because SKIP_REQUIREMENTS_INSTALL was found in the environ
-nox > python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261201163552.741566.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c86.py::test_preservation_attr_true_and_plain
+nox > python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261203190532.511272.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c86.py::test_preservation_attr_true_and_plain
 ============================= test session starts ==============================
 platform linux -- Python 3.13.18, pytest-9.0.2, pluggy-1.6.0 -- $SALT_REF/.nox/test-parametrized-3-crypto-none-transport-zeromq-coverage-false/bin/python
 cachedir: .pytest_cache

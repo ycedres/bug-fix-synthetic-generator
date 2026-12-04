@@ -1,0 +1,11 @@
+--- a/salt/utils/oset.py
++++ b/salt/utils/oset.py
+@@ -176,7 +176,7 @@
+             del self.items[i]
+             del self.map[key]
+             for k, v in self.map.items():
+-                if v >= i:
++                if v < i:
+                     self.map[k] = v - 1
+ 
+     def clear(self):

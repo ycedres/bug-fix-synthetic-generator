@@ -1,0 +1,246 @@
+{
+  "id": "salt-synthetic-000258",
+  "source_type": "synthetic_mutation",
+  "provenance": {
+    "upstream_repository": "https://github.com/saltstack/salt",
+    "base_commit": "b037a58a115e56369f05c81ca9f5acb65eaf984a",
+    "base_tag": "v3006.30",
+    "source_file": "salt/modules/solaris_fmadm.py",
+    "symbol": "_parse_fmadm_config",
+    "source_symbol": "salt/modules/solaris_fmadm.py::_parse_fmadm_config",
+    "source_license": "Apache-2.0 (repository LICENSE at pinned commit; NOTICE: Copyright 2012-2022 VMware, Inc.; no per-file header in source file)",
+    "generator_version": "0.2.0",
+    "seed": 20261380,
+    "template_family": "salt.modules.solaris_fmadm::_parse_fmadm_config",
+    "candidate_id": "C258",
+    "mutation_type": "wrong_slice",
+    "mutation_selection": "agent_specified_site",
+    "issue_template_version": "issue-template-v2",
+    "generation_agent": "claude-code 2.1.330",
+    "generation_model": "claude-opus-5-5"
+  },
+  "issue": {
+    "title": "fmadm.config truncates module descriptions to one word",
+    "description": "`salt.modules.solaris_fmadm._parse_fmadm_config()` parses the output of `fmadm config`. For the module line `cpumem-retire 1.1 active CPU/Memory Retire Agent` the description is `'CPU/Memory'`; the rest of the text is lost. One-word descriptions and the other columns are parsed correctly.",
+    "steps_to_reproduce": [
+      ">>> from salt.modules.solaris_fmadm import _parse_fmadm_config",
+      ">>> out = 'MODULE VERSION STATUS DESCRIPTION\\ncpumem-retire 1.1 active CPU/Memory Retire Agent'",
+      ">>> _parse_fmadm_config(out)['cpumem-retire']['description']"
+    ],
+    "expected_behavior": "'CPU/Memory Retire Agent'",
+    "actual_behavior": "'CPU/Memory'"
+  },
+  "repository_before": {
+    "files": [
+      {
+        "path": "salt/modules/solaris_fmadm.py",
+        "content": "\n\ndef _parse_fmadm_config(output):\n    \"\"\"\n    Parsbb fmdump/fmadm output\n    \"\"\"\n    result = []\n    output = output.split(\"\\n\")\n\n    # extract header\n    header = [field for field in output[0].lower().split(\" \") if field]\n    del output[0]\n\n    # parse entries\n    for entry in output:\n        entry = [item for item in entry.split(\" \") if item]\n        entry = entry[0:3] + entry[3:4]\n\n        # prepare component\n        component = OrderedDict()\n        for field in header:\n            component[field] = entry[header.index(field)]\n\n        result.append(component)\n\n    # keying\n    keyed_result = OrderedDict()\n    for component in result:\n        keyed_result[component[\"module\"]] = component\n        del keyed_result[component[\"module\"]][\"module\"]\n\n    result = keyed_result\n\n    return result\n\n\n",
+        "excerpt": true,
+        "start_line": 113,
+        "end_line": 148,
+        "total_lines": 511,
+        "full_file_sha256": "4192054f424d73a6d7c514378186c8f55a461b5bf8eed8d918ed2bed2e7f5511"
+      }
+    ]
+  },
+  "pull_request": {
+    "synthetic": true,
+    "title": "Keep the whole fmadm module description",
+    "description": "Join the remaining words into the description column.",
+    "diff": "--- a/salt/modules/solaris_fmadm.py\n+++ b/salt/modules/solaris_fmadm.py\n@@ -126,7 +126,7 @@\n     # parse entries\n     for entry in output:\n         entry = [item for item in entry.split(\" \") if item]\n-        entry = entry[0:3] + entry[3:4]\n+        entry = entry[0:3] + [\" \".join(entry[3:])]\n \n         # prepare component\n         component = OrderedDict()\n"
+  },
+  "verification": {
+    "status": "verified",
+    "regression_test": "tests/pytests/unit/utils/test_synthetic_c258.py",
+    "regression_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c258.py::test_regression_multiword_description"
+    ],
+    "preservation_tests": [
+      "tests/pytests/unit/utils/test_synthetic_c258.py::test_preservation_single_word_description"
+    ],
+    "expected_failure_regex": "^E\\s+(AssertionError: )?assert 'CPU/Memory' == 'CPU/Memory Retire Agent'$",
+    "original_passed": true,
+    "buggy_regression_failed": true,
+    "buggy_preservation_passed": true,
+    "patched_passed": true,
+    "patch_applied": true,
+    "runs": [
+      {
+        "phase": "original",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c258.py::test_regression_multiword_description"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.52,
+        "log": "data/evidence/salt-synthetic-000258/original_regression.log"
+      },
+      {
+        "phase": "original",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c258.py::test_preservation_single_word_description"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.48,
+        "log": "data/evidence/salt-synthetic-000258/original_preservation.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c258.py::test_regression_multiword_description"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 1,
+        "pytest_exit_code": 1,
+        "counts": {
+          "failed": 1
+        },
+        "duration_s": 2.48,
+        "log": "data/evidence/salt-synthetic-000258/buggy_regression.log"
+      },
+      {
+        "phase": "buggy",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c258.py::test_preservation_single_word_description"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000258/buggy_preservation.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "regression",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c258.py::test_regression_multiword_description"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.48,
+        "log": "data/evidence/salt-synthetic-000258/patched_regression.log"
+      },
+      {
+        "phase": "patched",
+        "kind": "preservation",
+        "command": [
+          "python3",
+          "-m",
+          "nox",
+          "-e",
+          "test-3(coverage=False)",
+          "--",
+          "tests/pytests/unit/utils/test_synthetic_c258.py::test_preservation_single_word_description"
+        ],
+        "cwd": "<salt repo root (disposable copy mounted at reference path)>",
+        "nox_exit_code": 0,
+        "pytest_exit_code": 0,
+        "counts": {
+          "passed": 1
+        },
+        "duration_s": 2.49,
+        "log": "data/evidence/salt-synthetic-000258/patched_preservation.log"
+      }
+    ],
+    "patch_apply": [
+      {
+        "command": [
+          "git",
+          "apply",
+          "--check",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000258/fix.patch"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--verbose",
+          "$PROJECT_ROOT/data/evidence/salt-synthetic-000258/fix.patch"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "logs": [
+      "data/evidence/salt-synthetic-000258/original_regression.log",
+      "data/evidence/salt-synthetic-000258/original_preservation.log",
+      "data/evidence/salt-synthetic-000258/buggy_regression.log",
+      "data/evidence/salt-synthetic-000258/buggy_preservation.log",
+      "data/evidence/salt-synthetic-000258/patch_apply.log",
+      "data/evidence/salt-synthetic-000258/patched_regression.log",
+      "data/evidence/salt-synthetic-000258/patched_preservation.log"
+    ],
+    "bug_patch": "data/evidence/salt-synthetic-000258/bug.patch",
+    "fix_patch": "data/evidence/salt-synthetic-000258/fix.patch",
+    "hidden_test_file": "data/hidden_tests/salt-synthetic-000258/test_synthetic_c258.py",
+    "environment": "data/evidence/environment.json"
+  },
+  "quality": {
+    "review_status": "reviewed",
+    "leakage_checked": true,
+    "leakage_findings": [],
+    "issue_lint": {
+      "version": "issue-lint-v1",
+      "warnings": []
+    },
+    "review": {
+      "decision": "approved",
+      "date": "2026-12-03",
+      "reviewer": "agent checklist (owner authorized automated review)",
+      "agent_performed_checks": true,
+      "notes": "Agent checklist: prompt hygiene, factual reproduction, leakage, hidden tests, six-run evidence, and provenance checked; no S1/S2 found. Module helper (Solaris parser, pure). Description truncated to the first word."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+--- a/salt/utils/namecheap.py
++++ b/salt/utils/namecheap.py
+@@ -129,7 +129,7 @@
+     result = {}
+     if xml.attributes is not None:
+         for key, value in xml.attributes.items():
+-            result[key] = string_to_value(value)
++            result[key.lower()] = string_to_value(value)
+     return result
+ 
+ 

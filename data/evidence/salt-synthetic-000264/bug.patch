@@ -1,0 +1,11 @@
+--- a/salt/states/jenkins.py
++++ b/salt/states/jenkins.py
+@@ -27,7 +27,7 @@
+         return False
+     if e1.tail != e2.tail:
+         return False
+-    if e1.attrib != e2.attrib:
++    if e1.attrib.keys() != e2.attrib.keys():
+         return False
+     if len(e1) != len(e2):
+         return False

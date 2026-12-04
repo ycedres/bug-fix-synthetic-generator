@@ -5,7 +5,7 @@ nox > Session test-3(coverage=False) was successful.
 nox > Running session test-parametrized-3(crypto=None, transport='zeromq', coverage=False)
 nox > Reusing existing virtual environment at .nox/test-parametrized-3-crypto-none-transport-zeromq-coverage-false.
 nox > Skipping Python Requirements because SKIP_REQUIREMENTS_INSTALL was found in the environ
-nox > python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261201134542.343716.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c25.py::test_regression_attr_true_includes_attributes
+nox > python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261203190519.472311.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c25.py::test_regression_attr_true_includes_attributes
 ============================= test session starts ==============================
 platform linux -- Python 3.13.18, pytest-9.0.2, pluggy-1.6.0 -- $SALT_REF/.nox/test-parametrized-3-crypto-none-transport-zeromq-coverage-false/bin/python
 cachedir: .pytest_cache
@@ -26,11 +26,11 @@ ________________ test_regression_attr_true_includes_attributes _________________
         full = to_dict(tree, attr=True)
 >       assert full.get("a") == "1"
 E       AssertionError: assert None == '1'
-E        +  where None = <built-in method get of dict object at 0x7f26f4239c80>('a')
-E        +    where <built-in method get of dict object at 0x7f26f4239c80> = {'child': 'text'}.get
+E        +  where None = <built-in method get of dict object at 0x7efd52486380>('a')
+E        +    where <built-in method get of dict object at 0x7efd52486380> = {'child': 'text'}.get
 
 full       = {'child': 'text'}
-tree       = <Element 'root' at 0x7f26f4469670>
+tree       = <Element 'root' at 0x7efd522a6ca0>
 
 tests/pytests/unit/utils/test_synthetic_c25.py:11: AssertionError
 =============================== warnings summary ===============================
@@ -45,10 +45,10 @@ tests/pytests/unit/utils/test_synthetic_c25.py::test_regression_attr_true_includ
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ============================
 FAILED tests/pytests/unit/utils/test_synthetic_c25.py::test_regression_attr_true_includes_attributes - AssertionError: assert None == '1'
- +  where None = <built-in method get of dict object at 0x7f26f4239c80>('a')
- +    where <built-in method get of dict object at 0x7f26f4239c80> = {'child': 'text'}.get
-======================== 1 failed, 2 warnings in 1.05s =========================
-nox > Command python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261201134542.343716.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c25.py::test_regression_attr_true_includes_attributes failed with exit code 1
+ +  where None = <built-in method get of dict object at 0x7efd52486380>('a')
+ +    where <built-in method get of dict object at 0x7efd52486380> = {'child': 'text'}.get
+======================== 1 failed, 2 warnings in 1.06s =========================
+nox > Command python -m pytest --rootdir $SALT_REF --log-file-level=debug --show-capture=no -ra -s -vv --showlocals --log-file=$SALT_REF/artifacts/logs/runtests-20261203190519.472311.log --transport=zeromq tests/pytests/unit/utils/test_synthetic_c25.py::test_regression_attr_true_includes_attributes failed with exit code 1
 nox > Session test-parametrized-3(crypto=None, transport='zeromq', coverage=False) failed.
 nox > Ran 2 sessions in 2 seconds:
 nox > * test-3(coverage=False): success
